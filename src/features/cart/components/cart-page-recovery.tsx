@@ -9,7 +9,7 @@ import { failure, success } from "@/contracts/services/result";
 import type { Catalog } from "@/features/catalog/types/catalog";
 import { catalogSchema } from "@/features/catalog/validation/schemas";
 
-export function CartPageRecovery({ message, step }: CartPageRecoveryProps) {
+export function CartPageRecovery({ message }: CartPageRecoveryProps) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   useEffect(() => { if (catalog) document.getElementById("contenido")?.focus(); }, [catalog]);
   async function retry() {
@@ -19,6 +19,6 @@ export function CartPageRecovery({ message, step }: CartPageRecoveryProps) {
     if (!response.ok || !parsed.success) return failure({ code: "SERVICE_UNAVAILABLE", message }, crypto.randomUUID());
     setCatalog(parsed.data); return success(undefined, crypto.randomUUID());
   }
-  if (catalog) return <CartFlow catalog={catalog} step={step} />;
+  if (catalog) return <CartFlow catalog={catalog} />;
   return <main id="contenido" tabIndex={-1} className="mx-auto max-w-3xl space-y-4 px-4 py-8 focus:outline-none"><h1 className="font-brand text-3xl font-bold">Tu borrador está conservado</h1><p>{message}</p><AsyncButton label="Volver a consultar la carta" pendingLabel="Consultando carta…" action={retry} /></main>;
 }

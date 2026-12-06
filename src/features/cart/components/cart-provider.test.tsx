@@ -24,7 +24,7 @@ it("H5 doble validación solo envía una petición sin PII y descarta respuesta 
   fireEvent.click(screen.getByText("Editar"));
   const cart = validateCart(checkoutCatalog, cartInput, fingerprint).data;
   await act(async () => deferred.resolve(new Response(JSON.stringify({ ok: true, requestId: crypto.randomUUID(), data: cart }))));
-  await screen.findByText("El borrador cambió durante la revisión. Vuelve a validarlo.");
+  await screen.findByText("El borrador cambió durante la revisión. Vuelve a intentarlo.");
   expect(screen.queryByText("ready")).not.toBeInTheDocument();
 });
 it("H5 storage bloqueado permite trabajo en memoria y advierte la falta de persistencia", async () => {

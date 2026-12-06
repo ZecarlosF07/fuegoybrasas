@@ -53,7 +53,7 @@ Reglas para agentes: [Proyecto](../../.agents/rules/proyecto.md), [UX/UI](../../
 
 ## 3. Decisiones confirmadas por el propietario
 
-**DC-27:** retirar modalidad y datos logísticos del pedido web. Cliente elige platos; entrega, dirección y costo de envío se coordinan por WhatsApp. Se conservan precios internos e historial, sin inventar un precio único cuando las fuentes difieren. [Especificación vigente](22-catalogo-y-pedido-solo-platos.md).
+**DC-27:** el cliente elige platos y pulsa **Pedir ya** para ir directamente al chat con el mensaje. Los cambios de precio o disponibilidad se revisan en el mismo carrito. Entrega, dirección y costo de envío se coordinan por WhatsApp. Se conservan precios internos e historial. [Especificación vigente](22-catalogo-y-pedido-solo-platos.md).
 
 **DC-26:** el propietario aprueba los textos y autoriza habilitar la tarjeta. [Registro vigente](21-aprobacion-y-activacion-tarjeta.md).
 

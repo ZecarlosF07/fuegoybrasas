@@ -25,7 +25,6 @@ export function CategoryHighlights({ catalog }: CatalogProps) {
           </Link>
         ))}
       </div>
-      <p className="mt-2 text-sm text-brand-muted">Imágenes referenciales. Las inclusiones y porciones se indican en cada plato.</p>
     </section>
   );
 }

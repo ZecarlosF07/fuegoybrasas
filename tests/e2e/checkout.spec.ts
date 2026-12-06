@@ -57,7 +57,10 @@ async function addProduct(page: Page, instructions = "Sin ají sintético") {
   await expect(page.getByText("Producto agregado. Puedes seguir eligiendo o revisar el pedido.")).toBeVisible();
   await page.getByRole("link", { name: "Revisar pedido", exact: true }).click(); await expect(page).toHaveURL(/\/pedido$/);
 }
-async function prepare(page: Page) { await page.getByRole("button", { name: "Preparar mensaje de WhatsApp", exact: true }).click(); }
+async function order(page: Page) { await page.getByRole("button", { name: "Pedir ya", exact: true }).click(); }
+async function interceptChat(page: Page) {
+  await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
+}
 async function checkLayout(page: Page, step: string) {
   await expect(page).toHaveTitle(/Fuego y Brasas/);
   for (const width of [360, 390, 768, 1280, 320]) {
@@ -72,21 +75,22 @@ async function checkLayout(page: Page, step: string) {
 test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin escrituras de pedidos", async ({ page }) => {
   await page.goto("/pedido"); await expect(page.getByText("Tu pedido está vacío. Elige productos en la carta para comenzar.")).toBeVisible();
   await addProduct(page); await page.reload(); await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
+  await expect(page.getByText("Referencial", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Pasos del pedido" })).toHaveCount(0);
   for (const label of ["Modalidad del pedido", "Tu nombre", "Dirección de entrega", "Zona", "Medio de pago"]) await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
   await checkLayout(page, "carrito-solo-platos");
   const increase = page.getByRole("button", { name: /^Aumentar cantidad de/ });
   await increase.focus(); expect(await increase.evaluate(el => getComputedStyle(el).outlineWidth)).toBe("2px");
-  await prepare(page); await expect(page).toHaveURL(/\/pedido\/continuar$/); await checkLayout(page, "whatsapp-solo-platos");
-  const text = await page.getByLabel("Mensaje completo para WhatsApp").inputValue();
+  await interceptChat(page);
+  await order(page);
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\/51982042493\?text=/);
+  const text = new URL(page.url()).searchParams.get("text");
   expect(text).toContain("Sin ají sintético"); expect(text).toContain("S/16.90"); expect(text).toContain("costo de envío por este chat");
   expect(text).not.toMatch(/Modalidad:|Nombre:|Dirección:|Zona:|Cargo:|Total:|Pago:|Cambio para:/);
-  const link = page.getByRole("link", { name: "Abrir WhatsApp", exact: true }); const href = await link.getAttribute("href");
-  expect(new URL(href ?? "").origin + new URL(href ?? "").pathname).toBe("https://wa.me/51982042493"); expect(new URL(href ?? "").searchParams.get("text")).toBe(text);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/pedido$/);
   expect(await page.evaluate(() => localStorage.getItem("fyb.cart.v1"))).not.toContain("Sin ají sintético");
-  await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
-  const popup = page.waitForEvent("popup"); await link.click(); await (await popup).close();
-  await expect(page.getByRole("heading", { name: "Solicitud preparada", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Volver y editar pedido" }).click(); await expect(page).toHaveURL(/\/pedido$/);
+  await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
   expect((await staffPool.query("select to_regclass('public.orders') is null absent")).rows[0].absent).toBe(true);
 });
 
@@ -107,10 +111,12 @@ test("cambio de precio exige aceptación expresa y conserva las indicaciones", a
   await addProduct(page); await page.getByText("Añadir indicaciones generales (opcional)", { exact: true }).click();
   await page.getByLabel("Indicaciones generales (opcional)").fill("Sin salsas adicionales");
   await staffPool.query("begin"); await staffPool.query("update public.catalog_prices set price_cents=1690 where item_id=$1", [item]); await staffPool.query("update public.catalog_prices set verified=true where item_id=$1", [item]); await staffPool.query("commit");
-  await prepare(page); await expect(page.getByRole("heading", { name: "Revisa los cambios antes de continuar" })).toBeVisible(); await expect(page).toHaveURL(/\/pedido$/);
+  await interceptChat(page);
+  await order(page); await expect(page.getByRole("heading", { name: "Revisa los cambios antes de continuar" })).toBeVisible(); await expect(page).toHaveURL(/\/pedido$/);
   await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin salsas adicionales");
-  await page.getByRole("button", { name: "Aceptar precios y versiones actuales" }).click(); await prepare(page); await expect(page).toHaveURL(/\/pedido\/continuar$/);
-  expect(await page.getByLabel("Mensaje completo para WhatsApp").inputValue()).toContain("S/17.90");
+  await page.getByRole("button", { name: "Aceptar precios y versiones actuales" }).click(); await order(page);
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
+  expect(new URL(page.url()).searchParams.get("text")).toContain("S/17.90");
 });
 
 test("indicaciones perdidas, borrador corrupto y otra pestaña se recuperan expresamente", async ({ page, context }) => {
@@ -122,21 +128,30 @@ test("indicaciones perdidas, borrador corrupto y otra pestaña se recuperan expr
   expect(await page.evaluate(() => localStorage.getItem("fyb.cart.v1"))).toBe('{"schemaVersion":2}'); await page.getByRole("button", { name: "Descartar borrador y empezar otro" }).click(); await expect(page.getByText("Tu pedido está vacío. Elige productos en la carta para comenzar.")).toBeVisible();
 });
 
-test("revisión expirada y clipboard denegado conservan el mensaje", async ({ page }) => {
-  await addProduct(page); await prepare(page); await expect(page).toHaveURL(/\/pedido\/continuar$/);
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("Denegado"); } } }));
-  await page.getByRole("button", { name: "Copiar mensaje completo" }).click(); await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos copiar"); await expect(page.getByLabel("Mensaje completo para WhatsApp")).toBeFocused();
-  await page.evaluate(() => { const originalNow = performance.now.bind(performance); Object.defineProperty(performance, "now", { configurable: true, value: () => originalNow() + 61000 }); });
-  await expect(page.getByText("La revisión venció. Revalida precios y disponibilidad para continuar.")).toBeVisible(); await expect(page.getByRole("link", { name: "Abrir WhatsApp", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Revalidar antes de abrir WhatsApp" }).click(); await expect(page.getByRole("link", { name: "Abrir WhatsApp", exact: true })).toBeVisible();
+test("una revisión vencida conserva el borrador y permite volver a pedir", async ({ page }) => {
+  await addProduct(page);
+  await interceptChat(page);
+  await page.route("**/api/cart/validate", async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.data.expiresAt = body.data.validatedAt;
+    await route.fulfill({ response, json: body });
+  }, { times: 1 });
+  await order(page);
+  await expect(page.locator("main").getByRole("alert")).toContainText("La revisión expiró");
+  await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
+  await order(page);
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 
 test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al pedido", async ({ page }) => {
   await addProduct(page); await page.goto("/pedido/datos"); await expect(page).toHaveURL(/\/pedido$/);
-  await page.route("**/api/cart/validate", route => route.abort("failed"), { times: 1 }); await prepare(page);
+  await page.goto("/pedido/continuar"); await expect(page).toHaveURL(/\/pedido$/);
+  await interceptChat(page);
+  await page.route("**/api/cart/validate", route => route.abort("failed"), { times: 1 }); await order(page);
   await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos validar"); await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
-  await prepare(page); await expect(page).toHaveURL(/\/pedido\/continuar$/);
-  await page.getByRole("button", { name: "Empezar un nuevo pedido", exact: true }).click(); await page.getByRole("button", { name: "Conservar mi pedido", exact: true }).click(); await expect(page.getByRole("heading", { name: "Solicitud preparada", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Empezar un nuevo pedido", exact: true }).click(); await page.getByRole("button", { name: "Conservar mi pedido", exact: true }).click();
+  await order(page); await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 
 test("un plato sin opciones obligatorias se agrega directamente desde la carta", async ({ page }) => {

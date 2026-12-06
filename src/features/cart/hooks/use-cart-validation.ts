@@ -15,28 +15,28 @@ export function useCartValidation({ current, available, setError }: CartValidati
   const [validating, setValidating] = useState(false);
   const busy = useRef(false);
   async function validate() {
-    if (busy.current || !available) return false;
+    if (busy.current || !available) return null;
     const draft = current.current;
     const form = checkoutFormSchema.safeParse(draft.checkout);
     const input = cartValidationSchema.safeParse(draftInput(draft));
     if (!form.success) {
       const fieldErrors = Object.fromEntries(form.error.issues.map((issue) => [issue.path.join("."), [issue.message]]));
-      setError({ code: "VALIDATION_ERROR", message: "Revisa los datos del pedido.", fieldErrors }); return false;
+      setError({ code: "VALIDATION_ERROR", message: "Revisa los datos del pedido.", fieldErrors }); return null;
     }
-    if (!input.success || draft.lines.some((line) => line.instructionsStatus !== "ready")) { setError({ code: "VALIDATION_ERROR", message: "Revisa los productos e indicaciones del carrito." }); return false; }
+    if (!input.success || draft.lines.some((line) => line.instructionsStatus !== "ready")) { setError({ code: "VALIDATION_ERROR", message: "Revisa los productos e indicaciones del carrito." }); return null; }
     busy.current = true; setValidating(true); setValidation(null); setError(null);
     const startedAt = performance.now();
     try {
       const response = await fetch("/api/cart/validate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input.data), cache: "no-store", signal: AbortSignal.timeout(15000) });
       const result = responseSchema.parse(await response.json());
-      if (current.current.revision !== draft.revision) { setError({ code: "CATALOG_CHANGED", message: "El borrador cambió durante la revisión. Vuelve a validarlo." }); return false; }
-      if (!result.ok) { setError(result.error); return false; }
+      if (current.current.revision !== draft.revision) { setError({ code: "CATALOG_CHANGED", message: "El borrador cambió durante la revisión. Vuelve a intentarlo." }); return null; }
+      if (!result.ok) { setError(result.error); return null; }
       const deadline = validationDeadline(startedAt, result.data);
-      if (performance.now() >= deadline) { setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Vuelve a validar el pedido." }); return false; }
+      if (performance.now() >= deadline) { setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Vuelve a pedir para intentarlo de nuevo." }); return null; }
       setValidation({ cart: result.data, revision: draft.revision, deadline });
-      return result.data.status === "ready";
-    } catch { setError({ code: "SERVICE_UNAVAILABLE", message: "No pudimos validar el pedido. Conservamos el borrador; vuelve a intentarlo." }); return false; }
+      return result.data.status === "ready" ? { cart: result.data, draft, deadline } : null;
+    } catch { setError({ code: "SERVICE_UNAVAILABLE", message: "No pudimos validar el pedido. Conservamos el borrador; vuelve a intentarlo." }); return null; }
     finally { busy.current = false; setValidating(false); }
   }
-  return { validation, validating, validate, clearValidation: () => setValidation(null) };
+  return { validation, validating, validate };
 }

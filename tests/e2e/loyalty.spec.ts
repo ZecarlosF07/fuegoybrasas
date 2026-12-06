@@ -201,9 +201,10 @@ test("preferencias opcionales: lectura fallida o borrador cambiado no bloquean n
   await expect(page.getByText("El borrador cambió durante la consulta. No se reemplazaron tus datos.")).toBeVisible();
   await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Cambio reciente del invitado");
   await page.unroute("**/api/me/card");
-  await page.getByRole("button", { name: "Preparar mensaje de WhatsApp", exact: true }).click();
-  await expect(page).toHaveURL(/\/pedido\/continuar$/);
-  await expect(page.getByLabel("Mensaje completo para WhatsApp")).toContainText("Cambio reciente del invitado");
+  await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
+  await page.getByRole("button", { name: "Pedir ya", exact: true }).click();
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
+  expect(new URL(page.url()).searchParams.get("text")).toContain("Cambio reciente del invitado");
 });
 test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dispositivo", async ({ page, context, browser }) => {
   await context.addCookies(customerCookies); await page.goto("/mi-tarjeta/telefono");

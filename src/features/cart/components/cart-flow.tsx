@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -10,55 +9,73 @@ import { useCart } from "./cart-provider";
 import { CartRecovery } from "./cart-recovery";
 import { CartReview } from "./cart-review";
 import { CheckoutFields } from "./checkout-fields";
-import { WhatsAppContinuation } from "./whatsapp-continuation";
 import { provisionalSubtotal } from "../services/draft";
-import type { CartPageProps } from "../types/cart";
+import { prepareMessage } from "../services/message";
+import type { CartPageProps, LongOrder } from "../types/cart";
 import { Button } from "@/components/ui/button";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { formatPen } from "@/lib/money/utils";
 
-export function CartFlow({ catalog, step }: CartPageProps) {
+export function CartFlow({ catalog }: CartPageProps) {
   const cart = useCart();
-  const router = useRouter();
   const [confirmNew, setConfirmNew] = useState(false);
+  const [longOrder, setLongOrder] = useState<LongOrder | null>(null);
   const unavailable = !cart.ready || cart.blocked || cart.expired || cart.external;
-  async function prepare(event: FormEvent<HTMLFormElement>) {
+  const fallback = longOrder?.revision === cart.draft.revision ? longOrder : null;
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (await cart.validate()) router.push("/pedido/continuar");
+    if (unavailable || cart.validating || !catalog.configuration.orderingEnabled) return;
+    setLongOrder(null);
+    const order = await cart.validate();
+    if (!order) return;
+    try {
+      const message = prepareMessage(order.cart, order.draft);
+      if (message.long) {
+        setLongOrder({ message, revision: order.draft.revision, deadline: order.deadline });
+        return;
+      }
+      window.location.assign(message.url);
+    } catch (cause) {
+      cart.setError({ code: "VALIDATION_ERROR", message: cause instanceof Error ? cause.message : "No pudimos abrir el chat. Intenta de nuevo." });
+    }
   }
   return <main id="contenido" tabIndex={-1} className="mx-auto max-w-content space-y-4 px-4 py-5 focus:outline-none md:px-6 md:py-6 lg:px-8">
-    <h1 className="font-brand text-brand-mobile font-bold">{step === "cart" ? "Revisa tu pedido" : "Continúa por WhatsApp"}</h1>
-    <nav aria-label="Pasos del pedido"><ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-      <li>{step === "cart" ? <span aria-current="step" className="rounded-field bg-brand-action px-3 py-2 font-semibold text-brand-surface">1. Tus platos</span> :
-        <Link href="/pedido" className="inline-flex min-h-12 items-center font-semibold text-brand-action underline">1. Tus platos</Link>}</li>
-      <li aria-hidden="true">→</li>
-      <li>{step === "continue" ? <span aria-current="step" className="rounded-field bg-brand-action px-3 py-2 font-semibold text-brand-surface">2. WhatsApp</span> :
-        <span className="text-brand-muted">2. WhatsApp</span>}</li>
-    </ol></nav>
+    <h1 className="font-brand text-brand-mobile font-bold">Revisa tu pedido</h1>
     <CartRecovery />
-    <FormFeedback error={step === "continue" && cart.error ? { ...cart.error, fieldErrors: undefined } : cart.error} />
+    <FormFeedback error={cart.error} />
     {!catalog.configuration.orderingEnabled && <p role="status">Los pedidos por WhatsApp están pausados. Tu borrador se conserva.</p>}
     {cart.ready && !cart.draft.lines.length && <div className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-8"><p>Tu pedido está vacío. Elige productos en la carta para comenzar.</p><Link href="/#carta" className={buttonClasses("primary")}>Elegir en la carta</Link></div>}
     {!unavailable && cart.draft.lines.length > 0 && <>
-      {step === "cart" ? <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
         <div className="min-w-0 space-y-3">
-          <div className="divide-y divide-brand-border rounded-card border border-brand-border bg-brand-surface">
+          <CartReview />
+          <div id="platos-del-pedido" tabIndex={-1} className="divide-y divide-brand-border rounded-card border border-brand-border bg-brand-surface">
             {cart.draft.lines.map((line) => <CartLineEditor key={line.lineId + "-" + line.observedItemRevision} line={line} item={catalog.items.find((item) => item.id === line.itemId)} />)}
           </div>
-          <CartReview />
         </div>
-        <form method="post" onSubmit={prepare} noValidate className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-4 lg:sticky lg:top-6">
+        <form method="post" onSubmit={submitOrder} noValidate className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-4 lg:sticky lg:top-6">
           <h2 className="text-product font-semibold">Resumen del pedido</h2>
           <div className="flex flex-wrap items-center justify-between gap-2"><span>Subtotal de productos</span><strong className="text-xl tabular-nums text-brand-action">{formatPen(provisionalSubtotal(cart.draft.lines))}</strong></div>
           <details className="border-y border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir indicaciones generales (opcional)</summary><div className="pb-3"><CheckoutFields /></div></details>
-          <SubmitButton pending={cart.validating} label="Preparar mensaje de WhatsApp" pendingLabel="Revisando pedido…" disabled={!catalog.configuration.orderingEnabled} />
-          <p className="text-sm text-brand-muted">El local confirma el pedido y coordina el costo de envío por WhatsApp.</p>
+          <SubmitButton pending={cart.validating} label="Pedir ya" pendingLabel="Revisando pedido…" disabled={!catalog.configuration.orderingEnabled} />
+          <p className="text-sm text-brand-muted">Envía el pedido en WhatsApp para que el local lo confirme.</p>
+          {fallback && <div className="space-y-2 rounded-field border border-brand-border p-3">
+            <p role="status">Por el tamaño del pedido, copia el texto y pégalo en el chat.</p>
+            <label htmlFor="pedido-largo" className="block font-semibold">Texto del pedido</label>
+            <textarea id="pedido-largo" value={fallback.message.message} readOnly rows={5} className="w-full rounded-field border border-brand-control-border p-2" />
+            <a href={fallback.message.url} className={buttonClasses("secondary")} onClick={(event) => {
+              if (performance.now() < fallback.deadline) return;
+              event.preventDefault();
+              setLongOrder(null);
+              cart.setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Pulsa Pedir ya para actualizar el pedido." });
+            }}>Abrir el chat</a>
+          </div>}
         </form>
-      </div> : <div className="mx-auto max-w-3xl space-y-6"><WhatsAppContinuation /><CartReview /></div>}
+      </div>
       <div className="flex flex-wrap items-start gap-4"><Link href="/#carta" className="inline-flex min-h-12 items-center text-brand-action underline">Seguir eligiendo en la carta</Link>
-      {confirmNew ? <section className="space-y-3 rounded-card border border-brand-control-border p-4"><p>¿Descartar todos los productos e indicaciones de este pedido?</p><div className="flex flex-wrap gap-3"><Button onClick={() => { cart.dispatch({ type: "clearDraft" }); setConfirmNew(false); router.push("/pedido"); }}>Sí, empezar otro pedido</Button><Button variant="secondary" onClick={() => setConfirmNew(false)}>Conservar mi pedido</Button></div></section> : <Button variant="secondary" onClick={() => setConfirmNew(true)}>Empezar un nuevo pedido</Button>}
+      {confirmNew ? <section className="space-y-3 rounded-card border border-brand-control-border p-4"><p>¿Descartar todos los productos e indicaciones de este pedido?</p><div className="flex flex-wrap gap-3"><Button disabled={cart.validating} onClick={() => { if (cart.dispatch({ type: "clearDraft" })) setConfirmNew(false); }}>Sí, empezar otro pedido</Button><Button variant="secondary" onClick={() => setConfirmNew(false)}>Conservar mi pedido</Button></div></section> : <Button variant="secondary" onClick={() => setConfirmNew(true)}>Empezar un nuevo pedido</Button>}
       </div>
     </>}
   </main>;

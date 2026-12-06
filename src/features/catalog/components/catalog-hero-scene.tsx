@@ -32,7 +32,6 @@ export function CatalogHeroScene() {
           className="size-full object-cover object-center"
         />
       </picture>
-      <figcaption className="absolute right-4 bottom-3 rounded-field bg-brand-ink px-2 py-1 text-xs text-brand-surface md:right-6 md:bottom-4">Imagen referencial</figcaption>
     </figure>
   );
 }

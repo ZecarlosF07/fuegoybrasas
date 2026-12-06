@@ -19,7 +19,6 @@ export function ProductImage({ item, large = false, thumbnail = false }: Product
         <>
           <Image src={media.src} alt={media.alt} fill preload={large} sizes={sizes}
             className={thumbnail ? "object-cover" : "object-contain"} onError={() => setFailedUrl(media.src)} />
-          {media.referential && <figcaption className={thumbnail ? "absolute inset-x-0 bottom-0 bg-brand-ink/90 px-0.5 py-0.5 text-center text-[10px] leading-3 text-brand-surface" : "absolute bottom-3 left-3 rounded-field bg-brand-ink/90 px-3 py-1 text-sm text-brand-surface"}>{thumbnail ? "Referencial" : "Imagen referencial"}</figcaption>}
         </>
       ) : (
         <div className={`flex flex-col items-center text-brand-muted ${thumbnail ? "" : "gap-3 px-4"}`}>

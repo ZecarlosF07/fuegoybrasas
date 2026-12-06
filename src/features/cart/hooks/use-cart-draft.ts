@@ -28,7 +28,12 @@ export function useCartDraft() {
       setDraft(recovered.draft); setWarning(recovered.warning); setBlocked(recovered.blocked); setExpired(recovered.expired); setReady(true);
     });
     const onStorage = (event: StorageEvent) => {
-      if (event.key === CART_KEY) { setExternal(true); setWarning("Otra pestaña modificó el pedido. Decide si quieres cargar esa versión antes de seguir editando."); }
+      if (event.key !== CART_KEY) return;
+      const next = { ...current.current, revision: current.current.revision + 1 };
+      current.current = next;
+      setDraft(next);
+      setExternal(true);
+      setWarning("Otra pestaña modificó el pedido. Decide si quieres cargar esa versión antes de seguir editando.");
     };
     window.addEventListener("storage", onStorage);
     return () => { active = false; window.removeEventListener("storage", onStorage); };

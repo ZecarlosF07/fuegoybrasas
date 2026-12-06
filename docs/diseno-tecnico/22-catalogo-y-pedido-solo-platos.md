@@ -6,7 +6,7 @@
 
 - Cliente elige plato, cantidad, opciones reales e indicaciones opcionales; no selecciona entrega/recojo ni completa nombre, dirección, referencia, zona, pago o vuelto.
 - `/pedido` reúne platos, cantidades y resumen; las indicaciones generales se despliegan solo si se necesitan. Conserva la aplicación opcional de preferencias de tarjeta.
-- `/pedido/continuar` muestra el mensaje y permite abrir/copiar WhatsApp. `/pedido/datos` redirige a `/pedido`, conservando el borrador mediante su proveedor.
+- **Pedir ya** revisa los precios y la disponibilidad en el mismo clic y abre WhatsApp con el texto preparado. Si hay cambios, el cliente los resuelve en el carrito. Un pedido cuyo texto excede el límite del enlace se puede copiar desde el mismo carrito. Las rutas antiguas `/pedido/datos` y `/pedido/continuar` redirigen a `/pedido`.
 - Se muestra **subtotal de productos**. No se suma envío, se supone gratuito ni se promete un total final. Entrega, cobertura, dirección y costo de envío se coordinan por WhatsApp.
 - Mensaje: productos, porciones, opciones, cantidades, precios y subtotal; indicaciones si existen; una frase de coordinación por chat. No contiene campos logísticos vacíos ni datos personales requeridos por la web.
 - Abrir WhatsApp no confirma envío, recepción, pago, venta o entrega. No hay tablas ni escrituras de pedidos.
@@ -29,7 +29,7 @@ El aviso de datos actualiza exclusivamente la descripción del pedido invitado p
 
 Carta: fotos y títulos enlazados, porciones claras, inclusiones, precio y acción. Se puede agregar directamente un plato sin opciones obligatorias; los que necesitan una elección llevan al detalle. Categorías visibles al recorrer la carta, sin introducir popularidad ni descuentos inventados.
 
-Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad/opciones/indicaciones. Se conserva fotografía referencial identificada, prioridad de fotos propias y fallback. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
+Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad/opciones/indicaciones. Las imágenes de apoyo quedan identificadas en el texto alternativo, con prioridad de fotos propias y respaldo cuando falte una foto. Los rótulos visibles se retiran de la portada, la carta y las miniaturas del carrito a petición del propietario. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
 
 Se revisaron sitios oficiales y UI/UX Pro Max; [comparativa de colores](../marca/comparativa-colores-pollerias.md). El propietario aprobó la [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) el 24/10: header rojo profundo, letras blancas y amarillo vivo en acciones, con cuerpo blanco/texto carbón. [DC-28](23-renovacion-ux-ui-y-marca.md) registra su aplicación; el sistema canónico es la única fuente productiva. No se copian recursos de competidores.
 
