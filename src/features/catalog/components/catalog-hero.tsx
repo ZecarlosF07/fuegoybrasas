@@ -10,8 +10,9 @@ export function CatalogHero({ catalog }: CatalogProps) {
     <section aria-labelledby="bienvenida-titulo" className="relative isolate grid min-h-[clamp(27rem,125vw,32rem)] w-full place-items-center bg-brand-action-hover text-brand-surface md:min-h-[clamp(27rem,38vw,42rem)]">
       <CatalogHeroScene />
       <div className="relative mx-auto w-full max-w-[24rem] px-5 py-14 text-center md:max-w-[48%] md:px-4">
-        <h1 id="bienvenida-titulo" className="font-brand text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-tight md:text-[clamp(2.5rem,5vw,4.75rem)]">
-          Nos vemos <span className="block text-brand-primary">en la mesa.</span>
+        <h1 id="bienvenida-titulo" className="flex flex-col items-center gap-1 font-brand text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-tight md:text-[clamp(2.5rem,5vw,4.75rem)]">
+          <span className="bg-brand-ink px-3 py-1 text-brand-surface md:px-5 md:py-2">Nos vemos</span>{" "}
+          <span className="bg-brand-primary px-3 py-1 text-brand-on-primary md:px-5 md:py-2">en la mesa.</span>
         </h1>
         <p className="mx-auto mt-3 max-w-[31ch] leading-6 text-pretty md:text-lg">Pollo a la brasa, mostritos, alitas y platos criollos en Parcona.</p>
         <div className="mt-4 flex flex-wrap items-stretch justify-center gap-2 md:gap-3">
