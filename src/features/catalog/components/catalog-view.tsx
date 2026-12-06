@@ -31,12 +31,12 @@ export function CatalogView({ catalog, selectedSlug = "todas", search = "" }: Ca
             <p className="text-sm text-brand-muted">Elige tus platos y coordina por WhatsApp.</p>
           </div>
           {catalog.items.length === 0 ? <div className="rounded-card border border-brand-border bg-brand-surface p-6"><p>Estamos preparando nuestra carta.</p><p className="mt-2 text-brand-muted">Vuelve a consultarla pronto para conocer nuestros platos y promociones.</p></div> : <>
+            <CategoryNav categories={catalog.categories} selectedSlug={currentSlug} search={search} />
             <Form action="/#carta" role="search" aria-label="Buscar en la carta" className="mb-3 flex max-w-2xl flex-wrap items-end gap-3">
               <input type="hidden" name={CATALOG_CATEGORY_PARAM} value={currentSlug} />
               <div className="min-w-0 flex-1 basis-48"><TextField key={search} id="buscar-plato" type="search" name={CATALOG_SEARCH_PARAM} label="Buscar un plato" placeholder="Ej. mostrito, alitas, chaufa" maxLength={CATALOG_SEARCH_MAX_LENGTH} defaultValue={search} /></div>
               <Button variant="secondary" type="submit">Buscar</Button>
             </Form>
-            <CategoryNav categories={catalog.categories} selectedSlug={currentSlug} search={search} />
             {search && <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <p role="status" className="min-w-0 break-words">{count === 1 ? "1 resultado" : `${count} resultados`} para «{search}»</p>
               <Link href={catalogHref(currentSlug)} className={"inline-flex min-h-12 items-center font-semibold text-brand-action underline " + CATALOG_FOCUS_CLASSES}>Limpiar búsqueda</Link>

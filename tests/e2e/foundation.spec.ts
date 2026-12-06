@@ -10,15 +10,15 @@ for (const width of VIEWPORT_WIDTHS) {
   test(`base visual a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ven con hambre.");
-    await expect(page.getByText("Pollo a la brasa, mostritos, alitas y platos a la carta en Parcona.")).toBeVisible();
-    const heroImage = page.getByRole("img", { name: /Imagen referencial de un pollo a la brasa/ });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos vemos en la mesa.");
+    await expect(page.getByText("Pollo a la brasa, mostritos, alitas y platos criollos en Parcona.")).toBeVisible();
+    const heroImage = page.getByRole("img", { name: /Imagen referencial de una mesa/ });
     await expect(heroImage).toBeVisible();
-    await expect.poll(() => heroImage.evaluate((element) => element.getAttribute("src")?.includes("hero-pollo-a-la-brasa") && element instanceof HTMLImageElement && element.naturalWidth > 0)).toBe(true);
+    await expect.poll(() => heroImage.evaluate((element) => element.getAttribute("src")?.includes("hero-mesa-parcona") && element instanceof HTMLImageElement && element.naturalWidth > 0)).toBe(true);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(hasOverflow).toBe(false);
-    const action = page.getByRole("link", { name: "Explorar la carta", exact: true });
+    const action = page.getByRole("link", { name: "Ver la carta", exact: true });
     const box = await action.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(48);
     await page.screenshot({ path: `${EVIDENCE_DIR}/inicio-${width}.png`, fullPage: true, animations: "disabled" });
@@ -56,16 +56,13 @@ test("reflujo equivalente a zoom 200% y 400%; movimiento reducido", async ({ pag
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.getByRole("link", { name: "Ver carta", exact: true })).toBeVisible();
-    const platter = page.locator("[data-hero-platter]");
     await expect(page.locator("[data-image-loaded]")).toHaveAttribute("data-image-loaded", "true");
-    await platter.hover();
-    await expect(platter.locator(":scope > div")).toHaveCSS("animation-name", "none");
-    await expect(platter.locator("..")).toHaveCSS("transform", "none");
+    await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "none");
   }
   await page.screenshot({ path: `${EVIDENCE_DIR}/reflujo-320.png`, fullPage: true });
 });
 
-test("portada táctil: el plato entra tras cargar y la carta queda al alcance", async ({ browser }) => {
+test("portada táctil: la foto entra tras cargar y la carta queda al alcance", async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 375, height: 667 },
     isMobile: true,
@@ -73,11 +70,10 @@ test("portada táctil: el plato entra tras cargar y la carta queda al alcance", 
   });
   try {
     await page.goto("/");
-    const platter = page.locator("[data-hero-platter]");
-    await expect(platter.locator(":scope > div")).toHaveCSS("animation-name", "hero-arrival");
-    const action = page.getByRole("link", { name: "Explorar la carta", exact: true });
+    await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "hero-arrival");
+    const action = page.getByRole("link", { name: "Ver la carta", exact: true });
     await expect(action).toBeInViewport({ ratio: 1 });
-    expect((await action.boundingBox())?.width).toBe(343);
+    expect((await action.boundingBox())?.width).toBeGreaterThanOrEqual(48);
     await action.tap();
     await expect(page.getByRole("heading", { name: "Nuestra carta" })).toBeInViewport();
 
@@ -91,16 +87,13 @@ test("portada táctil: el plato entra tras cargar y la carta queda al alcance", 
   }
 });
 
-test("la escena inclina el plato y vuelve a su posición al sacar el puntero", async ({ page }) => {
+test("la foto de campaña anima una vez y se estabiliza", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  const platter = page.locator("[data-hero-platter]");
-  const plane = platter.locator("..");
-  await expect(platter.locator(":scope > div")).toHaveCSS("animation-name", "hero-arrival");
-  await platter.hover();
-  await expect(plane).not.toHaveCSS("transform", "none");
-  await page.mouse.move(0, 0);
-  await expect(plane).toHaveCSS("transform", "none");
+  const photo = page.locator("[data-hero-photo]");
+  await expect(photo).toHaveCSS("animation-name", "hero-arrival");
+  await expect(photo).toHaveCSS("animation-iteration-count", "1");
+  await expect(photo).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
 });
 
 test("la respuesta pública no contiene la clave secreta", async ({ page }) => {

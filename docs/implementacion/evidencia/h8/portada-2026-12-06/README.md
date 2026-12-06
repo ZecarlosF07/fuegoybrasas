@@ -14,3 +14,11 @@ La compilación con Yarn y Webpack aprobó TypeScript. Pasaron 15 casos de Chrom
 La entrada ahora dura 650 ms y comienza al cargar la imagen. El plato gira suavemente y se asienta mientras se dibuja el halo. UI/UX Pro Max orientó la secuencia breve y la separación táctil. En móvil, el plato queda entre el título y el botón de ancho completo. Chrome aprobó 16 casos, incluido el toque en 375 × 667 y 667 × 375 px, el acceso con teclado y el estado estático con movimiento reducido. Las tres pruebas unitarias de recuperación también aprobaron. Capturas locales en `.test-fixtures/hero-mobile`.
 
 El titular «Ven con hambre.» invita a comer en el local y la descripción presenta pollo a la brasa, mostritos, alitas y platos a la carta. «Cómo llegar al local» aparece cuando hay una dirección o un mapa verificado. El fondo combina el rojo profundo y el carbón, y los detalles dorados remiten al sello. La versión volvió a pasar los 16 casos de Chrome y las tres pruebas unitarias. Capturas locales en `.test-fixtures/hero-visita`.
+
+## Portada de campaña
+
+«Nos vemos en la mesa.» presenta la visita como un plan para encontrarse a comer. El banner panorámico toma la jerarquía de campaña de Norky’s y los accesos directos a carta y salón de Tori. Las categorías se sitúan antes de la búsqueda, siguiendo la agrupación por tipos de platos de Don Belisario. [Norky’s](https://norkys.pe/), [Tori](https://www.tori.pe/) y [Don Belisario](https://www.donbelisario.com.pe/menu).
+
+La escena referencial de pollo, alitas y lomo saltado se generó para esta portada con ImageGen. El WebP usa tamaños adaptativos y una entrada de escala y perspectiva de 650 ms que comienza al cargar la imagen. Con movimiento reducido se presenta la escena fija. UI/UX Pro Max orientó el diseño móvil y el tamaño de los controles. [Imagen](../../../../../public/images/menu/hero-mesa-parcona.webp).
+
+Pasaron 16 casos de Chrome de interfaz y catálogo y tres pruebas unitarias de recuperación. Se repitieron los diez casos de interfaz con el encuadre panorámico y la perspectiva definitivos. Capturas locales en `.test-fixtures/hero-campana`.

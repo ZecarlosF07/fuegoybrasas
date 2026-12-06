@@ -27,18 +27,12 @@ const config: Config = {
       transitionDuration: { feedback: "150ms", panel: "220ms" },
       keyframes: {
         "hero-arrival": {
-          from: { opacity: "0.68", transform: "translate3d(-14px, 18px, -36px) rotateX(16deg) rotateZ(-7deg) scale(0.9)" },
-          "72%": { opacity: "1", transform: "translate3d(0, -3px, 0) rotateZ(1deg) scale(1.02)" },
-          to: { opacity: "1", transform: "none" },
-        },
-        "hero-halo": {
-          from: { opacity: "0.3", transform: "scale(0.88)" },
+          from: { opacity: "0.75", transform: "perspective(1000px) rotateX(5deg) scale(1.08)" },
           to: { opacity: "1", transform: "scale(1)" },
         },
       },
       animation: {
         "hero-arrival": "hero-arrival 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
-        "hero-halo": "hero-halo 500ms ease-out 80ms both",
       },
     },
   },
