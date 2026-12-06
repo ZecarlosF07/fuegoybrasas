@@ -22,3 +22,9 @@ El titular «Ven con hambre.» invita a comer en el local y la descripción pres
 La escena referencial de pollo, alitas y lomo saltado se generó para esta portada con ImageGen. El WebP usa tamaños adaptativos y una entrada de escala y perspectiva de 650 ms que comienza al cargar la imagen. Con movimiento reducido se presenta la escena fija. UI/UX Pro Max orientó el diseño móvil y el tamaño de los controles. [Imagen](../../../../../public/images/menu/hero-mesa-parcona.webp).
 
 Pasaron 16 casos de Chrome de interfaz y catálogo y tres pruebas unitarias de recuperación. Se repitieron los diez casos de interfaz con el encuadre panorámico y la perspectiva definitivos. Capturas locales en `.test-fixtures/hero-campana`.
+
+## Encuadre de borde a borde
+
+El banner ocupa todo el ancho y centra el mensaje dentro de la foto, siguiendo la composición de campaña de Nando’s. Los platos enmarcan el texto desde los costados en escritorio y desde arriba y abajo en móvil. El contraste procede del fondo oscuro de la mesa, con los colores de los platos visibles en la fotografía. El navegador selecciona el encuadre con `picture` y la optimización de Next.js. ImageGen generó ambas escenas, identificadas como referenciales. [Nando’s](https://www.nandos.co.uk/).
+
+Pasaron 16 casos de Chrome de portada y catálogo. Se inspeccionaron las capturas de 390 y 1920 px, y se verificó que la foto llegara a ambos bordes en escritorio y que los enlaces estuvieran al alcance en el viewport táctil de 375 × 667 px. Capturas locales en `.test-fixtures/hero-centro`.

@@ -1,7 +1,8 @@
 import type { CatalogCategoryVisual } from "./types/media";
 
 export const CATALOG_HERO_IMAGE = "/images/menu/pollo-promocion.webp";
-export const CATALOG_HERO_TABLE = "/images/menu/hero-mesa-parcona.webp";
+export const CATALOG_HERO_TABLE = "/images/menu/hero-mesa-centro-movil.webp";
+export const CATALOG_HERO_TABLE_WIDE = "/images/menu/hero-mesa-centro-escritorio.webp";
 
 export const CATALOG_REFERENCE_IMAGES: Readonly<Record<string, string>> = {
   "alitas-acevichadas": "alitas-acevichadas",

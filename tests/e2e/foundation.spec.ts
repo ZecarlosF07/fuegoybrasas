@@ -14,7 +14,8 @@ for (const width of VIEWPORT_WIDTHS) {
     await expect(page.getByText("Pollo a la brasa, mostritos, alitas y platos criollos en Parcona.")).toBeVisible();
     const heroImage = page.getByRole("img", { name: /Imagen referencial de una mesa/ });
     await expect(heroImage).toBeVisible();
-    await expect.poll(() => heroImage.evaluate((element) => element.getAttribute("src")?.includes("hero-mesa-parcona") && element instanceof HTMLImageElement && element.naturalWidth > 0)).toBe(true);
+    const asset = width >= 768 ? "hero-mesa-centro-escritorio" : "hero-mesa-centro-movil";
+    await expect.poll(() => heroImage.evaluate((element, expectedAsset) => element instanceof HTMLImageElement && element.currentSrc.includes(expectedAsset) && element.naturalWidth > 0, asset)).toBe(true);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(hasOverflow).toBe(false);
@@ -87,13 +88,18 @@ test("portada táctil: la foto entra tras cargar y la carta queda al alcance", a
   }
 });
 
-test("la foto de campaña anima una vez y se estabiliza", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("el banner llega a ambos bordes en pantallas anchas y anima una vez", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
   const photo = page.locator("[data-hero-photo]");
   await expect(photo).toHaveCSS("animation-name", "hero-arrival");
   await expect(photo).toHaveCSS("animation-iteration-count", "1");
   await expect(photo).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  const frame = await photo.boundingBox();
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(frame?.x).toBe(0);
+  expect(frame?.width).toBe(viewportWidth);
+  await page.screenshot({ path: `${EVIDENCE_DIR}/inicio-1920.png` });
 });
 
 test("la respuesta pública no contiene la clave secreta", async ({ page }) => {

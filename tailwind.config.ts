@@ -27,8 +27,8 @@ const config: Config = {
       transitionDuration: { feedback: "150ms", panel: "220ms" },
       keyframes: {
         "hero-arrival": {
-          from: { opacity: "0.75", transform: "perspective(1000px) rotateX(5deg) scale(1.08)" },
-          to: { opacity: "1", transform: "scale(1)" },
+          from: { transform: "perspective(1000px) rotateX(3deg) scale(1.045)" },
+          to: { transform: "scale(1)" },
         },
       },
       animation: {
