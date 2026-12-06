@@ -107,6 +107,28 @@ test("API estricta sin modalidad/PII, subtotal canónico sin usar cargos configu
   expect((await page.request.post("/api/cart/validate", { data: { ...input, lines: [{ ...input.lines[0], quantity: 21 }] } })).status()).toBe(400);
 });
 
+test("un carrito antiguo muestra los platos y permite pedir directamente", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await addProduct(page);
+  await page.evaluate(() => {
+    const key = "fyb.cart.v1";
+    const stored = localStorage.getItem(key);
+    if (!stored) throw new Error("El carrito de prueba no se guardó.");
+    const updatedAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(stored), updatedAt }));
+  });
+  await page.reload();
+  await expect(page.getByText(/Recuperamos tus platos guardados/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mostrito de prueba H5" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Descartar borrador y empezar otro" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pedir ya" })).toBeEnabled();
+  await page.screenshot({ path: `${screenshots}/carrito-recuperado-movil.png`, fullPage: true });
+  await interceptChat(page);
+  await order(page);
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\/51982042493\?text=/);
+  expect(new URL(page.url()).searchParams.get("text")).toContain("Sin ají sintético");
+});
+
 test("cambio de precio exige aceptación expresa y conserva las indicaciones", async ({ page }) => {
   await addProduct(page); await page.getByText("Añadir indicaciones generales (opcional)", { exact: true }).click();
   await page.getByLabel("Indicaciones generales (opcional)").fill("Sin salsas adicionales");

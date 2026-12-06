@@ -49,9 +49,18 @@ it("indicaciones ausentes y otras pestañas requieren revisión expresa", () => 
   expect(recovered.draft.lines).toHaveLength(2); expect(recovered.draft.lines.every((line) => line.instructionsStatus === "needs_review")).toBe(true);
   expect(recoverDraft(stored.commercial, stored.personal, Date.parse(cartDraft.updatedAt), true).draft.lines[0].instructionsStatus).toBe("needs_review");
 });
-it("caducidad y formatos dañados no se sobrescriben sin autorización", () => {
+it("recupera un carrito antiguo con sus indicaciones y un aviso sin bloquearlo", () => {
+  const now = Date.parse(cartDraft.updatedAt) + 8 * 86400000;
   const stored = serializeDraft(cartDraft, writer);
-  expect(recoverDraft(stored.commercial, stored.personal, Date.parse(cartDraft.updatedAt) + 8 * 86400000).expired).toBe(true);
+  const recovered = recoverDraft(stored.commercial, stored.personal, now);
+  expect(recovered.blocked).toBe(false);
+  expect(recovered.draft.lines).toEqual(cartDraft.lines);
+  expect(recovered.warning).toContain("Recuperamos tus platos guardados");
+  const empty = serializeDraft({ ...cartDraft, lines: [] }, writer);
+  expect(recoverDraft(empty.commercial, empty.personal, now).warning).toBeNull();
+});
+it("conserva el bloqueo para formatos dañados", () => {
+  const stored = serializeDraft(cartDraft, writer);
   for (const text of ['{"schemaVersion":2}', "{roto"]) expect(recoverDraft(text, null).blocked).toBe(true);
   expect(recoverDraft(stored.commercial, "{roto").blocked).toBe(true);
 });

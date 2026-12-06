@@ -35,7 +35,7 @@ Fidelización y registro son opcionales. H5 debe funcionar como invitado antes d
 | H5-T02 | Migrar pagos y zonas | Crear las dos tablas con constraints, revisiones, permisos y soft delete; ampliar `read_catalog`/`update_business_config` y generar tipos. | Configuración de checkout protegida y proyectada con datos seguros. |
 | H5-T03 | Construir configuración privada | Añadir formularios manager activo para campos, pagos, zonas y pausa de pedidos, con revisión, recibos y auditoría. | Responsable controla condiciones confirmadas de compra. |
 | H5-T04 | Implementar dominio del carrito | Reducer/context, claves de línea por artículo/opciones/indicaciones, límites, edición y cálculo provisional en céntimos. | Carrito predecible sin duplicación de reglas. |
-| H5-T05 | Implementar persistencia | Versionar almacenamiento, caducidad, validación al recuperar y conflictos entre pestañas; separar información comercial de datos personales. | Borrador recuperable sin conservar PII en localStorage. |
+| H5-T05 | Implementar persistencia | Versionar almacenamiento, mostrar un aviso si el carrito lleva más de siete días guardado y gestionar conflictos entre pestañas. Separar la información comercial de los datos personales. | Borrador recuperable sin conservar PII en localStorage. |
 | H5-T06 | Implementar validación canónica | Crear handler público y validador con lectura fresca de catálogo, límites, revisiones y respuesta `ready`/`needs_review`. | Precios/opciones/cargos actuales y cambios explícitos. |
 | H5-T07 | Construir páginas del pedido | Conectar resumen, modalidad, nombre, dirección cuando procede, pago/cambio e indicaciones; gestionar estados vacíos, revisión y fallos. | Recorrido invitado completo y accesible. |
 | H5-T08 | Preparar mensaje y continuación | Generador puro local con respuesta canónica/datos del formulario; WhatsApp oficial, copia y alternativa para mensajes largos. | Contenido completo sin solicitudes persistidas ni venta ficticia. |
@@ -67,7 +67,7 @@ Ejecutar H5-T11 antes de construir las pantallas del hito; completar su revisió
 
 | ID | Requerimiento | Criterio técnico |
 | --- | --- | --- |
-| H5-RT10 | Persistencia comercial | `fyb.cart.v1` en localStorage: IDs, cantidades, opciones, modalidad y snapshots de presentación permitidos. Caduca tras siete días de inactividad. No guardar nombre, dirección o texto de indicaciones en este almacenamiento. |
+| H5-RT10 | Persistencia comercial | `fyb.cart.v1` en localStorage guarda IDs, cantidades, opciones y snapshots de presentación permitidos. Un carrito con platos se recupera automáticamente. Tras siete días de inactividad se muestra un aviso sin impedir el pedido. Nombre, dirección y texto de indicaciones quedan fuera de este almacenamiento. |
 | H5-RT11 | Datos de sesión | `fyb.checkout.v1` en sessionStorage: nombre, dirección/referencia, pago/cambio e indicaciones generales/por línea. Validar shape/versión; almacenamiento bloqueado permite seguir en memoria con aviso. |
 | H5-RT12 | Líneas e indicaciones perdidas | Identidad de línea por artículo + opciones ordenadas + indicaciones normalizadas; fusión consciente dentro de límites. `hadInstructions` permite reconocer texto ausente al recuperar: mantener líneas separadas en `needs_review` hasta reingreso o confirmación explícita sin indicaciones. |
 | H5-RT13 | Formulario local | Nombre 1–80, dirección 5–250 cuando aplica, referencia hasta 200, observaciones generales hasta 500 y por línea hasta 200 caracteres. Pago válido; cambio solo si el método lo necesita. Recojo omite dirección; no exigir teléfono/cuenta para pedir. |
@@ -123,8 +123,8 @@ Las casillas marcadas remiten a [evidencia](evidencia/h5/README.md) del entorno 
 ### Borrador y continuación
 
 - [x] Un invitado recorre carta → carrito → datos → continuación sin registro.
-- [x] localStorage/sessionStorage tienen responsabilidades y caducidad previstas; PII e indicaciones no se conservan en localStorage.
-- [x] Recarga, storage bloqueado/corrupto y edición desde otra pestaña tienen recuperación explícita sin borrar/mezclar silenciosamente el borrador.
+- [x] localStorage y sessionStorage separan productos e indicaciones. PII e indicaciones quedan fuera de localStorage.
+- [x] La recarga recupera el borrador. El almacenamiento bloqueado o corrupto y la edición desde otra pestaña tienen controles que conservan el borrador sin sobrescribirlo en silencio.
 - [x] Líneas con indicaciones perdidas permanecen separadas hasta revisión; edición/fusión conserva límites y cantidades.
 - [x] Mensaje incluye datos/porciones/opciones/precios canónicos e indicaciones completas; destino oficial es 982 042 493.
 - [ ] Mensaje largo, apertura impedida y clipboard denegado conservan texto íntegro y ofrecen alternativa usable. URL larga aprobada en unitarias; clipboard denegado y vuelta aprobados en navegador. Falta comprobar bloqueo nativo de ventanas en los navegadores del piloto.

@@ -1,4 +1,4 @@
-import { CART_KEY, CART_MAX_IDLE_MS, CHECKOUT_KEY } from "../constants";
+import { CART_KEY, CART_STALE_AFTER_MS, CHECKOUT_KEY } from "../constants";
 import { emptyDraft } from "./draft";
 import type { CartDraft, CartRecovery } from "../types/cart";
 import { storedCartSchema, storedCheckoutSchema } from "../validation/schemas";
@@ -8,15 +8,19 @@ export function recoverDraft(commercial: string | null, personal: string | null,
   try {
     const cart = commercial ? storedCartSchema.parse(JSON.parse(commercial)) : null;
     const checkout = personal ? storedCheckoutSchema.parse(JSON.parse(personal)) : null;
-    if (!cart) return { draft: empty, warning: null, blocked: false, expired: false };
+    if (!cart) return { draft: empty, warning: null, blocked: false };
     const lines = cart.lines.map(({ hadInstructions, ...line }) => {
       const instructions = external ? "" : checkout?.lineInstructions[line.lineId] ?? "";
       return { ...line, instructions, instructionsStatus: hadInstructions && !instructions ? "needs_review" : "ready" };
     });
     const draft: CartDraft = { ...empty, updatedAt: cart.updatedAt, checkout: checkout?.fields ?? empty.checkout, lines: lines.map((line) => ({ ...line, instructionsStatus: line.instructionsStatus === "ready" ? "ready" : "needs_review" })) };
-    const expired = now - Date.parse(cart.updatedAt) > CART_MAX_IDLE_MS || Date.parse(cart.updatedAt) > now + CART_MAX_IDLE_MS;
-    return { draft, warning: expired ? "Este borrador lleva más de siete días sin actualizarse. Decide si quieres revisarlo o empezar otro." : lines.some((line) => line.instructionsStatus === "needs_review") ? "Revisa las indicaciones que no se pudieron recuperar." : null, blocked: false, expired };
-  } catch { return { draft: empty, warning: "Hay un borrador incompatible o dañado. Lo conservamos sin sobrescribirlo. Para continuar debes autorizar empezar otro.", blocked: true, expired: false }; }
+    if (draft.lines.some((line) => line.instructionsStatus === "needs_review")) {
+      return { draft, warning: "Revisa las indicaciones que no se pudieron recuperar.", blocked: false };
+    }
+    const stale = draft.lines.length > 0 && Math.abs(now - Date.parse(cart.updatedAt)) > CART_STALE_AFTER_MS;
+    const warning = stale ? "Recuperamos tus platos guardados. Al pedir, revisaremos los precios y la disponibilidad." : null;
+    return { draft, warning, blocked: false };
+  } catch { return { draft: empty, warning: "Hay un borrador incompatible o dañado. Lo conservamos sin sobrescribirlo. Para continuar debes autorizar empezar otro.", blocked: true }; }
 }
 export function readDraft(external = false): CartRecovery {
   let commercial: string | null = null;

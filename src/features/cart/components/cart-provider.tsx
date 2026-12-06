@@ -9,7 +9,7 @@ import type { CartContextValue, CartProviderProps } from "../types/cart";
 const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: CartProviderProps) {
   const state = useCartDraft();
-  const work = useCartValidation({ current: state.current, available: state.ready && !state.blocked && !state.expired && !state.external, setError: state.setError });
+  const work = useCartValidation({ current: state.current, available: state.ready && !state.blocked && !state.external, setError: state.setError });
   const valid = work.validation?.revision === state.draft.revision ? work.validation : null;
   return <CartContext.Provider value={{ ...state, validated: valid?.cart ?? null, validate: work.validate, validating: work.validating }}>{children}</CartContext.Provider>;
 }

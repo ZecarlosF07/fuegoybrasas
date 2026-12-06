@@ -21,7 +21,7 @@ Las 17 referencias publicadas se comprobaron mediante lectura del catálogo real
 
 ## Recuperación y privacidad
 
-Se conservan las claves de almacenamiento v1 para recuperar pedidos existentes. Se acepta el campo antiguo `mode` únicamente al leer el formato comercial y se ignora. Al recuperar sesión se descartan nombre/dirección/referencia/zona/pago/vuelto, manteniendo productos, UUID e indicaciones. Las escrituras nuevas omiten esos campos. Formato corrupto, caducidad, cambios entre pestañas e indicaciones perdidas conservan sus controles de recuperación expresa.
+Se conservan las claves de almacenamiento v1 para recuperar pedidos existentes. Se acepta el campo antiguo `mode` únicamente al leer el formato comercial y se ignora. Al recuperar sesión se descartan nombre/dirección/referencia/zona/pago/vuelto, manteniendo productos, UUID e indicaciones. Las escrituras nuevas omiten esos campos. El carrito muestra los platos guardados de inmediato. Si han pasado más de siete días, un aviso indica que los precios y la disponibilidad se revisarán al pulsar **Pedir ya**. El cliente interviene si la validación encuentra cambios, el formato es incompatible, otra pestaña modifica el carrito o faltan indicaciones.
 
 El aviso de datos actualiza exclusivamente la descripción del pedido invitado para reflejar la retirada solicitada. No cambia el tratamiento de identidad, tarjeta o historial aprobado en DC-26. Su registro de aprobación conserva la aprobación original y añade la modificación descriptiva autorizada por DC-27, con hash actualizado y fecha, sin fingir una nueva aprobación explícita de una política distinta.
 

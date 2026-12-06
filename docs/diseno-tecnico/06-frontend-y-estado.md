@@ -76,7 +76,7 @@ Sin modalidad elegida, mostrar el precio online verificado común o «Desde» si
 
 | Almacenamiento | Contenido | Vida y limpieza |
 | --- | --- | --- |
-| `localStorage`, clave `fyb.cart.v1` | Productos, opciones, cantidades, modalidad y snapshots de visualización; sin nombre/dirección ni indicaciones personales. | Restaurar en navegación y recarga; caduca tras siete días de inactividad, con aviso antes de descartar un borrador recuperable. |
+| `localStorage`, clave `fyb.cart.v1` | Productos, opciones, cantidades y snapshots de visualización; sin nombre/dirección ni indicaciones personales. | Restaurar en navegación y recarga. Si el carrito tiene platos y supera siete días de inactividad, mostrar un aviso breve y permitir seguir. **Pedir ya** valida precios y disponibilidad. |
 | `sessionStorage`, clave `fyb.checkout.v1` | Nombre, dirección, referencia, pago, vuelto y observaciones; indicaciones por línea, vinculadas por `lineId`. | Solo sesión de pestaña, recuperable al recargar o volver de WhatsApp; borrar al limpiar pedido o cerrar sesión. |
 | Memoria | Sesión proyectada, preferencias leídas y carrito validado. | Limpiar datos privados al cerrar sesión. Una recarga obliga a revalidar el mensaje. |
 | `sessionStorage`, clave `fyb.staff-operations.v1` | Solo diario de operaciones internas pendientes: UUID de actor/operación/entidades, tipo, huella de entrada y momento de inicio. Sin nombre, teléfono, indicaciones, motivo libre ni tokens. | Antes de enviar una mutación; recuperar en la misma pestaña/identidad, retirar cuando se conoce resultado y limpiar al cerrar sesión. |

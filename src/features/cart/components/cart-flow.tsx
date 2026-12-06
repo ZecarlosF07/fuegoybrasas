@@ -22,7 +22,7 @@ export function CartFlow({ catalog }: CartPageProps) {
   const cart = useCart();
   const [confirmNew, setConfirmNew] = useState(false);
   const [longOrder, setLongOrder] = useState<LongOrder | null>(null);
-  const unavailable = !cart.ready || cart.blocked || cart.expired || cart.external;
+  const unavailable = !cart.ready || cart.blocked || cart.external;
   const fallback = longOrder?.revision === cart.draft.revision ? longOrder : null;
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +46,7 @@ export function CartFlow({ catalog }: CartPageProps) {
     <CartRecovery />
     <FormFeedback error={cart.error} />
     {!catalog.configuration.orderingEnabled && <p role="status">Los pedidos por WhatsApp están pausados. Tu borrador se conserva.</p>}
-    {cart.ready && !cart.draft.lines.length && <div className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-8"><p>Tu pedido está vacío. Elige productos en la carta para comenzar.</p><Link href="/#carta" className={buttonClasses("primary")}>Elegir en la carta</Link></div>}
+    {!unavailable && !cart.draft.lines.length && <div className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-8"><p>Tu pedido está vacío. Elige productos en la carta para comenzar.</p><Link href="/#carta" className={buttonClasses("primary")}>Elegir en la carta</Link></div>}
     {!unavailable && cart.draft.lines.length > 0 && <>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
         <div className="min-w-0 space-y-3">

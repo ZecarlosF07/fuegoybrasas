@@ -6,6 +6,6 @@ export const CART_MAX_QUANTITY = 20;
 export const CART_MAX_UNITS = 120;
 export const CART_MAX_CHOICES = 20;
 export const CART_BODY_BYTES = 32 * 1024;
-export const CART_MAX_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
+export const CART_STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 export const VALIDATION_TTL_MS = 60_000;
 export const WHATSAPP_MAX_URL_LENGTH = 7000;

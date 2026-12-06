@@ -25,7 +25,7 @@ export function ApplyPreferences() {
       const parsed = cardSchema.safeParse(payload && typeof payload === "object" && "data" in payload ? payload.data : null);
       if (!parsed.success) return failure({ code: "SERVICE_UNAVAILABLE", message: "No pudimos leer tus indicaciones. Tu pedido se conserva." }, "preferences");
       const latest = current.current;
-      if (latest.draft.revision !== revision || latest.blocked || latest.external || latest.expired || latest.validating) return failure({ code: "CONFLICT", message: "El borrador cambió durante la consulta. No se reemplazaron tus datos." }, "preferences");
+      if (latest.draft.revision !== revision || latest.blocked || latest.external || latest.validating) return failure({ code: "CONFLICT", message: "El borrador cambió durante la consulta. No se reemplazaron tus datos." }, "preferences");
       const accepted = latest.dispatch({ type: "setCheckout", fields: { ...latest.draft.checkout, instructions: parsed.data.frequentInstructions } });
       return accepted ? success("Se aplicaron tus indicaciones al pedido. Revísalas antes de continuar.", "preferences") : failure({ code: "CONFLICT", message: "El borrador cambió. Revísalo antes de aplicar tus indicaciones." }, "preferences");
     });
@@ -33,7 +33,7 @@ export function ApplyPreferences() {
   }
   return <div className="space-y-4">
     <p className="text-sm text-brand-muted">Si tienes tarjeta y sesión, puedes aplicar tus indicaciones guardadas. Esta acción reemplaza las indicaciones generales de este pedido.</p>
-    <Button type="button" variant="secondary" disabled={work.pending || cart.validating || cart.blocked || cart.external || cart.expired} aria-busy={work.pending} onClick={apply}>{work.pending ? "Consultando mis indicaciones…" : "Aplicar mis indicaciones frecuentes"}</Button>
+    <Button type="button" variant="secondary" disabled={work.pending || cart.validating || cart.blocked || cart.external} aria-busy={work.pending} onClick={apply}>{work.pending ? "Consultando mis indicaciones…" : "Aplicar mis indicaciones frecuentes"}</Button>
     <FormFeedback error={work.error} message={message} />
   </div>;
 }

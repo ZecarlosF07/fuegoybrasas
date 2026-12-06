@@ -24,7 +24,7 @@ export function CartLineEditor({ line, item }: CartLineProps) {
     .reduce((sum, choice) => sum + choice.extraPriceCents, 0);
   const priceChanged = basePrice !== null && basePrice + currentExtras !== line.observedUnitPriceCents;
   const choicesChanged = Boolean(item && line.choiceIds.some((id) => !knownChoices.has(id)));
-  const disabled = cart.blocked || cart.expired || cart.external || cart.validating;
+  const disabled = cart.blocked || cart.external || cart.validating;
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!item) return;

@@ -12,7 +12,7 @@ export function useProductOrder(item: CatalogItem) {
   const cart = useCart();
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<OperationError | null>(null);
-  const disabled = !cart.ready || cart.blocked || cart.expired || cart.external || cart.validating || item.availability !== "available" || orderUnitPrice(item) === null;
+  const disabled = !cart.ready || cart.blocked || cart.external || cart.validating || item.availability !== "available" || orderUnitPrice(item) === null;
   function add(form: FormData) {
     if (disabled) return;
     setError(null); setNotice(null);
@@ -24,5 +24,5 @@ export function useProductOrder(item: CatalogItem) {
       setError({ code: "VALIDATION_ERROR", message: cause instanceof Error ? cause.message : "Revisa tus opciones." });
     }
   }
-  return { add, disabled, notice, error, recoveryPending: cart.blocked || cart.expired || cart.external };
+  return { add, disabled, notice, error, recoveryPending: cart.blocked || cart.external };
 }
