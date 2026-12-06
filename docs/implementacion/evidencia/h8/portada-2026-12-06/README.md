@@ -1,0 +1,10 @@
+# Portada de la carta · 6 de diciembre de 2026
+
+La solicitud del propietario de incorporar animación y profundidad se aplica a la portada de la carta, dentro de H3 y H8. El encabezado mantiene la identidad de la [revisión de marca](../../../../diseno-tecnico/23-renovacion-ux-ui-y-marca.md).
+
+- Tori prioriza la comida y coloca enlaces directos a su carta. La portada de Fuego y Brasas muestra el plato principal y una llamada a explorar la carta. [Tori](https://www.tori.pe/).
+- Norky’s y Nando’s abren con imágenes centradas en productos. Aquí se concentra la composición en una escena única con el plato en primer plano. [Norky’s](https://norkys.pe/), [Nando’s](https://www.nandos.co.uk/).
+- UI/UX Pro Max propuso tipografía protagonista y movimiento enfocado en uno o dos elementos. Se aplicaron a la tipografía y los colores aprobados. La entrada del plato dura 420 ms una vez. La escena se inclina con puntero y queda fija bajo la preferencia de movimiento reducido. React conserva el render inicial del hero sin código cliente adicional para animar.
+- El nuevo WebP de 1250 × 937 px conserva transparencia. Se generó con ImageGen tomando como referencia la imagen del catálogo. Se identifica como «Imagen referencial» en pantalla y en el texto alternativo. [Recurso](../../../../../public/images/menu/hero-pollo-a-la-brasa.webp).
+
+La compilación con Yarn y Webpack aprobó TypeScript. Pasaron 15 casos de Chrome con Supabase local y las 3 pruebas unitarias de recuperación de carta. Se revisaron pantallas de 360, 390, 768 y 1280 px con axe y reflujo a 320 px. El foco del enlace principal llega a la carta al activarlo con Enter. Chrome comprobó la inclinación al pasar el puntero y el estado estático con movimiento reducido. Las capturas locales quedaron en `.test-fixtures/hero-2026-12-06`. Esta revisión no incluye pruebas en dispositivos físicos ni con lector de pantalla.

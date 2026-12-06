@@ -20,7 +20,7 @@ it("recuperación consulta /api/catalog sin caché y bloquea doble ejecución", 
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith("/api/catalog", { cache: "no-store", signal: expect.any(AbortSignal) });
   await act(async () => deferred.resolve(new Response(JSON.stringify({ ok: true, data: catalogFixture }))));
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sabor que une,momentos que quedan.");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pollo a la brasa");
 });
 
 it("error explícito conserva reintento y recuperación de detalle mantiene su producto", async () => {

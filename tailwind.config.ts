@@ -25,6 +25,13 @@ const config: Config = {
       borderRadius: { button: "10px", card: "12px", field: "8px" },
       maxWidth: { content: "1200px" },
       transitionDuration: { feedback: "150ms", panel: "220ms" },
+      keyframes: {
+        "hero-arrival": {
+          from: { opacity: "0.85", transform: "translateY(12px) scale(0.98)" },
+          to: { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+      },
+      animation: { "hero-arrival": "hero-arrival 420ms ease-out both" },
     },
   },
 };

@@ -36,7 +36,7 @@ test("fallo real de RPC y reintento real de carta/detalle sin dobles consultas",
   await expect(loading).toHaveAttribute("aria-busy", "true");
   await page.screenshot({ path: `${screenshots}/consultando-catalogo.png`, fullPage: true });
   deferred.resolve();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sabor que une,momentos que quedan.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pollo a la brasa");
   await expect(page.locator("main")).toBeFocused();
   expect(calls).toBe(1);
   await page.unroute("**/api/catalog");
