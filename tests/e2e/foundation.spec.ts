@@ -10,7 +10,8 @@ for (const width of VIEWPORT_WIDTHS) {
   test(`base visual a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pollo a la brasa");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ven con hambre.");
+    await expect(page.getByText("Pollo a la brasa, mostritos, alitas y platos a la carta en Parcona.")).toBeVisible();
     const heroImage = page.getByRole("img", { name: /Imagen referencial de un pollo a la brasa/ });
     await expect(heroImage).toBeVisible();
     await expect.poll(() => heroImage.evaluate((element) => element.getAttribute("src")?.includes("hero-pollo-a-la-brasa") && element instanceof HTMLImageElement && element.naturalWidth > 0)).toBe(true);

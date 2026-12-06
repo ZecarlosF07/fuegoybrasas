@@ -23,7 +23,7 @@ export function CatalogView({ catalog, selectedSlug = "todas", search = "" }: Ca
   const Heading = showHero ? "h2" : "h1";
   return (
     <main id="contenido" tabIndex={-1} className="focus:outline-none">
-      {showHero && <CatalogHero />}
+      {showHero && <CatalogHero catalog={catalog} />}
       <div className={`mx-auto max-w-content px-4 pb-8 md:px-6 lg:px-8 ${showHero ? "" : "pt-4 md:pt-6"}`}>
         <section id="carta" tabIndex={-1} aria-labelledby="carta-titulo" className={showHero ? "mt-8 scroll-mt-6 md:mt-10" : "scroll-mt-6"}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

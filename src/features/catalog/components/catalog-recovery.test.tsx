@@ -20,7 +20,8 @@ it("recuperación consulta /api/catalog sin caché y bloquea doble ejecución", 
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith("/api/catalog", { cache: "no-store", signal: expect.any(AbortSignal) });
   await act(async () => deferred.resolve(new Response(JSON.stringify({ ok: true, data: catalogFixture }))));
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Pollo a la brasa");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ven con hambre.");
+  expect(screen.queryByRole("link", { name: "Cómo llegar al local" })).not.toBeInTheDocument();
 });
 
 it("error explícito conserva reintento y recuperación de detalle mantiene su producto", async () => {
@@ -37,9 +38,12 @@ it("error explícito conserva reintento y recuperación de detalle mantiene su p
 });
 
 it("snapshot vacío presenta el estado vacío y no simula productos", async () => {
-  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ ok: true, data: { ...catalogFixture, items: [], categories: [] } })));
+  const data = { ...catalogFixture, items: [], categories: [], configuration: { ...catalogFixture.configuration, locationVerified: true, mapsUrl: "https://maps.google.com/?q=Parcona" } };
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ ok: true, data })));
   render(<CartProvider><CatalogRecovery message="Servicio temporalmente no disponible" /></CartProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
   expect(await screen.findByText("Estamos preparando nuestra carta.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Cómo llegar al local" })).toHaveAttribute("href", "#visitanos");
+  expect(screen.getByRole("link", { name: "Ver ubicación en Google Maps" })).toHaveAttribute("href", data.configuration.mapsUrl);
   expect(screen.queryByRole("navigation", { name: "Categorías de la carta" })).not.toBeInTheDocument();
 });
