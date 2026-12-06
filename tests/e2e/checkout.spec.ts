@@ -147,6 +147,31 @@ test("un plato sin opciones obligatorias se agrega directamente desde la carta",
   await expect(card.getByRole("status")).toContainText("Agregado.");
 });
 
+test("el carrito muestra fotos y filas compactas con varios platos", async ({ page }) => {
+  await page.goto("/?categoria=mostritos#carta");
+  const addButtons = page.locator("#carta").getByRole("button", { name: /^Agregar / });
+  for (let index = 0; index < 3; index += 1) await addButtons.nth(index).click();
+  await page.goto("/pedido");
+  const rows = page.locator("main article");
+  await expect(rows).toHaveCount(3);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const row of await rows.all()) {
+      const image = row.getByRole("img");
+      await expect(image).toBeVisible();
+      await expect.poll(() => image.evaluate((element) => element instanceof HTMLImageElement && element.naturalWidth > 0)).toBe(true);
+      expect((await row.boundingBox())?.height).toBeLessThan(190);
+    }
+    await page.screenshot({ path: `${screenshots}/carrito-tres-platos-${width}.png` });
+  }
+  await rows.first().getByRole("button", { name: /^Aumentar cantidad/ }).click();
+  await expect(rows.first().getByLabel(/^Unidades de/)).toHaveText("2");
+  await rows.first().getByText("Editar indicaciones", { exact: true }).click();
+  await expect(rows.first().getByLabel("Indicaciones del producto (opcional)")).toBeVisible();
+  await rows.last().getByRole("button", { name: /^Retirar/ }).click();
+  await expect(rows).toHaveCount(2);
+});
+
 test("un límite del pedido muestra error solo en el plato que intentó agregarse", async ({ page }) => {
   await page.goto("/?categoria=mostritos#carta");
   const card = page.locator("#carta article").filter({ has: page.getByRole("button", { name: /^Agregar / }) }).first();
