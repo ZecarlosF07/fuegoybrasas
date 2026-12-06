@@ -8,3 +8,7 @@ La solicitud del propietario de incorporar animación y profundidad se aplica a 
 - El nuevo WebP de 1250 × 937 px conserva transparencia. Se generó con ImageGen tomando como referencia la imagen del catálogo. Se identifica como «Imagen referencial» en pantalla y en el texto alternativo. [Recurso](../../../../../public/images/menu/hero-pollo-a-la-brasa.webp).
 
 La compilación con Yarn y Webpack aprobó TypeScript. Pasaron 15 casos de Chrome con Supabase local y las 3 pruebas unitarias de recuperación de carta. Se revisaron pantallas de 360, 390, 768 y 1280 px con axe y reflujo a 320 px. El foco del enlace principal llega a la carta al activarlo con Enter. Chrome comprobó la inclinación al pasar el puntero y el estado estático con movimiento reducido. Las capturas locales quedaron en `.test-fixtures/hero-2026-12-06`. Esta revisión no incluye pruebas en dispositivos físicos ni con lector de pantalla.
+
+## Ajuste para pantallas táctiles
+
+La entrada ahora dura 650 ms y comienza al cargar la imagen. El plato gira suavemente y se asienta mientras se dibuja el halo. UI/UX Pro Max orientó la secuencia breve y la separación táctil. En móvil, el plato queda entre el título y el botón de ancho completo. Chrome aprobó 16 casos, incluido el toque en 375 × 667 y 667 × 375 px, el acceso con teclado y el estado estático con movimiento reducido. Las tres pruebas unitarias de recuperación también aprobaron. Capturas locales en `.test-fixtures/hero-mobile`.

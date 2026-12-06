@@ -17,7 +17,7 @@ for (const width of VIEWPORT_WIDTHS) {
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(hasOverflow).toBe(false);
-    const action = page.getByRole("link", { name: "Ver carta", exact: true });
+    const action = page.getByRole("link", { name: "Explorar la carta", exact: true });
     const box = await action.boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(48);
     await page.screenshot({ path: `${EVIDENCE_DIR}/inicio-${width}.png`, fullPage: true, animations: "disabled" });
@@ -56,11 +56,38 @@ test("reflujo equivalente a zoom 200% y 400%; movimiento reducido", async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.getByRole("link", { name: "Ver carta", exact: true })).toBeVisible();
     const platter = page.locator("[data-hero-platter]");
+    await expect(page.locator("[data-image-loaded]")).toHaveAttribute("data-image-loaded", "true");
     await platter.hover();
     await expect(platter.locator(":scope > div")).toHaveCSS("animation-name", "none");
     await expect(platter.locator("..")).toHaveCSS("transform", "none");
   }
   await page.screenshot({ path: `${EVIDENCE_DIR}/reflujo-320.png`, fullPage: true });
+});
+
+test("portada táctil: el plato entra tras cargar y la carta queda al alcance", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 375, height: 667 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    await page.goto("/");
+    const platter = page.locator("[data-hero-platter]");
+    await expect(platter.locator(":scope > div")).toHaveCSS("animation-name", "hero-arrival");
+    const action = page.getByRole("link", { name: "Explorar la carta", exact: true });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    expect((await action.boundingBox())?.width).toBe(343);
+    await action.tap();
+    await expect(page.getByRole("heading", { name: "Nuestra carta" })).toBeInViewport();
+
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(667);
+    await action.tap();
+    await expect(page).toHaveURL(/#carta$/);
+  } finally {
+    await page.close();
+  }
 });
 
 test("la escena inclina el plato y vuelve a su posición al sacar el puntero", async ({ page }) => {
