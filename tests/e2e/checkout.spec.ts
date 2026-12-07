@@ -183,13 +183,13 @@ test("un plato sin opciones obligatorias se agrega directamente desde la carta",
   const card = page.locator("#carta article").filter({ has: page.getByRole("button", { name: /^Agregar / }) }).first();
   const add = card.getByRole("button", { name: /^Agregar / });
   const dock = page.getByRole("complementary", { name: "Resumen del pedido" });
-  const height = await card.evaluate((element) => element.offsetHeight);
+  const height = await card.evaluate((element) => getComputedStyle(element).height);
   await add.click();
   await expect(dock).toBeVisible();
   await expect(dock).toHaveCSS("animation-name", "panel-enter");
   await expect(add).toContainText("Agregar otro");
   await expect(card.getByRole("status")).toContainText("Agregado.");
-  expect(await card.evaluate((element) => element.offsetHeight)).toBe(height);
+  expect(await card.evaluate((element) => getComputedStyle(element).height)).toBe(height);
   await add.click();
   await expect(dock).toContainText("2 productos");
   await expect(dock.locator("strong")).toHaveCSS("animation-name", "value-change");
