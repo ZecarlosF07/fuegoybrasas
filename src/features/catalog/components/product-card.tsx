@@ -10,10 +10,10 @@ export function ProductCard({ item, selectedSlug, search, orderingEnabled = fals
   const href = productHref(item, selectedSlug, search);
   const label = item.name + (item.portionLabel ? ", " + item.portionLabel : "");
   return <article className="group flex h-full flex-col overflow-hidden rounded-card border border-brand-border bg-brand-surface transition-colors duration-feedback hover:border-brand-control-border motion-reduce:transition-none">
-    <Link href={href} aria-label={"Ver detalle de " + label} className="block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-action">
+    <Link href={href} aria-label={"Ver detalle de " + label} className="group/detail block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-action">
       <ProductImage item={item} />
       <div className="px-5 pt-4 md:px-6">
-        <h3 className="font-brand text-2xl font-bold group-hover:text-brand-action">{item.name} <span aria-hidden="true" className="font-sans text-base text-brand-action">↗</span></h3>
+        <h3 className="font-brand text-2xl font-bold group-hover:text-brand-action">{item.name} <span aria-hidden="true" className="inline-block font-sans text-base text-brand-action motion-safe:transition-transform motion-safe:duration-feedback motion-safe:ease-out motion-safe:group-hover/detail:translate-x-0.5 motion-safe:group-hover/detail:-translate-y-0.5 motion-safe:group-focus-visible/detail:translate-x-0.5 motion-safe:group-focus-visible/detail:-translate-y-0.5">↗</span></h3>
         {item.portionLabel && <p className="mt-1 font-medium text-brand-muted">{item.portionLabel}</p>}
       </div>
     </Link>

@@ -35,6 +35,8 @@ Pulsar una categoría activa vuelve a **Toda la carta** y conserva la búsqueda 
 
 El selector de categorías acompaña el recorrido por los platos y, al cambiar de categoría desde abajo, lleva al inicio de la carta. El carrito usa el mismo botón de envío en móvil y escritorio. En móvil se mantiene a la vista junto al subtotal. Al cerrar el local, la validación conserva el carrito y muestra el estado del pedido.
 
+La portada y el resumen flotante tienen una entrada breve. En la carta, agregar un plato cambia el botón a «Agregar otro» dentro del mismo espacio, con confirmación para lector de pantalla. El contador y las cantidades acompañan el cambio sin desplazar los controles. Los efectos respetan la preferencia de movimiento reducido y el flujo de pedido no depende de su duración.
+
 Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad/opciones/indicaciones. Las imágenes de apoyo quedan identificadas en el texto alternativo, con prioridad de fotos propias y respaldo cuando falte una foto. Los rótulos visibles se retiran de la portada, la carta y las miniaturas del carrito a petición del propietario. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
 
 Se revisaron sitios oficiales y UI/UX Pro Max; [comparativa de colores](../marca/comparativa-colores-pollerias.md). El propietario aprobó la [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) el 24/10: header rojo profundo, letras blancas y amarillo vivo en acciones, con cuerpo blanco/texto carbón. [DC-28](23-renovacion-ux-ui-y-marca.md) registra su aplicación; el sistema canónico es la única fuente productiva. No se copian recursos de competidores.

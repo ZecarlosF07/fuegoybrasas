@@ -14,14 +14,19 @@ export function useProductOrder(item: CatalogItem) {
   const [error, setError] = useState<OperationError | null>(null);
   const disabled = !cart.ready || cart.blocked || cart.external || cart.validating || item.availability !== "available" || orderUnitPrice(item) === null;
   function add(form: FormData) {
-    if (disabled) return;
+    if (disabled) return false;
     setError(null); setNotice(null);
     try {
       const line = purchaseLine(item, form, crypto.randomUUID());
-      if (cart.dispatch({ type: "addLine", line })) setNotice("Producto agregado. Puedes seguir eligiendo o revisar el pedido.");
-      else setError({ code: "VALIDATION_ERROR", message: "No pudimos agregar este plato. Revisa los límites y el estado de tu pedido." });
+      if (!cart.dispatch({ type: "addLine", line })) {
+        setError({ code: "VALIDATION_ERROR", message: "No pudimos agregar este plato. Revisa los límites y el estado de tu pedido." });
+        return false;
+      }
+      setNotice("Producto agregado. Puedes seguir eligiendo o revisar el pedido.");
+      return true;
     } catch (cause) {
       setError({ code: "VALIDATION_ERROR", message: cause instanceof Error ? cause.message : "Revisa tus opciones." });
+      return false;
     }
   }
   return { add, disabled, notice, error, recoveryPending: cart.blocked || cart.external };

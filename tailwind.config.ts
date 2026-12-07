@@ -26,12 +26,22 @@ const config: Config = {
       maxWidth: { content: "1200px" },
       transitionDuration: { feedback: "150ms", panel: "220ms" },
       keyframes: {
+        "panel-enter": {
+          from: { opacity: "0.85", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "value-change": {
+          from: { transform: "scale(0.94)" },
+          to: { transform: "scale(1)" },
+        },
         "hero-arrival": {
           from: { transform: "perspective(1000px) rotateX(3deg) scale(1.045)" },
           to: { transform: "scale(1)" },
         },
       },
       animation: {
+        "panel-enter": "panel-enter 220ms ease-out",
+        "value-change": "value-change 150ms ease-out",
         "hero-arrival": "hero-arrival 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
       },
     },

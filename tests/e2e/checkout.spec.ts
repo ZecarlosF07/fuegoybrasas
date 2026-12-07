@@ -178,11 +178,25 @@ test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al p
 });
 
 test("un plato sin opciones obligatorias se agrega directamente desde la carta", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?categoria=mostritos#carta");
   const card = page.locator("#carta article").filter({ has: page.getByRole("button", { name: /^Agregar / }) }).first();
-  await card.getByRole("button", { name: /^Agregar / }).click();
-  await expect(page.getByRole("complementary", { name: "Resumen del pedido" })).toBeVisible();
+  const add = card.getByRole("button", { name: /^Agregar / });
+  const dock = page.getByRole("complementary", { name: "Resumen del pedido" });
+  const height = (await card.boundingBox())?.height;
+  await add.click();
+  await expect(dock).toBeVisible();
+  await expect(dock).toHaveCSS("animation-name", "panel-enter");
+  await expect(add).toContainText("Agregar otro");
   await expect(card.getByRole("status")).toContainText("Agregado.");
+  expect((await card.boundingBox())?.height).toBe(height);
+  await add.click();
+  await expect(dock).toContainText("2 productos");
+  await expect(dock.locator("strong")).toHaveCSS("animation-name", "value-change");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await add.click();
+  await expect(dock).toContainText("3 productos");
+  await expect(dock.locator("strong")).toHaveCSS("animation-name", "none");
 });
 
 test("el carrito muestra fotos y filas compactas con varios platos", async ({ page }) => {

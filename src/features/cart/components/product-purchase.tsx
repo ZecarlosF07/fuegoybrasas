@@ -34,7 +34,7 @@ export function ProductPurchase({ item, catalog }: PurchaseProps) {
       <input type="hidden" name="quantity" value={quantity} />
       <details className="rounded-field border border-brand-border">
         <summary className="min-h-12 cursor-pointer rounded-field px-3 py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-brand-action">Añadir indicaciones (opcional)</summary>
-        <div className="px-3 pb-3"><TextField id="purchase-instructions" label="Indicaciones para este producto (opcional)" name="instructions" maxLength={200} /></div>
+        <div className="px-3 pb-3 motion-safe:animate-panel-enter"><TextField id="purchase-instructions" label="Indicaciones para este producto (opcional)" name="instructions" maxLength={200} /></div>
       </details>
       <Button type="submit" className="w-full justify-between" disabled={order.disabled}>Agregar al pedido <span aria-hidden="true">+</span></Button>
     </form>
