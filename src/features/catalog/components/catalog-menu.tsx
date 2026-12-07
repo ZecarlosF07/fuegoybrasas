@@ -3,6 +3,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import type { FocusEvent } from "react";
 
 import { CategoryNav } from "./category-nav";
 import { ProductCard } from "./product-card";
@@ -24,6 +25,14 @@ export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
   const count = sections.reduce((total, section) => total + section.items.length, 0);
   const categoryName = catalog.categories.find((category) => category.slug === currentSlug)?.name ?? "Toda la carta";
 
+  function revealResult(event: FocusEvent<HTMLDivElement>) {
+    if (!event.target.matches(":focus-visible")) return;
+    const bar = document.getElementById("categorias-carta");
+    if (bar && event.target.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) {
+      event.target.scrollIntoView({ block: "center" });
+    }
+  }
+
   return <>
     <CategoryNav categories={catalog.categories} selectedSlug={currentSlug} search={query} />
     <Form action="/#carta" role="search" aria-label="Buscar en la carta" className="mb-3 flex max-w-2xl flex-wrap items-end gap-3">
@@ -35,7 +44,7 @@ export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
       <p role="status" className="min-w-0 break-words">{query ? `${count} ${count === 1 ? "resultado" : "resultados"} para «${query}»` : `${categoryName}. ${count} ${count === 1 ? "plato" : "platos"}.`}</p>
       {query && <Link href={catalogHref(currentSlug)} className={"inline-flex min-h-12 items-center font-semibold text-brand-action underline " + CATALOG_FOCUS_CLASSES}>Limpiar búsqueda</Link>}
     </div>
-    <div id="resultados-carta" key={JSON.stringify([currentSlug, query])} className="flow-root motion-safe:transition-[opacity,translate] motion-safe:duration-feedback motion-safe:ease-out motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0">
+    <div id="resultados-carta" key={JSON.stringify([currentSlug, query])} onFocusCapture={revealResult} className="flow-root motion-safe:transition-[opacity,translate] motion-safe:duration-feedback motion-safe:ease-out motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0">
       {!count && <p className="mt-4 rounded-card border border-brand-border p-4">{query ? "Prueba con otro nombre o selecciona Toda la carta para buscar en todas las categorías." : "Por ahora no hay platos en esta categoría. Elige otra categoría para seguir explorando."}</p>}
       {sections.map(({ category, items }) => <section key={category.id} aria-labelledby={`categoria-${category.slug}`} className="mt-8 scroll-mt-24 md:mt-12">
         <div className="mb-5 flex items-center gap-4"><h2 id={`categoria-${category.slug}`} className="text-section-mobile font-bold">{category.name}</h2><span className="text-sm text-brand-muted">{items.length} {items.length === 1 ? "plato" : "platos"}</span><span aria-hidden="true" className="h-px flex-1 bg-brand-border" /></div>

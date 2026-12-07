@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 import type { customerListSchema, dashboardSchema, historyEventSchema, historySchema, incidentRowSchema, incidentsSchema, managedStaffSchema } from "../validation/dto";
-import type { closeIncidentSchema, correctionSchema, managementInputSchema, managementJournalSchema, periodSchema, reverseSchema } from "../validation/schemas";
+import type { closeIncidentSchema, correctionSchema, customersQuerySchema, managementInputSchema, managementJournalSchema, periodSchema, reverseSchema } from "../validation/schemas";
 import type { OperationError } from "@/contracts/types/result";
 import type { PrivateCardLink, StaffCard } from "@/features/loyalty/types/loyalty";
 import type { StaffConflict } from "@/features/staff/types/staff";
@@ -26,7 +26,8 @@ export type ManagementController = {
   run: (kind: ManagementKind, input: ManagementInput) => Promise<void>; check: () => Promise<void>; refresh: () => Promise<void>;
 };
 export type DashboardProps = { initial: Dashboard; customers: Customers };
-export type DashboardMetricsProps = { metrics: { label: string; value: number }[] };
+export type CustomerFilter = z.infer<typeof customersQuerySchema>["filter"];
+export type DashboardMetricsProps = { metrics: { label: string; value: number; action?: { label: string; pending: boolean; disabled: boolean; run: () => void } }[] };
 export type CustomerManagementProps = { card: StaffCard; history: History; actorUserId: string };
 export type CorrectionProps = { card: StaffCard; operation: ManagementController };
 export type HistoryProps = { history: History; operation: ManagementController; onMore: () => Promise<void>; loading: boolean };

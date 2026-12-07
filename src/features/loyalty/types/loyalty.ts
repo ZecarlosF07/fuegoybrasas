@@ -27,6 +27,7 @@ export type StaffCardProps = { initial: StaffCard; actorUserId: string };
 export type ProgramPanelProps = { initial: Programs; actorUserId: string; launchReady: boolean };
 export type PrivateCardLink = { link: string; qr: string };
 export type CardLinkDestination = { destination: string };
+export type OpenCardLinkProps = { hasCard?: boolean };
 export type ActivationProps = { offer: Offer; accessReady: boolean };
 export type LoyaltyResult = Result<CardMutation | { operationId: string; replayed: boolean; outcome: "applied" | "review_required"; entityType: string; entityId: string; revision: number }, StaffConflict>;
 export type LoyaltyController = {

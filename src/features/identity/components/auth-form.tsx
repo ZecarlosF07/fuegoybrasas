@@ -44,6 +44,7 @@ export function AuthForm({ kind }: AuthFormProps) {
       </>}
       <SubmitButton pending={work.pending} label={copy.button} pendingLabel={copy.pending} />
     </form>
+    {kind === "recovery" && <p className="mt-4 text-sm text-brand-muted">Si no recibes el correo, revisa spam. Si sigue sin llegar, pide ayuda al administrador del local.</p>}
     <Link href={kind === "login" ? "/personal/recuperar" : "/personal/acceso"} className="mt-6 flex min-h-12 items-center text-brand-action underline">{kind === "login" ? "Olvidé mi contraseña" : "Volver al acceso"}</Link>
   </div>;
 }

@@ -18,7 +18,8 @@ it("un teléfono en el fragmento no habilita acceso ni solicitudes automáticas"
   render(<OpenCardLink />);
   await waitFor(() => expect(window.location.hash).toBe(""));
   expect(screen.queryByRole("button")).not.toBeInTheDocument(); expect(mocks.open).not.toHaveBeenCalled();
-  expect(screen.getByText(/escribir tu teléfono no recupera/)).toBeVisible();
+  expect(screen.getByText("¿Ya tienes una tarjeta?")).toBeVisible();
+  expect(screen.getByText(/Tu teléfono solo sirve como contacto/)).toBeInTheDocument();
 });
 it("un segundo enlace en la misma página retira el fragmento y sustituye solo la clave pendiente", async () => {
   window.history.replaceState(null, "", "/mi-tarjeta/acceso#tarjeta=" + "a".repeat(64));

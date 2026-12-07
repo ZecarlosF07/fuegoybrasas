@@ -7,7 +7,8 @@ import type { FormEvent } from "react";
 import { DashboardMetrics } from "./dashboard-metrics";
 import { getCustomersAction, getDashboardAction } from "../server/actions";
 import { displayDate } from "../services/dates";
-import type { Customers, Dashboard, DashboardProps } from "../types/management";
+import type { CustomerFilter, Customers, Dashboard, DashboardMetricsProps, DashboardProps } from "../types/management";
+import { customersQuerySchema } from "../validation/schemas";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { useServerWork } from "@/components/ui/hooks/use-server-work";
@@ -18,7 +19,9 @@ import { TextField } from "@/components/ui/text-field";
 export function LoyaltyDashboard({ initial, customers: initialCustomers }: DashboardProps) {
   const [dashboard, setDashboard] = useState(initial);
   const [customers, setCustomers] = useState(initialCustomers);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<CustomerFilter>("all");
+  const [selectedFilter, setSelectedFilter] = useState<CustomerFilter>("all");
+  const [metricFilter, setMetricFilter] = useState<CustomerFilter | null>(null);
   const statsWork = useServerWork<Dashboard>();
   const customersWork = useServerWork<Customers>();
   async function consult(event: FormEvent<HTMLFormElement>) {
@@ -27,15 +30,23 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
     const result = await statsWork.execute(() => getDashboardAction({ from: values.get("from"), until: values.get("until") }));
     if (result?.ok) setDashboard(result.data);
   }
-  async function consultCustomers(nextFilter: string, cursor: string | null = null) {
+  async function consultCustomers(nextFilter: CustomerFilter, cursor: string | null = null, fromMetric = false) {
+    if (customersWork.pending) return;
+    if (fromMetric) setMetricFilter(nextFilter);
     const result = await customersWork.execute(() => getCustomersAction({ filter: nextFilter, cursor }));
-    if (!result?.ok) return;
-    setCustomers(result.data); setFilter(nextFilter);
+    setMetricFilter(null);
+    if (result?.ok) {
+      setCustomers(result.data); setFilter(nextFilter); setSelectedFilter(nextFilter);
+    }
+    if (fromMetric) document.getElementById("clientes-y-tarjetas")?.focus();
   }
-  const currentMetrics = [
+  function metricAction(nextFilter: CustomerFilter, label: string) {
+    return { label, pending: metricFilter === nextFilter, disabled: customersWork.pending, run: () => void consultCustomers(nextFilter, null, true) };
+  }
+  const currentMetrics: DashboardMetricsProps["metrics"] = [
     { label: "Clientes registrados", value: dashboard.registeredCustomers },
-    { label: "A 1 o 2 visitas del premio", value: dashboard.nearReward },
-    { label: "Premios pendientes de canje", value: dashboard.availableRewards },
+    { label: "A 1 o 2 visitas del premio", value: dashboard.nearReward, action: metricAction("near_reward", "Ver clientes con 8 o 9 sellos") },
+    { label: "Premios pendientes de canje", value: dashboard.availableRewards, action: metricAction("available_reward", "Ver clientes con premios") },
     { label: "Incidencias abiertas", value: dashboard.openIncidents },
   ];
   const periodMetrics = [
@@ -67,9 +78,12 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
     </section>
     <section className="space-y-4" aria-labelledby="clientes-y-tarjetas">
       <h2 id="clientes-y-tarjetas" tabIndex={-1} className="scroll-mt-6 text-2xl font-bold">Clientes y tarjetas</h2>
-      <form method="post" onSubmit={(event) => { event.preventDefault(); void consultCustomers(String(new FormData(event.currentTarget).get("filter"))); }} className="flex flex-wrap items-end gap-4">
-        <SelectField id="filter" name="filter" label="Mostrar clientes" defaultValue="all" disabled={customersWork.pending}><option value="all">Todos los clientes activos</option><option value="near_reward">Con 8 o 9 sellos</option><option value="available_reward">Con premios pendientes</option></SelectField>
-        <SubmitButton label="Consultar clientes" pendingLabel="Consultando clientes…" pending={customersWork.pending} />
+      <form method="post" onSubmit={(event) => { event.preventDefault(); void consultCustomers(selectedFilter); }} className="flex flex-wrap items-end gap-4">
+        <SelectField id="filter" name="filter" label="Mostrar clientes" value={selectedFilter} onChange={(event) => {
+          const parsed = customersQuerySchema.shape.filter.safeParse(event.currentTarget.value);
+          if (parsed.success) setSelectedFilter(parsed.data);
+        }} disabled={customersWork.pending}><option value="all">Todos los clientes activos</option><option value="near_reward">Con 8 o 9 sellos</option><option value="available_reward">Con premios pendientes</option></SelectField>
+        <SubmitButton label="Consultar clientes" pendingLabel="Consultando clientes…" pending={customersWork.pending && !metricFilter} disabled={customersWork.pending} />
       </form>
       <FormFeedback error={customersWork.error} />
       <p role="status" className="text-sm text-brand-muted">{customers.customers.length === 0 ? "No hay clientes para este filtro." : `En esta página: ${customers.customers.length} ${customers.customers.length === 1 ? "cliente" : "clientes"}.`}</p>

@@ -19,7 +19,7 @@ export function CreditForm({ card, operation }: StaffFormProps) {
     await operation.run("credit", parsed.data);
   }
   return <form method="post" onSubmit={submit} noValidate className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-    <h2 className="text-xl font-bold">Acreditar una visita</h2><p>Un sello por esta visita presencial. Confirma la compra de {card.displayName} después de entregar el pedido.</p>
+    <h2 id="acreditar-visita" tabIndex={-1} className="scroll-mt-6 text-xl font-bold">Acreditar una visita</h2><p>Un sello por esta visita presencial. Confirma la compra de {card.displayName} después de entregar el pedido.</p>
     <fieldset disabled={disabled} className="space-y-4">
       <CheckboxField id="paidConfirmed" name="paidConfirmed" label="La compra presencial está pagada" />
       <CheckboxField id="deliveredConfirmed" name="deliveredConfirmed" label="El pedido ya fue entregado al cliente" />

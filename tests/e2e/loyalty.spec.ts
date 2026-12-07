@@ -27,7 +27,7 @@ test.beforeAll(async ({ browser }) => {
   const revision = (await staffPool.query("select revision from app_private.loyalty_program_versions where id=$1", [testProgramId])).rows[0].revision;
   await actorQuery(manager, "select public.set_reward_availability($1,$2,true,$3)", [testProgramId, revision, randomUUID()]);
   await staffPool.query("insert into public.payment_methods(id,code,label,enabled,verified) values($1,$2,'Pago sintético H6',true,true)", [paymentId, paymentCode]);
-  await staffPool.query("update public.business_settings set ordering_enabled=true where id=1");
+  await staffPool.query("update public.business_settings set ordering_enabled=true,schedule_confirmed=false where id=1");
   const context = await browser.newContext({ baseURL: E2E_ORIGIN });
   const page = await context.newPage(); await signInStaffBrowser(page, manager);
   staffCookies = await context.cookies(); await context.close();
@@ -39,7 +39,7 @@ test.afterAll(async () => {
   await staffPool.query("alter table public.payment_methods disable trigger catalog_no_delete");
   await staffPool.query("delete from public.payment_methods where id=$1", [paymentId]);
   await staffPool.query("alter table public.payment_methods enable trigger catalog_no_delete");
-  if (settings) await staffPool.query("update public.business_settings set ordering_enabled=$1,revision=$2,updated_at=$3 where id=1", [settings.ordering_enabled, settings.revision, settings.updated_at]);
+  if (settings) await staffPool.query("update public.business_settings set ordering_enabled=$1,revision=$2,updated_at=$3,schedule_confirmed=$4 where id=1", [settings.ordering_enabled, settings.revision, settings.updated_at, settings.schedule_confirmed]);
   await staffPool.query("commit");
   if (manager) await cleanupStaffFixtures([manager]);
   await staffPool.end();
@@ -69,6 +69,9 @@ test("administrador conserva el costo del premio desconocido sin bloquear la tar
 
 test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", async ({ page, context }) => {
   await page.goto("/mi-tarjeta"); await expect(page).toHaveURL(/\/mi-tarjeta\/acceso$/);
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
+  await page.getByText("¿Ya tienes una tarjeta?", { exact: true }).click();
+  await expect(page.getByText(/Abre el enlace privado que guardaste/)).toBeVisible();
   await checkLayout(page, "alta-sin-sms");
   await expect(page.getByLabel("Código recibido por SMS")).toHaveCount(0);
   await page.getByLabel("Tu celular peruano").fill("999000001");
@@ -97,6 +100,8 @@ test("personal autorizado: décimo sello, canje sin compra e incidencia sin rest
   await page.getByRole("button", { name: "Buscar tarjeta", exact: true }).click();
   await expect(page).toHaveURL(new RegExp("/personal/clientes/" + customerId + "$"));
   await expect(page.getByText("9 de 10 sellos", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Ir a registrar un sello" }).click();
+  await expect(page.getByRole("heading", { name: "Acreditar una visita" })).toBeFocused();
   await page.screenshot({ path: captures + "/nueve-sellos.png", fullPage: true });
   await page.getByRole("button", { name: "Registrar un sello", exact: true }).click();
   await expect(page.getByText("Confirma que el pedido ya fue entregado.", { exact: false })).toBeVisible();
@@ -109,6 +114,8 @@ test("personal autorizado: décimo sello, canje sin compra e incidencia sin rest
   await expect(page.getByRole("heading", { name: "Premios disponibles · 1" })).toBeVisible();
   await expect(page.getByLabel("La compra presencial está pagada")).not.toBeChecked();
   await checkLayout(page, "premio-personal");
+  await page.getByRole("link", { name: "Ir a canjear un premio" }).click();
+  await expect(page.getByRole("heading", { name: "Canjear un premio" })).toBeFocused();
   const rewardId = (await staffPool.query("select id from app_private.loyalty_rewards where card_id=$1", [cardId])).rows[0].id;
   await page.getByLabel("Premio disponible", { exact: true }).selectOption(rewardId);
   await page.getByLabel("Es otra visita posterior a la que generó el premio").check();

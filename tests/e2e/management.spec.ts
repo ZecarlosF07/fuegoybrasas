@@ -48,9 +48,14 @@ test("resumen, filtros y menú móvil distinguen progreso y premio; accesible", 
   await expect(page.getByRole("heading", { name: "Resumen de fidelización" })).toBeVisible();
   await expect(page.getByText("0 de 10 sellos · Premios pendientes: 1", { exact: true })).toBeVisible();
   await layout(page, "resumen");
-  await page.getByLabel("Mostrar clientes").selectOption("near_reward"); await page.getByRole("button", { name: "Consultar clientes", exact: true }).click();
+  await page.getByRole("button", { name: "Ver clientes con 8 o 9 sellos" }).click();
+  await expect(page.getByRole("heading", { name: "Clientes y tarjetas" })).toBeFocused();
+  await expect(page.getByLabel("Mostrar clientes")).toHaveValue("near_reward");
   await expect(page.getByText("8 de 10 sellos · Premios pendientes: 0", { exact: true })).toBeVisible();
   await expect(page.getByText("0 de 10 sellos · Premios pendientes: 1", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Ver clientes con premios" }).click();
+  await expect(page.getByLabel("Mostrar clientes")).toHaveValue("available_reward");
+  await expect(page.getByText("0 de 10 sellos · Premios pendientes: 1", { exact: true })).toBeVisible();
   await page.getByLabel("Desde", { exact: true }).fill("2026-10-11"); await page.getByLabel("Hasta (inclusive)").fill("2025-10-11");
   await page.getByRole("button", { name: "Consultar actividad", exact: true }).click();
   await expect(page.locator("main [role=alert]")).toBeFocused();

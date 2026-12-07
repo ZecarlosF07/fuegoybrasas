@@ -133,8 +133,8 @@ DT-11 permite preparar la implementación, pero no autorizan contratar servicios
 
 | ID | Información que falta | Documentos afectados | Qué bloquea |
 | --- | --- | --- | --- |
-| PT-01 | Maps confirmado (-14.04883, -75.70694) y aplicado en H8. Calle/número no aportados, no se inventan. | Frontend, operación, pruebas. | Ubicación publicable por Maps; etiqueta de ubicación sin calle supuesta. |
-| PT-02 | Horarios y cierres; PD-02. | Datos, contratos, frontend. | Estado automático de abierto/cerrado. Sin configuración, estado `unknown`. |
+| PT-01 | Dirección confirmada el 6 de diciembre de 2026: Jose Conrrado 699, Ica 11003. Punto de Maps confirmado en H8. | Frontend, operación, pruebas. | Mostrar la dirección y el enlace de indicaciones. |
+| PT-02 | Horario confirmado el 6 de diciembre de 2026: todos los días de 12:00 a 23:00, hora de Perú. | Datos, contratos, frontend. | Mostrar el horario y aplicar la validación existente del pedido según el horario del local. |
 | PT-03 | Zonas, cargos y mínimos; PD-03. | Datos, contratos, pruebas. | Tarifación definitiva. El MVP puede informar importe y cobertura pendientes por WhatsApp. |
 | PT-04 | Efectivo/Yape/Plin estimados como borrador autorizado; confirmar medios reales. | Datos, frontend, pruebas. | Checkout sigue bloqueado; estimados no son opciones públicas. |
 | PT-05 | Precios/modalidades confirmados en H8, Mostritos con inclusiones. Once referencias aún sin contenido completo. | Datos, contratos, catálogo. | Solo esas referencias/opciones incompletas permanecen en borrador; 17 publicables. |

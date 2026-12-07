@@ -27,7 +27,7 @@ test.beforeAll(async ({ browser }) => {
   await staffPool.query("insert into public.option_choices(id,group_id,label,extra_price_cents,available,verified) values($1,$2,'Salsa sintética',100,true,true)", [choice, group]);
   await staffPool.query("update public.catalog_items set publication_status='published',online_enabled=true,content_verified=true where id=$1", [item]);
   await staffPool.query("insert into public.delivery_zones(id,name,coverage,fee_cents,minimum_subtotal_cents,enabled,verified) values($1,'Zona sintética H5','allowed',300,1000,true,true)", [zone]);
-  await staffPool.query("update public.business_settings set ordering_enabled=true,location_verified=true,address='Ubicación sintética H5',pickup_charges_verified=true,pickup_extra_cents=0 where id=1");
+  await staffPool.query("update public.business_settings set ordering_enabled=true,location_verified=true,address='Ubicación sintética H5',pickup_charges_verified=true,pickup_extra_cents=0,schedule_confirmed=false where id=1");
   await staffPool.query("commit");
   const context = await browser.newContext({ baseURL: E2E_ORIGIN });
   const page = await context.newPage(); await signInStaffBrowser(page, manager); cookies = await context.cookies(); await context.close();
@@ -39,7 +39,7 @@ test.afterAll(async () => {
   await staffPool.query("delete from public.delivery_zones where id=any($1::uuid[])", [[zone, ...extraZones]]);
   await staffPool.query("delete from public.option_choices where group_id=$1", [group]); await staffPool.query("delete from public.option_groups where id=$1", [group]); await staffPool.query("delete from public.catalog_prices where item_id=$1", [item]); await staffPool.query("delete from public.catalog_items where id=$1", [item]); await staffPool.query("delete from public.categories where id=$1", [category]);
   for (const table of ["delivery_zones", "option_choices", "option_groups", "catalog_prices", "catalog_items", "categories"]) await staffPool.query(`alter table public.${table} enable trigger catalog_no_delete`);
-  if (original) await staffPool.query("update public.business_settings set ordering_enabled=$1,location_verified=$2,address=$3,pickup_charges_verified=$4,pickup_extra_cents=$5,revision=$6,updated_at=$7 where id=1", [original.ordering_enabled, original.location_verified, original.address, original.pickup_charges_verified, original.pickup_extra_cents, original.revision, original.updated_at]);
+  if (original) await staffPool.query("update public.business_settings set ordering_enabled=$1,location_verified=$2,address=$3,pickup_charges_verified=$4,pickup_extra_cents=$5,revision=$6,updated_at=$7,schedule_confirmed=$8 where id=1", [original.ordering_enabled, original.location_verified, original.address, original.pickup_charges_verified, original.pickup_extra_cents, original.revision, original.updated_at, original.schedule_confirmed]);
   await staffPool.query("commit");
   if (manager) await cleanupStaffFixtures([manager]); await staffPool.end();
 });
@@ -52,6 +52,7 @@ async function addProduct(page: Page, instructions = "Sin ají sintético") {
   await expect(page.getByLabel(/^Unidades de/)).toHaveText("2");
   await page.getByRole("button", { name: /^Reducir cantidad de/ }).press("Space");
   await page.getByLabel("Salsa sintética (+S/1.00)", { exact: true }).check();
+  await page.getByText("Añadir indicaciones (opcional)", { exact: true }).click();
   await page.getByLabel("Indicaciones para este producto (opcional)").fill(instructions);
   await page.getByRole("button", { name: "Agregar al pedido", exact: true }).click();
   await expect(page.getByText("Producto agregado. Puedes seguir eligiendo o revisar el pedido.")).toBeVisible();
@@ -191,8 +192,11 @@ test("el carrito muestra fotos y filas compactas con varios platos", async ({ pa
   await page.goto("/pedido");
   const rows = page.locator("main article");
   await expect(rows).toHaveCount(3);
-  for (const width of [390, 1280]) {
+  for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    const action = page.getByRole("button", { name: "Pedir ya", exact: true });
+    await expect(action).toHaveCount(1);
+    await expect(action).toBeInViewport({ ratio: 1 });
     for (const row of await rows.all()) {
       const image = row.getByRole("img");
       await expect(image).toBeVisible();

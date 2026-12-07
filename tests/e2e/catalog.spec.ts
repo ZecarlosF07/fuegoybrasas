@@ -68,6 +68,18 @@ test("promociones se activa y desactiva en el sitio sin perder foco, búsqueda n
   await expect(results).toHaveCSS("transition-duration", "0s");
 });
 
+test("las categorías siguen al alcance al bajar por la carta", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#carta");
+  const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
+  await page.locator("#resultados-carta article").nth(4).scrollIntoViewIfNeeded();
+  await expect(filters).toBeInViewport();
+  await filters.getByRole("link", { name: "Promociones" }).click();
+  await expect(page).toHaveURL(/categoria=promociones#carta$/);
+  await expect(page.locator("#resultados-carta > section > div").first()).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("detalle agotado, borrador y metadata segura", async ({ page }) => {
   await page.goto(`/productos/h3-e2e-${E2E_SOLD_OUT}`);
   await expect(page.getByText("Agotado por ahora")).toBeVisible();

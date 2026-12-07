@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { getPrivateCardLinkAction, openCardLinkAction } from "../server/card-access-actions";
-import type { CardLinkDestination, PrivateCardLink } from "../types/loyalty";
+import type { CardLinkDestination, OpenCardLinkProps, PrivateCardLink } from "../types/loyalty";
 import { cardKeySchema } from "../validation/schemas";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
@@ -12,7 +12,7 @@ import { useServerWork } from "@/components/ui/hooks/use-server-work";
 import { TextField } from "@/components/ui/text-field";
 import { failure } from "@/contracts/services/result";
 
-export function OpenCardLink() {
+export function OpenCardLink({ hasCard = false }: OpenCardLinkProps) {
   const [key, setKey] = useState<string | null>(null);
   const work = useServerWork<CardLinkDestination>();
   const { setError } = work;
@@ -27,7 +27,10 @@ export function OpenCardLink() {
     window.addEventListener("hashchange", readFragment);
     return () => window.removeEventListener("hashchange", readFragment);
   }, [setError]);
-  if (!key) return <p className="text-brand-muted">Si ya tienes tarjeta, ábrela desde su enlace privado guardado. Si lo perdiste, solicita revisión al personal; escribir tu teléfono no recupera el acceso.</p>;
+  if (!key) return hasCard ? null : <details className="rounded-card border border-brand-border bg-brand-surface">
+    <summary className="min-h-12 cursor-pointer rounded-card px-4 py-3 font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-brand-action">¿Ya tienes una tarjeta?</summary>
+    <p className="px-4 pb-4 text-sm text-brand-muted">Abre el enlace privado que guardaste. Si lo perdiste, pide ayuda al personal en el local y lleva una referencia de compra. Tu teléfono solo sirve como contacto.</p>
+  </details>;
   async function open() {
     const result = await work.execute(() => openCardLinkAction(key));
     if (result?.ok) window.location.replace(result.data.destination);

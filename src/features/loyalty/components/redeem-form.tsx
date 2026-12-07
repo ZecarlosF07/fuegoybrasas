@@ -19,7 +19,7 @@ export function RedeemForm({ card, operation }: StaffFormProps) {
     await operation.run("redeem", parsed.data);
   }
   return <form method="post" onSubmit={submit} noValidate className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-    <h2 className="text-xl font-bold">Canjear un premio</h2><p>Sin compra obligatoria. El canje no suma sellos ni reduce el progreso del ciclo.</p>
+    <h2 id="canjear-premio" tabIndex={-1} className="scroll-mt-6 text-xl font-bold">Canjear un premio</h2><p>Sin compra obligatoria. El canje no suma sellos ni reduce el progreso del ciclo.</p>
     {!card.rewardProductAvailable && <p>Producto agotado: conserva el premio disponible y consulta cocina antes de registrar.</p>}
     <fieldset disabled={disabled} className="space-y-4">
       <SelectField id="rewardId" name="rewardId" label="Premio disponible" defaultValue={operation.journal?.rewardId ?? ""} required><option value="">Selecciona el premio</option>{card.availableRewards.map((reward) => <option key={reward.id} value={reward.id}>Premio {reward.ordinal} · {reward.name}</option>)}</SelectField>

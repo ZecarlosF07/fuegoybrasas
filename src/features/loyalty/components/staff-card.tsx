@@ -10,6 +10,7 @@ import { useLoyaltyOperation } from "../hooks/use-loyalty-operation";
 import { getStaffCustomerAction } from "../server/actions";
 import type { StaffCardProps } from "../types/loyalty";
 import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button-classes";
 import { FormFeedback } from "@/components/ui/form-feedback";
 
 export function StaffCardView({ initial, actorUserId }: StaffCardProps) {
@@ -32,7 +33,16 @@ export function StaffCardView({ initial, actorUserId }: StaffCardProps) {
       <p>Hay una operación pendiente. No registres otra acreditación o canje.</p><p className="break-all text-sm">Referencia: {operation.journal.operationId}</p>
       <Button disabled={operation.pending || refreshing} aria-busy={operation.pending} onClick={operation.check}>{operation.pending ? "Comprobando resultado…" : "Comprobar resultado"}</Button>
     </div>}
-    <div className="grid gap-6 lg:grid-cols-2"><CardSummary card={card} /><div className="space-y-6">
+    <div className="grid items-start gap-6 lg:grid-cols-2"><div className="space-y-4">
+      <section aria-label="Acciones de la tarjeta" className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-4">
+        <p><strong>Sellos: {card.progress} de {card.target}</strong> · {card.availableRewards.length} {card.availableRewards.length === 1 ? "premio pendiente" : "premios pendientes"}</p>
+        <div className="flex flex-wrap gap-2">
+          <a href="#acreditar-visita" className={buttonClasses("primary")}>Ir a registrar un sello</a>
+          {card.availableRewards.length > 0 && <a href="#canjear-premio" className={buttonClasses("secondary")}>Ir a canjear un premio</a>}
+        </div>
+      </section>
+      <CardSummary card={card} />
+    </div><div className="space-y-6">
       <CreditForm key={"credit:" + card.cardRevision} card={card} operation={operation} /><RedeemForm key={"redeem:" + card.cardRevision} card={card} operation={operation} />
     </div></div>
     <IncidentForm key={"incident:" + card.openIncidents.length} card={card} operation={operation} />
