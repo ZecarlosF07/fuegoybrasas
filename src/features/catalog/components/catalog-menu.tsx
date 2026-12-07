@@ -1,0 +1,48 @@
+"use client";
+
+import Form from "next/form";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+
+import { CategoryNav } from "./category-nav";
+import { ProductCard } from "./product-card";
+import { CATALOG_ALL_CATEGORIES, CATALOG_CATEGORY_PARAM, CATALOG_FOCUS_CLASSES, CATALOG_SEARCH_MAX_LENGTH, CATALOG_SEARCH_PARAM } from "../constants";
+import { visibleCategoryItems } from "../services/media";
+import { catalogHref, catalogSearchQuery, catalogSearchTerms, matchesCatalogSearch, selectedCategorySlug } from "../services/presentation";
+import type { CatalogViewProps } from "../types/catalog";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
+
+export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, search = "" }: CatalogViewProps) {
+  const params = useSearchParams();
+  const currentSlug = selectedCategorySlug(catalog, params ? params.get(CATALOG_CATEGORY_PARAM) ?? CATALOG_ALL_CATEGORIES : selectedSlug);
+  const query = params ? catalogSearchQuery(params.get(CATALOG_SEARCH_PARAM)) : search;
+  const terms = catalogSearchTerms(query);
+  const sections = visibleCategoryItems(catalog, currentSlug).map(({ category, items }) => ({
+    category, items: terms.length ? items.filter((item) => matchesCatalogSearch(item, terms)) : items,
+  })).filter(({ items }) => items.length > 0);
+  const count = sections.reduce((total, section) => total + section.items.length, 0);
+  const categoryName = catalog.categories.find((category) => category.slug === currentSlug)?.name ?? "Toda la carta";
+
+  return <>
+    <CategoryNav categories={catalog.categories} selectedSlug={currentSlug} search={query} />
+    <Form action="/#carta" role="search" aria-label="Buscar en la carta" className="mb-3 flex max-w-2xl flex-wrap items-end gap-3">
+      <input type="hidden" name={CATALOG_CATEGORY_PARAM} value={currentSlug} />
+      <div className="min-w-0 flex-1 basis-48"><TextField key={query} id="buscar-plato" type="search" name={CATALOG_SEARCH_PARAM} label="Buscar un plato" placeholder="Ej. mostrito, alitas, chaufa" maxLength={CATALOG_SEARCH_MAX_LENGTH} defaultValue={query} /></div>
+      <Button variant="secondary" type="submit">Buscar</Button>
+    </Form>
+    <div className={query ? "mt-4 flex flex-wrap items-center justify-between gap-2" : "sr-only"}>
+      <p role="status" className="min-w-0 break-words">{query ? `${count} ${count === 1 ? "resultado" : "resultados"} para «${query}»` : `${categoryName}. ${count} ${count === 1 ? "plato" : "platos"}.`}</p>
+      {query && <Link href={catalogHref(currentSlug)} className={"inline-flex min-h-12 items-center font-semibold text-brand-action underline " + CATALOG_FOCUS_CLASSES}>Limpiar búsqueda</Link>}
+    </div>
+    <div id="resultados-carta" key={JSON.stringify([currentSlug, query])} className="flow-root motion-safe:transition-[opacity,translate] motion-safe:duration-feedback motion-safe:ease-out motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0">
+      {!count && <p className="mt-4 rounded-card border border-brand-border p-4">{query ? "Prueba con otro nombre o selecciona Toda la carta para buscar en todas las categorías." : "Por ahora no hay platos en esta categoría. Elige otra categoría para seguir explorando."}</p>}
+      {sections.map(({ category, items }) => <section key={category.id} aria-labelledby={`categoria-${category.slug}`} className="mt-8 scroll-mt-24 md:mt-12">
+        <div className="mb-5 flex items-center gap-4"><h2 id={`categoria-${category.slug}`} className="text-section-mobile font-bold">{category.name}</h2><span className="text-sm text-brand-muted">{items.length} {items.length === 1 ? "plato" : "platos"}</span><span aria-hidden="true" className="h-px flex-1 bg-brand-border" /></div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {items.map((item) => <ProductCard key={item.id} item={item} selectedSlug={currentSlug} search={query} orderingEnabled={catalog.configuration.orderingEnabled} />)}
+        </div>
+      </section>)}
+    </div>
+  </>;
+}

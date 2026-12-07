@@ -33,6 +33,41 @@ test("carta, categorías y vuelta conservan contexto sin sesión", async ({ page
   await expect(page).toHaveURL(new RegExp(`/productos/${E2E_SLUG}`));
 });
 
+test("promociones se activa y desactiva en el sitio sin perder foco, búsqueda ni historial", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?buscar=pollo#carta");
+  const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
+  const offers = filters.getByRole("link", { name: "Promociones" });
+  const all = filters.getByRole("link", { name: "Toda la carta" });
+  const results = page.locator("#resultados-carta");
+  await expect(all).toHaveAttribute("aria-current", "true");
+  await offers.scrollIntoViewIfNeeded();
+  const position = await page.evaluate(() => window.scrollY);
+  await offers.focus();
+  await offers.press("Enter");
+  await expect(offers).toHaveAttribute("aria-current", "true");
+  await expect(offers).toBeFocused();
+  await expect(page).toHaveURL(/\?categoria=promociones&buscar=pollo#carta$/);
+  await expect(results.getByRole("region")).toHaveCount(1);
+  await expect(results).toHaveCSS("transition-property", "opacity, translate");
+  await offers.press("Enter");
+  await expect(all).toHaveAttribute("aria-current", "true");
+  await expect(offers).toBeFocused();
+  await expect(page).toHaveURL(/\?categoria=todas&buscar=pollo#carta$/);
+  await expect.poll(() => results.getByRole("region").count()).toBeGreaterThan(1);
+  await expect(page.getByRole("searchbox", { name: "Buscar un plato" })).toHaveValue("pollo");
+  expect(await page.evaluate(() => window.scrollY)).toBe(position);
+  await page.goBack();
+  await expect(offers).toHaveAttribute("aria-current", "true");
+  await page.goForward();
+  await expect(all).toHaveAttribute("aria-current", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await offers.click();
+  await expect(offers).toHaveAttribute("aria-current", "true");
+  await expect(results).toHaveCSS("transition-duration", "0s");
+});
+
 test("detalle agotado, borrador y metadata segura", async ({ page }) => {
   await page.goto(`/productos/h3-e2e-${E2E_SOLD_OUT}`);
   await expect(page.getByText("Agotado por ahora")).toBeVisible();

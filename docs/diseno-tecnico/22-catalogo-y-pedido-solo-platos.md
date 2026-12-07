@@ -29,6 +29,8 @@ El aviso de datos actualiza exclusivamente la descripción del pedido invitado p
 
 Carta: fotos y títulos enlazados, porciones claras, inclusiones, precio y acción. Se puede agregar directamente un plato sin opciones obligatorias; los que necesitan una elección llevan al detalle. Categorías visibles al recorrer la carta, sin introducir popularidad ni descuentos inventados.
 
+Pulsar una categoría activa vuelve a **Toda la carta** y conserva la búsqueda escrita. El filtro se aplica sobre la carta ya cargada y queda reflejado en la URL para compartirla y volver con el historial. El control conserva el foco y la posición. La selección se subraya y se anuncia junto al número de resultados. Solo los resultados hacen una entrada breve con opacidad y desplazamiento, respetando la preferencia de movimiento reducido.
+
 Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad/opciones/indicaciones. Las imágenes de apoyo quedan identificadas en el texto alternativo, con prioridad de fotos propias y respaldo cuando falte una foto. Los rótulos visibles se retiran de la portada, la carta y las miniaturas del carrito a petición del propietario. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
 
 Se revisaron sitios oficiales y UI/UX Pro Max; [comparativa de colores](../marca/comparativa-colores-pollerias.md). El propietario aprobó la [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) el 24/10: header rojo profundo, letras blancas y amarillo vivo en acciones, con cuerpo blanco/texto carbón. [DC-28](23-renovacion-ux-ui-y-marca.md) registra su aplicación; el sistema canónico es la única fuente productiva. No se copian recursos de competidores.
