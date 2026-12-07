@@ -44,6 +44,6 @@ it("snapshot vacío presenta el estado vacío y no simula productos", async () =
   fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
   expect(await screen.findByText("Estamos preparando nuestra carta.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Cómo llegar al local" })).toHaveAttribute("href", "#visitanos");
-  expect(screen.getByRole("link", { name: "Ver ubicación en Google Maps" })).toHaveAttribute("href", data.configuration.mapsUrl);
+  expect(screen.getByRole("link", { name: "Cómo llegar en Google Maps" })).toHaveAttribute("href", data.configuration.mapsUrl);
   expect(screen.queryByRole("navigation", { name: "Categorías de la carta" })).not.toBeInTheDocument();
 });

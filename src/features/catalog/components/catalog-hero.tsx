@@ -1,10 +1,11 @@
 import { CatalogHeroScene } from "./catalog-hero-scene";
+import { publicVisitLocation } from "../services/location";
 import type { CatalogProps } from "../types/catalog";
 import { buttonClasses } from "@/components/ui/button-classes";
 
 export function CatalogHero({ catalog }: CatalogProps) {
-  const { locationVerified, mapsUrl, address } = catalog.configuration;
-  const showVisitLink = locationVerified && (mapsUrl || address);
+  const { address, directionsUrl } = publicVisitLocation(catalog.configuration);
+  const showVisitLink = directionsUrl || address;
 
   return (
     <section aria-labelledby="bienvenida-titulo" className="relative isolate grid min-h-[clamp(27rem,125vw,32rem)] w-full place-items-center bg-brand-action-hover text-brand-surface md:min-h-[clamp(27rem,38vw,42rem)]">
