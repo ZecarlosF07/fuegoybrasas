@@ -11,7 +11,7 @@ export type CartInput = z.infer<typeof cartValidationSchema>;
 export type ValidatedCart = z.infer<typeof validatedCartSchema>;
 export type StoredCart = z.infer<typeof storedCartSchema>;
 export type CartDraft = { schemaVersion: 1; updatedAt: string; lines: CartLine[]; checkout: CheckoutFields; revision: number };
-export type CartAction = { type: "hydrate"; draft: CartDraft } | { type: "addLine"; line: CartLine } | { type: "editLine"; line: CartLine } | { type: "setQuantity"; lineId: string; quantity: number } | { type: "removeLine"; lineId: string } | { type: "setCheckout"; fields: CheckoutFields } | { type: "acceptCatalogChanges"; result: ValidatedCart } | { type: "clearDraft" };
+export type CartAction = { type: "hydrate"; draft: CartDraft } | { type: "addLine"; line: CartLine } | { type: "editLine"; line: CartLine } | { type: "setQuantity"; lineId: string; quantity: number } | { type: "removeLine"; lineId: string } | { type: "setCheckout"; fields: Partial<CheckoutFields> } | { type: "acceptCatalogChanges"; result: ValidatedCart } | { type: "clearDraft" };
 export type CartRecovery = { draft: CartDraft; warning: string | null; blocked: boolean };
 export type ReviewedOrder = { cart: ValidatedCart; draft: CartDraft; deadline: number };
 export type CartContextValue = { draft: CartDraft; ready: boolean; warning: string | null; blocked: boolean; external: boolean; validated: ValidatedCart | null; dispatch: (action: CartAction) => boolean; discardRecovery: () => void; loadExternal: () => void; validate: () => Promise<ReviewedOrder | null>; validating: boolean; error: OperationError | null; setError: (error: OperationError | null) => void };

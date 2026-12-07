@@ -17,7 +17,12 @@ export function reduceDraft(draft: CartDraft, action: CartAction, now = new Date
   let next = draft;
   switch (action.type) {
     case "clearDraft": next = emptyDraft(now); break;
-    case "setCheckout": checkoutFieldsSchema.parse(action.fields); next = { ...draft, checkout: action.fields }; break;
+    case "setCheckout": {
+      const checkout = { ...draft.checkout, ...action.fields };
+      checkoutFieldsSchema.parse(checkout);
+      next = { ...draft, checkout };
+      break;
+    }
     case "addLine":
       next = { ...draft, lines: mergeLines(draft.lines, action.line) }; break;
     case "editLine":

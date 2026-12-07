@@ -4,11 +4,11 @@
 
 ## Pedido simplificado
 
-- Cliente elige plato, cantidad, opciones reales e indicaciones opcionales; no selecciona entrega/recojo ni completa nombre, dirección, referencia, zona, pago o vuelto.
+- Cliente elige plato, cantidad, opciones reales e indicaciones opcionales. El carrito ofrece Yape, Plin y Efectivo como preferencia opcional. La selección se añade al mensaje y el pago se coordina con el local por WhatsApp.
 - `/pedido` reúne platos, cantidades y resumen; las indicaciones generales se despliegan solo si se necesitan. Conserva la aplicación opcional de preferencias de tarjeta.
 - **Pedir ya** revisa los precios y la disponibilidad en el mismo clic y abre WhatsApp con el texto preparado. Si hay cambios, el cliente los resuelve en el carrito. Un pedido cuyo texto excede el límite del enlace se puede copiar desde el mismo carrito. Las rutas antiguas `/pedido/datos` y `/pedido/continuar` redirigen a `/pedido`.
 - Se muestra **subtotal de productos**. No se suma envío, se supone gratuito ni se promete un total final. Entrega, cobertura, dirección y costo de envío se coordinan por WhatsApp.
-- Mensaje: productos, porciones, opciones, cantidades, precios y subtotal; indicaciones si existen; una frase de coordinación por chat. No contiene campos logísticos vacíos ni datos personales requeridos por la web.
+- Mensaje: productos, porciones, opciones, cantidades, precios y subtotal; preferencia de pago e indicaciones cuando se completan; una frase de coordinación por chat. La validación de precios sigue recibiendo únicamente los platos y sus opciones.
 - Abrir WhatsApp no confirma envío, recepción, pago, venta o entrega. No hay tablas ni escrituras de pedidos.
 
 ## Contrato y precios
@@ -24,6 +24,8 @@ Las 17 referencias publicadas se comprobaron mediante lectura del catálogo real
 Se conservan las claves de almacenamiento v1 para recuperar pedidos existentes. Se acepta el campo antiguo `mode` únicamente al leer el formato comercial y se ignora. Al recuperar sesión se descartan nombre/dirección/referencia/zona/pago/vuelto, manteniendo productos, UUID e indicaciones. Las escrituras nuevas omiten esos campos. El carrito muestra los platos guardados de inmediato. Si han pasado más de siete días, un aviso indica que los precios y la disponibilidad se revisarán al pulsar **Pedir ya**. El cliente interviene si la validación encuentra cambios, el formato es incompatible, otra pestaña modifica el carrito o faltan indicaciones.
 
 El aviso de datos actualiza exclusivamente la descripción del pedido invitado para reflejar la retirada solicitada. No cambia el tratamiento de identidad, tarjeta o historial aprobado en DC-26. Su registro de aprobación conserva la aprobación original y añade la modificación descriptiva autorizada por DC-27, con hash actualizado y fecha, sin fingir una nueva aprobación explícita de una política distinta.
+
+La preferencia de pago actual se guarda en `sessionStorage` bajo `paymentPreference`. Los antiguos códigos de pago y el vuelto se descartan. El comprador puede borrar la preferencia seleccionando «Decidir por WhatsApp». La incorporación del selector y el botón «Eliminar» se realiza en el carrito, sin cambios en la base de datos.
 
 ## Diseño y marca
 

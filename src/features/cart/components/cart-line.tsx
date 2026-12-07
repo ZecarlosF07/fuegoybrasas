@@ -53,7 +53,7 @@ export function CartLineEditor({ line, item }: CartLineProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {item?.availability === "available" && <QuantityStepper compact itemName={itemName} quantity={line.quantity} disabled={disabled}
           onChange={(quantity) => { if (cart.dispatch({ type: "setQuantity", lineId: line.lineId, quantity })) setMessage(null); }} />}
-        <button type="button" className="inline-flex min-h-12 items-center rounded-field px-2 text-sm font-semibold text-brand-action underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action disabled:opacity-60" disabled={disabled} onClick={() => cart.dispatch({ type: "removeLine", lineId: line.lineId })} aria-label={`Retirar ${itemName}`}>Retirar</button>
+        <button type="button" className="inline-flex min-h-12 items-center rounded-field px-2 text-sm font-semibold text-brand-action underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action disabled:opacity-60" disabled={disabled} onClick={() => cart.dispatch({ type: "removeLine", lineId: line.lineId })} aria-label={`Eliminar ${itemName} del pedido`}>Eliminar</button>
       </div>
     </div>
     {choices.length > 0 && <p className="text-sm">Opciones: {choices.join(" · ")}</p>}

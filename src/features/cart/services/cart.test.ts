@@ -103,6 +103,18 @@ it("mensaje completo solo contiene platos, indicaciones y subtotal; WhatsApp coo
   expect(prepared.message).toContain("Subtotal de productos: S/179.80");
   expect(prepared.message).not.toMatch(/Nombre:|Modalidad:|Dirección:|Zona:|Cargo:|Total:|Pago:|Cambio para:/);
   expect(prepared.message).toContain("Coordinamos la entrega y el costo de envío por este chat.");
+  expect(prepared.message).not.toContain("Método de pago preferido");
+});
+it.each([["yape", "Yape"], ["plin", "Plin"], ["cash", "Efectivo"]] as const)("conserva %s como preferencia de sesión y la incluye en WhatsApp", (paymentPreference, label) => {
+  const draft = reduceDraft(cartDraft, { type: "setCheckout", fields: { paymentPreference } });
+  const edited = reduceDraft(draft, { type: "setCheckout", fields: { instructions: "Mesa cerca de la entrada" } });
+  const stored = serializeDraft(edited, writer);
+  expect(stored.commercial).not.toContain("paymentPreference");
+  const recovered = recoverDraft(stored.commercial, stored.personal, Date.parse(edited.updatedAt)).draft;
+  expect(recovered.checkout).toEqual(edited.checkout);
+  expect(draftInput(recovered)).toEqual(cartInput);
+  const result = validateCart(checkoutCatalog, cartInput, fingerprint).data!;
+  expect(prepareMessage(result, recovered).message).toContain(`Método de pago preferido: ${label}`);
 });
 it("texto largo se conserva íntegro y usa el enlace corto sin truncarlo", () => {
   const result = validateCart(checkoutCatalog, cartInput, fingerprint).data!;

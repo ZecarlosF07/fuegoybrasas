@@ -76,6 +76,11 @@ async function checkLayout(page: Page, step: string) {
 test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin escrituras de pedidos", async ({ page }) => {
   await page.goto("/pedido"); await expect(page.getByText("Tu pedido está vacío. Elige productos en la carta para comenzar.")).toBeVisible();
   await addProduct(page); await page.reload(); await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
+  const payment = page.getByLabel("Método de pago (opcional)");
+  await expect(payment.locator("option")).toHaveText(["Decidir por WhatsApp", "Yape", "Plin", "Efectivo"]);
+  await payment.selectOption("plin");
+  await page.reload();
+  await expect(payment).toHaveValue("plin");
   await expect(page.getByText("Referencial", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Pasos del pedido" })).toHaveCount(0);
   for (const label of ["Modalidad del pedido", "Tu nombre", "Dirección de entrega", "Zona", "Medio de pago"]) await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
@@ -87,9 +92,11 @@ test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin es
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/51982042493\?text=/);
   const text = new URL(page.url()).searchParams.get("text");
   expect(text).toContain("Sin ají sintético"); expect(text).toContain("S/16.90"); expect(text).toContain("costo de envío por este chat");
+  expect(text).toContain("Método de pago preferido: Plin");
   expect(text).not.toMatch(/Modalidad:|Nombre:|Dirección:|Zona:|Cargo:|Total:|Pago:|Cambio para:/);
   await page.goBack();
   await expect(page).toHaveURL(/\/pedido$/);
+  await expect(payment).toHaveValue("plin");
   expect(await page.evaluate(() => localStorage.getItem("fyb.cart.v1"))).not.toContain("Sin ají sintético");
   await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
   expect((await staffPool.query("select to_regclass('public.orders') is null absent")).rows[0].absent).toBe(true);
@@ -223,7 +230,7 @@ test("el carrito muestra fotos y filas compactas con varios platos", async ({ pa
   await expect(rows.first().getByLabel(/^Unidades de/)).toHaveText("2");
   await rows.first().getByText("Editar indicaciones", { exact: true }).click();
   await expect(rows.first().getByLabel("Indicaciones del producto (opcional)")).toBeVisible();
-  await rows.last().getByRole("button", { name: /^Retirar/ }).click();
+  await rows.last().getByRole("button", { name: /^Eliminar .* del pedido$/ }).click();
   await expect(rows).toHaveCount(2);
 });
 

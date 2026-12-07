@@ -26,7 +26,7 @@ export function ApplyPreferences() {
       if (!parsed.success) return failure({ code: "SERVICE_UNAVAILABLE", message: "No pudimos leer tus indicaciones. Tu pedido se conserva." }, "preferences");
       const latest = current.current;
       if (latest.draft.revision !== revision || latest.blocked || latest.external || latest.validating) return failure({ code: "CONFLICT", message: "El borrador cambió durante la consulta. No se reemplazaron tus datos." }, "preferences");
-      const accepted = latest.dispatch({ type: "setCheckout", fields: { ...latest.draft.checkout, instructions: parsed.data.frequentInstructions } });
+      const accepted = latest.dispatch({ type: "setCheckout", fields: { instructions: parsed.data.frequentInstructions } });
       return accepted ? success("Se aplicaron tus indicaciones al pedido. Revísalas antes de continuar.", "preferences") : failure({ code: "CONFLICT", message: "El borrador cambió. Revísalo antes de aplicar tus indicaciones." }, "preferences");
     });
     if (result?.ok) setMessage(result.data);
