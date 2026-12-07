@@ -70,9 +70,16 @@ test("promociones se activa y desactiva en el sitio sin perder foco, búsqueda n
 
 test("las categorías siguen al alcance al bajar por la carta", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#carta");
   const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
-  await page.locator("#resultados-carta article").nth(4).scrollIntoViewIfNeeded();
+  const dish = page.locator("#resultados-carta article").nth(4);
+  await expect(dish).not.toHaveAttribute("data-revealed", "true");
+  await dish.scrollIntoViewIfNeeded();
+  await expect(dish).toHaveAttribute("data-revealed", "true");
+  await expect(dish).toHaveCSS("animation-name", "dish-reveal");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(dish).toHaveCSS("animation-name", "none");
   await expect(filters).toBeInViewport();
   await filters.getByRole("link", { name: "Promociones" }).click();
   await expect(page).toHaveURL(/categoria=promociones#carta$/);

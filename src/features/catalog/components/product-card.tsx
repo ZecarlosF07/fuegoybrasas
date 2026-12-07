@@ -9,7 +9,7 @@ import { ProductCardAction } from "@/features/cart/components/product-card-actio
 export function ProductCard({ item, selectedSlug, search, orderingEnabled = false }: ProductCardProps) {
   const href = productHref(item, selectedSlug, search);
   const label = item.name + (item.portionLabel ? ", " + item.portionLabel : "");
-  return <article className="group flex h-full flex-col overflow-hidden rounded-card border border-brand-border bg-brand-surface transition-colors duration-feedback hover:border-brand-control-border motion-reduce:transition-none">
+  return <article data-catalog-reveal className="group flex h-full flex-col overflow-hidden rounded-card border border-brand-border bg-brand-surface transition-colors duration-feedback hover:border-brand-control-border motion-safe:data-[revealed=true]:animate-dish-reveal motion-safe:focus-within:animate-none motion-reduce:transition-none">
     <Link href={href} aria-label={"Ver detalle de " + label} className="group/detail block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-action">
       <ProductImage item={item} />
       <div className="px-5 pt-4 md:px-6">

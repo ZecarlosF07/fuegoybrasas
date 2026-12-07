@@ -13,7 +13,7 @@ export function ProductDetail({ item, catalog, category, selectedSlug, search }:
       <Link href={catalogHref(selectedSlug, search)} className={"inline-flex min-h-12 items-center gap-2 font-semibold text-brand-action " + CATALOG_FOCUS_CLASSES}><span aria-hidden="true">←</span> Volver a la carta</Link><span aria-hidden="true">/</span><span>{category.name}</span>
     </nav>
     <article className="grid items-start gap-6 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-[1.1fr_1fr] lg:gap-x-10">
-      <div className="min-w-0 space-y-3 md:col-start-2 md:row-start-1">
+      <div data-dish-heading className="min-w-0 space-y-3 motion-safe:animate-dish-reveal md:col-start-2 md:row-start-1">
         <div className="flex flex-wrap items-center gap-2">{item.kind === "promotion" && <p className="rounded-field bg-brand-action px-3 py-1 text-sm font-semibold text-brand-surface">En promoción</p>}{item.availability === "sold_out" && <p className="inline-flex rounded-field border border-brand-control-border px-3 py-2 font-semibold">Agotado por ahora</p>}</div>
         <h1 className="font-brand text-brand-mobile font-bold md:text-brand-desktop">{item.name}</h1>
         {item.portionLabel && <p className="text-xl text-brand-muted">{item.portionLabel}</p>}

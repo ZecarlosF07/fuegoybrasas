@@ -34,6 +34,18 @@ const config: Config = {
           from: { transform: "scale(0.94)" },
           to: { transform: "scale(1)" },
         },
+        "title-reveal": {
+          from: { opacity: "0.65", transform: "translateY(30%)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "dish-reveal": {
+          from: { opacity: "0.82", transform: "translateY(14px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "category-line": {
+          from: { opacity: "0.55", transform: "scaleX(0.15)" },
+          to: { opacity: "1", transform: "scaleX(1)" },
+        },
         "hero-arrival": {
           from: { transform: "perspective(1000px) rotateX(3deg) scale(1.045)" },
           to: { transform: "scale(1)" },
@@ -42,6 +54,9 @@ const config: Config = {
       animation: {
         "panel-enter": "panel-enter 220ms ease-out",
         "value-change": "value-change 150ms ease-out",
+        "title-reveal": "title-reveal 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
+        "dish-reveal": "dish-reveal 340ms ease-out",
+        "category-line": "category-line 420ms ease-out",
         "hero-arrival": "hero-arrival 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
       },
     },

@@ -59,7 +59,7 @@ test("reflujo equivalente a zoom 200% y 400%; movimiento reducido", async ({ pag
     await expect(page.getByRole("link", { name: "Ver carta", exact: true })).toBeVisible();
     await expect(page.locator("[data-image-loaded]")).toHaveAttribute("data-image-loaded", "true");
     await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "none");
-    await expect(page.locator("[data-hero-copy]")).toHaveCSS("animation-name", "none");
+    for (const line of await page.locator("[data-hero-title-line]").all()) await expect(line).toHaveCSS("animation-name", "none");
   }
   await page.screenshot({ path: `${EVIDENCE_DIR}/reflujo-320.png`, fullPage: true });
 });
@@ -73,7 +73,9 @@ test("portada táctil: la foto entra tras cargar y la carta queda al alcance", a
   try {
     await page.goto("/");
     await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "hero-arrival");
-    await expect(page.locator("[data-hero-copy]")).toHaveCSS("animation-name", "panel-enter");
+    const titleLines = page.locator("[data-hero-title-line]");
+    await expect(titleLines.first()).toHaveCSS("animation-name", "title-reveal");
+    await expect(titleLines.last()).toHaveCSS("animation-delay", "0.09s");
     const action = page.getByRole("link", { name: "Ver la carta", exact: true });
     await expect(action).toBeInViewport({ ratio: 1 });
     expect((await action.boundingBox())?.width).toBeGreaterThanOrEqual(48);

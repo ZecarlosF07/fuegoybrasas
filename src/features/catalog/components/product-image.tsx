@@ -18,7 +18,7 @@ export function ProductImage({ item, large = false, thumbnail = false }: Product
       {showImage ? (
         <>
           <Image src={media.src} alt={media.alt} fill preload={large} sizes={sizes}
-            className={thumbnail ? "object-cover" : "object-contain"} onError={() => setFailedUrl(media.src)} />
+            className={thumbnail ? "object-cover" : "object-contain motion-safe:transition-transform motion-safe:duration-panel motion-safe:ease-out motion-safe:group-hover/detail:scale-[1.025]"} onError={() => setFailedUrl(media.src)} />
         </>
       ) : (
         <div className={`flex flex-col items-center text-brand-muted ${thumbnail ? "" : "gap-3 px-4"}`}>
