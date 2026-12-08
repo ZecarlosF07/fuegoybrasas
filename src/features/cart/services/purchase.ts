@@ -13,5 +13,5 @@ export function purchaseLine(item: CatalogItem, form: FormData, lineId: string):
     const count = group.choices.filter((choice) => choiceIds.includes(choice.id)).length;
     if (count < group.minChoices || count > group.maxChoices) throw new Error(`${group.name}: elige entre ${group.minChoices} y ${group.maxChoices} opciones.`);
   }
-  return { lineId, itemId: item.id, quantity: Number(form.get("quantity")), choiceIds, observedItemRevision: item.revision, observedUnitPriceCents: price + choices.reduce((sum, choice) => sum + choice.extraPriceCents, 0), instructions: String(form.get("instructions") ?? "").trim(), instructionsStatus: "ready", displaySnapshot: { name: item.name, portion: item.portionLabel ?? "", choices: choices.map((choice) => choice.label) } };
+  return { lineId, itemId: item.id, quantity: Number(form.get("quantity")), choiceIds, observedItemRevision: item.revision, observedUnitPriceCents: price + choices.reduce((sum, choice) => sum + choice.extraPriceCents, 0), instructions: "", instructionsStatus: "ready", displaySnapshot: { name: item.name, portion: item.portionLabel ?? "", choices: choices.map((choice) => choice.label) } };
 }

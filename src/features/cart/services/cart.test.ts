@@ -28,6 +28,13 @@ it("API acepta solo líneas, sin datos personales, modalidad, zona ni pago", () 
     expect(cartValidationSchema.safeParse({ ...cartInput, [field]: "retirado" }).success).toBe(false);
   }
 });
+it("eliminar el último plato limpia la nota y forma de pago del pedido anterior", () => {
+  const draft = reduceDraft(cartDraft, { type: "setCheckout", fields: { instructions: "Sin sal", paymentPreference: "yape" } });
+  const empty = reduceDraft(draft, { type: "removeLine", lineId: cartLine.lineId });
+  expect(empty.lines).toEqual([]);
+  expect(empty.checkout).toEqual({ instructions: "" });
+  expect(empty.revision).toBe(draft.revision + 1);
+});
 it("separa indicaciones del almacenamiento comercial y conserva identidades", () => {
   const stored = serializeDraft(cartDraft, writer);
   expect(stored.commercial).not.toContain("Sin ají"); expect(stored.commercial).not.toContain('"mode"');

@@ -13,7 +13,6 @@ import { PaymentPreference } from "./payment-preference";
 import { provisionalSubtotal } from "../services/draft";
 import { prepareMessage } from "../services/message";
 import type { CartPageProps, LongOrder } from "../types/cart";
-import { Button } from "@/components/ui/button";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -22,7 +21,6 @@ import { formatPen } from "@/lib/money/utils";
 
 export function CartFlow({ catalog }: CartPageProps) {
   const cart = useCart();
-  const [confirmNew, setConfirmNew] = useState(false);
   const [longOrder, setLongOrder] = useState<LongOrder | null>(null);
   const action = useRef<HTMLDivElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
@@ -61,13 +59,13 @@ export function CartFlow({ catalog }: CartPageProps) {
   }
   const hasItems = !unavailable && cart.draft.lines.length > 0;
   return <main id="contenido" tabIndex={-1} onFocusCapture={revealFocusedControl} className={`mx-auto max-w-content space-y-4 px-4 py-5 focus:outline-none md:px-6 md:py-6 lg:px-8 ${hasItems ? "max-lg:pb-[calc(8rem+env(safe-area-inset-bottom))]" : ""}`}>
-    <h1 className="font-brand text-brand-mobile font-bold">Revisa tu pedido</h1>
+    <h1 className="font-brand text-brand-mobile font-bold">Tu pedido</h1>
     <CartRecovery />
     {cart.error && <div ref={feedback} tabIndex={-1}><FormFeedback error={cart.error} /></div>}
     {!catalog.configuration.orderingEnabled && <p role="status">Los pedidos por WhatsApp están pausados. Tu borrador se conserva.</p>}
     {catalog.configuration.orderingEnabled && closed && <p role="status" className="rounded-field bg-brand-subtle p-3 text-sm">El local está fuera del horario de atención. Puedes seguir armando tu pedido para más tarde.</p>}
     {!unavailable && !cart.draft.lines.length && <div className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-8"><p>Tu pedido está vacío. Elige productos en la carta para comenzar.</p><Link href="/#carta" className={buttonClasses("primary")}>Elegir en la carta</Link></div>}
-    {hasItems && <>
+    {hasItems && (
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
         <div className="min-w-0 space-y-3">
           <CartReview />
@@ -75,16 +73,15 @@ export function CartFlow({ catalog }: CartPageProps) {
             {cart.draft.lines.map((line) => <CartLineEditor key={line.lineId + "-" + line.observedItemRevision} line={line} item={catalog.items.find((item) => item.id === line.itemId)} />)}
           </div>
         </div>
-        <form method="post" onSubmit={submitOrder} noValidate className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-4 lg:sticky lg:top-6">
-          <h2 className="text-product font-semibold">Resumen del pedido</h2>
-          <div className="hidden flex-wrap items-center justify-between gap-2 lg:flex"><span>Subtotal de productos</span><strong key={subtotal} className="origin-right text-xl tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></div>
+        <form aria-label="Enviar el pedido" method="post" onSubmit={submitOrder} noValidate className="space-y-2 rounded-card border border-brand-border bg-brand-surface p-3 sm:p-4 lg:sticky lg:top-6">
           <PaymentPreference />
-          <details className="border-y border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir indicaciones generales (opcional)</summary><div className="pb-3 motion-safe:animate-panel-enter"><CheckoutFields /></div></details>
+          <details className="border-t border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir nota al pedido</summary><div className="pb-3 motion-safe:animate-panel-enter"><CheckoutFields /></div></details>
+          <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-brand-border py-3 lg:flex"><span>Subtotal de productos</span><strong key={subtotal} className="origin-right text-xl tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></div>
           <div ref={action} data-order-action className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] max-lg:items-center max-lg:gap-3 max-lg:border-t max-lg:border-brand-border max-lg:bg-brand-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:max-lg:animate-panel-enter">
             <p className="text-sm lg:hidden">Subtotal <strong key={subtotal} className="block origin-left text-lg tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></p>
             <SubmitButton pending={cart.validating} label="Pedir ya" pendingLabel="Revisando pedido…" disabled={!catalog.configuration.orderingEnabled} />
           </div>
-          <p className="text-sm text-brand-muted">Envía el pedido en WhatsApp para que el local lo confirme.</p>
+          <p className="text-sm text-brand-muted">Confirma tu pedido y pago por WhatsApp.</p>
           {fallback && <div ref={longMessage} tabIndex={-1} className="space-y-2 rounded-field border border-brand-border p-3">
             <p role="status">Por el tamaño del pedido, copia el texto y pégalo en el chat.</p>
             <label htmlFor="pedido-largo" className="block font-semibold">Texto del pedido</label>
@@ -98,9 +95,6 @@ export function CartFlow({ catalog }: CartPageProps) {
           </div>}
         </form>
       </div>
-      <div className="flex flex-wrap items-start gap-4"><Link href="/#carta" className="inline-flex min-h-12 items-center text-brand-action underline">Seguir eligiendo en la carta</Link>
-      {confirmNew ? <section className="space-y-3 rounded-card border border-brand-control-border p-4"><p>¿Descartar todos los productos e indicaciones de este pedido?</p><div className="flex flex-wrap gap-3"><Button disabled={cart.validating} onClick={() => { if (cart.dispatch({ type: "clearDraft" })) setConfirmNew(false); }}>Sí, empezar otro pedido</Button><Button variant="secondary" onClick={() => setConfirmNew(false)}>Conservar mi pedido</Button></div></section> : <Button variant="secondary" onClick={() => setConfirmNew(true)}>Empezar un nuevo pedido</Button>}
-      </div>
-    </>}
+    )}
   </main>;
 }

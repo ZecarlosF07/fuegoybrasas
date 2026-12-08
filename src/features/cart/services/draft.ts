@@ -28,7 +28,11 @@ export function reduceDraft(draft: CartDraft, action: CartAction, now = new Date
     case "editLine":
       next = { ...draft, lines: mergeLines(draft.lines.filter((line) => line.lineId !== action.line.lineId), action.line) }; break;
     case "setQuantity": next = { ...draft, lines: draft.lines.map((line) => line.lineId === action.lineId ? { ...line, quantity: action.quantity } : line) }; break;
-    case "removeLine": next = { ...draft, lines: draft.lines.filter((line) => line.lineId !== action.lineId) }; break;
+    case "removeLine": {
+      const lines = draft.lines.filter((line) => line.lineId !== action.lineId);
+      next = lines.length ? { ...draft, lines } : emptyDraft(now);
+      break;
+    }
     case "acceptCatalogChanges": next = { ...draft, lines: draft.lines.map((line) => {
       const canonical = action.result.lines.find((value) => value.lineId === line.lineId);
       return canonical ? { ...line, observedItemRevision: canonical.revision, observedUnitPriceCents: canonical.unitPriceCents, displaySnapshot: { name: canonical.name, portion: canonical.portion, choices: canonical.choices } } : line;

@@ -191,7 +191,7 @@ test("preferencias opcionales: lectura fallida o borrador cambiado no bloquean n
   await context.addCookies(customerCookies);
   await page.goto("/productos/gran-promocion"); await page.getByRole("button", { name: "Agregar al pedido", exact: true }).click();
   await page.getByRole("link", { name: "Revisar pedido", exact: true }).click();
-  await page.getByText("Añadir indicaciones generales (opcional)", { exact: true }).click();
+  await page.getByText("Añadir nota al pedido", { exact: true }).click();
   await expect(page.getByLabel("Medio de pago")).toHaveCount(0);
   await page.getByRole("button", { name: "Aplicar mis indicaciones frecuentes", exact: true }).click();
   await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");

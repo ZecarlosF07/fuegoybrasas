@@ -4,8 +4,8 @@
 
 ## Pedido simplificado
 
-- Cliente elige plato, cantidad, opciones reales e indicaciones opcionales. El carrito ofrece Yape, Plin y Efectivo como preferencia opcional. La selección se añade al mensaje y el pago se coordina con el local por WhatsApp.
-- `/pedido` reúne platos, cantidades y resumen; las indicaciones generales se despliegan solo si se necesitan. Conserva la aplicación opcional de preferencias de tarjeta.
+- Cliente elige plato, cantidad y opciones reales. El carrito muestra Yape, Plin y Efectivo directamente en tarjetas con iconos y una marca de selección. Es opcional y se puede quitar. La preferencia se añade al mensaje y el pago se coordina con el local por WhatsApp.
+- `/pedido` muestra los platos con controles de cantidad y eliminación, una nota general opcional y el subtotal junto al botón **Pedir ya** en móvil. La edición de opciones aparece si el plato tiene opciones. Se conserva la aplicación opcional de preferencias de tarjeta dentro de la nota. El encabezado permite volver a la carta.
 - **Pedir ya** revisa los precios y la disponibilidad en el mismo clic y abre WhatsApp con el texto preparado. Si hay cambios, el cliente los resuelve en el carrito. Un pedido cuyo texto excede el límite del enlace se puede copiar desde el mismo carrito. Las rutas antiguas `/pedido/datos` y `/pedido/continuar` redirigen a `/pedido`.
 - Se muestra **subtotal de productos**. No se suma envío, se supone gratuito ni se promete un total final. Entrega, cobertura, dirección y costo de envío se coordinan por WhatsApp.
 - Mensaje: productos, porciones, opciones, cantidades, precios y subtotal; preferencia de pago e indicaciones cuando se completan; una frase de coordinación por chat. La validación de precios sigue recibiendo únicamente los platos y sus opciones.
@@ -25,7 +25,7 @@ Se conservan las claves de almacenamiento v1 para recuperar pedidos existentes. 
 
 El aviso de datos actualiza exclusivamente la descripción del pedido invitado para reflejar la retirada solicitada. No cambia el tratamiento de identidad, tarjeta o historial aprobado en DC-26. Su registro de aprobación conserva la aprobación original y añade la modificación descriptiva autorizada por DC-27, con hash actualizado y fecha, sin fingir una nueva aprobación explícita de una política distinta.
 
-La preferencia de pago actual se guarda en `sessionStorage` bajo `paymentPreference`. Los antiguos códigos de pago y el vuelto se descartan. El comprador puede borrar la preferencia seleccionando «Decidir por WhatsApp». La incorporación del selector y el botón «Eliminar» se realiza en el carrito, sin cambios en la base de datos.
+La preferencia de pago se guarda en `sessionStorage` bajo `paymentPreference`. Los antiguos códigos de pago y el vuelto se descartan. El comprador puede volver al estado sin preferencia con «Quitar método de pago». Los borradores anteriores conservan las indicaciones de cada plato que puedan recuperarse y las incluyen en el mensaje. Las indicaciones nuevas se escriben en la nota general.
 
 ## Diseño y marca
 
@@ -43,7 +43,7 @@ La portada y el resumen flotante tienen una entrada breve. En la carta, agregar 
 
 La portada abre el plano de la foto y escalona el titular, la descripción y sus acciones. La carta anima las tarjetas y los separadores al entrar en pantalla, una vez por montaje de los resultados. En tablet y escritorio se escalona cada fila para que las tarjetas no entren a la vez. Todo el contenido está visible y funciona sin el observador. La ficha añade una entrada corta al encabezado. La composición de comida y texto se inspira en Nando’s, y la aparición de platos al recorrer la carta en los casos de 212 Chicken y Aristeia. [Nando’s](https://www.nandos.co.uk/) · [212 Chicken](https://www.keltoummalouki.com/en/projects/212chicken) · [Aristeia](https://artursdev.co.uk/work/aristeia).
 
-Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad/opciones/indicaciones. Las imágenes de apoyo quedan identificadas en el texto alternativo, con prioridad de fotos propias y respaldo cuando falte una foto. Los rótulos visibles se retiran de la portada, la carta y las miniaturas del carrito a petición del propietario. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
+Detalle: imagen amplia, contexto de categoría, porción/precio, inclusiones legibles y bloque compacto para cantidad y opciones. Las imágenes de apoyo quedan identificadas en el texto alternativo, con prioridad de fotos propias y respaldo cuando falte una foto. Los rótulos visibles se retiran de la portada, la carta y las miniaturas del carrito a petición del propietario. Componentes pequeños, tipos separados y lógica compartida entre alta desde tarjeta y detalle.
 
 Se revisaron sitios oficiales y UI/UX Pro Max; [comparativa de colores](../marca/comparativa-colores-pollerias.md). El propietario aprobó la [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) el 24/10: header rojo profundo, letras blancas y amarillo vivo en acciones, con cuerpo blanco/texto carbón. [DC-28](23-renovacion-ux-ui-y-marca.md) registra su aplicación; el sistema canónico es la única fuente productiva. No se copian recursos de competidores.
 

@@ -9,7 +9,6 @@ import { QuantityStepper } from "./quantity-stepper";
 import { purchaseLine } from "../services/purchase";
 import type { CartLineProps } from "../types/cart";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { orderUnitPrice } from "@/features/catalog/services/presentation";
 import { formatPen } from "@/lib/money/utils";
@@ -31,7 +30,7 @@ export function CartLineEditor({ line, item }: CartLineProps) {
     try {
       const form = new FormData(event.currentTarget);
       form.set("quantity", String(line.quantity));
-      const updated = purchaseLine(item, form, line.lineId);
+      const updated = { ...purchaseLine(item, form, line.lineId), instructions: line.instructions, instructionsStatus: line.instructionsStatus };
       if (cart.dispatch({ type: "editLine", line: updated })) setMessage("Producto actualizado. Revisa el pedido antes de continuar.");
     } catch (cause) { cart.setError({ code: "VALIDATION_ERROR", message: cause instanceof Error ? cause.message : "Revisa el producto." }); }
   }
@@ -57,22 +56,23 @@ export function CartLineEditor({ line, item }: CartLineProps) {
       </div>
     </div>
     {choices.length > 0 && <p className="text-sm">Opciones: {choices.join(" · ")}</p>}
-    {line.instructions && <p className="text-sm wrap-anywhere">Indicaciones: {line.instructions}</p>}
+    {line.instructions && <p className="text-sm text-brand-muted wrap-anywhere">Indicaciones: {line.instructions}</p>}
     {priceChanged && <p>El precio de este plato cambió. Revisa el pedido para ver el importe actualizado.</p>}
-    {!item && <p role="alert">El producto ya no está disponible en la carta. Puedes retirarlo y volver a elegir.</p>}
-    {line.instructionsStatus === "needs_review" && <p role="alert">Las indicaciones de este producto no se recuperaron. Escríbelas de nuevo o confirma expresamente continuar sin ellas.</p>}
+    {!item && <p role="alert">Este plato ya no está en la carta. Elimínalo para continuar.</p>}
+    {line.instructionsStatus === "needs_review" && <div className="space-y-2 py-2">
+      <p role="alert">Las indicaciones de este producto no se recuperaron. Puedes añadir una nota al pedido.</p>
+      <Button variant="secondary" disabled={disabled} onClick={() => cart.dispatch({ type: "editLine", line: { ...line, instructions: "", instructionsStatus: "ready" } })}>Confirmar sin indicaciones</Button>
+    </div>}
     {choicesChanged && <p role="alert">Hay opciones retiradas. Revisa y guarda las opciones vigentes.</p>}
-    {item && <details open={choicesChanged || line.instructionsStatus === "needs_review"}>
+    {item && item.optionGroups.length > 0 && <details open={choicesChanged}>
       <summary className="min-h-12 w-fit cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action sm:ml-[4.75rem] md:ml-[5.75rem]">
-        {item.optionGroups.length ? "Editar opciones e indicaciones" : "Editar indicaciones"}
+        Editar opciones
       </summary>
       <form method="post" onSubmit={save} className="space-y-4 py-2">
         <ChoiceFields item={item} selected={line.choiceIds} disabled={disabled} prefix={line.lineId} />
-        <TextField id={`${line.lineId}-instructions`} label="Indicaciones del producto (opcional)" name="instructions" maxLength={200} defaultValue={line.instructions} disabled={disabled} />
         {priceChanged && <p className="text-sm text-brand-muted">Guardar este plato también acepta su precio actualizado con las opciones que elijas.</p>}
-        <Button type="submit" variant="secondary" disabled={disabled}>{priceChanged ? "Guardar y aceptar el precio actual" : "Guardar producto e indicaciones"}</Button>
+        <Button type="submit" variant="secondary" disabled={disabled}>{priceChanged ? "Guardar y aceptar el precio actual" : "Guardar opciones"}</Button>
       </form>
-      {line.instructionsStatus === "needs_review" && <Button variant="secondary" disabled={disabled} onClick={() => cart.dispatch({ type: "editLine", line: { ...line, instructions: "", instructionsStatus: "ready" } })}>Confirmar sin indicaciones</Button>}
     </details>}
     {message && <p role="status" className="text-brand-success">{message}</p>}
   </article>;

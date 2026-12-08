@@ -10,7 +10,6 @@ import { useProductOrder } from "../hooks/use-product-order";
 import type { PurchaseProps } from "../types/cart";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
-import { TextField } from "@/components/ui/text-field";
 import { orderUnitPrice } from "@/features/catalog/services/presentation";
 import { formatPen } from "@/lib/money/utils";
 
@@ -32,10 +31,6 @@ export function ProductPurchase({ item, catalog }: PurchaseProps) {
       <ChoiceFields item={item} selected={[]} />
       <QuantityStepper itemName={item.name} quantity={quantity} onChange={setQuantity} disabled={order.disabled} />
       <input type="hidden" name="quantity" value={quantity} />
-      <details className="rounded-field border border-brand-border">
-        <summary className="min-h-12 cursor-pointer rounded-field px-3 py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-brand-action">Añadir indicaciones (opcional)</summary>
-        <div className="px-3 pb-3 motion-safe:animate-panel-enter"><TextField id="purchase-instructions" label="Indicaciones para este producto (opcional)" name="instructions" maxLength={200} /></div>
-      </details>
       <Button type="submit" className="w-full justify-between" disabled={order.disabled}>Agregar al pedido <span aria-hidden="true">+</span></Button>
     </form>
     <p className="text-sm text-brand-muted">La entrega y el costo de envío se coordinan por WhatsApp.</p>

@@ -52,11 +52,14 @@ async function addProduct(page: Page, instructions = "Sin ají sintético") {
   await expect(page.getByLabel(/^Unidades de/)).toHaveText("2");
   await page.getByRole("button", { name: /^Reducir cantidad de/ }).press("Space");
   await page.getByLabel("Salsa sintética (+S/1.00)", { exact: true }).check();
-  await page.getByText("Añadir indicaciones (opcional)", { exact: true }).click();
-  await page.getByLabel("Indicaciones para este producto (opcional)").fill(instructions);
+  await expect(page.getByLabel("Indicaciones para este producto (opcional)")).toHaveCount(0);
   await page.getByRole("button", { name: "Agregar al pedido", exact: true }).click();
   await expect(page.getByText("Producto agregado. Puedes seguir eligiendo o revisar el pedido.")).toBeVisible();
   await page.getByRole("link", { name: "Revisar pedido", exact: true }).click(); await expect(page).toHaveURL(/\/pedido$/);
+  if (instructions) {
+    await page.getByText("Añadir nota al pedido", { exact: true }).click();
+    await page.getByLabel("Indicaciones generales (opcional)").fill(instructions);
+  }
 }
 async function order(page: Page) { await page.getByRole("button", { name: "Pedir ya", exact: true }).click(); }
 async function interceptChat(page: Page) {
@@ -75,12 +78,22 @@ async function checkLayout(page: Page, step: string) {
 
 test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin escrituras de pedidos", async ({ page }) => {
   await page.goto("/pedido"); await expect(page.getByText("Tu pedido está vacío. Elige productos en la carta para comenzar.")).toBeVisible();
-  await addProduct(page); await page.reload(); await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
-  const payment = page.getByLabel("Método de pago (opcional)");
-  await expect(payment.locator("option")).toHaveText(["Decidir por WhatsApp", "Yape", "Plin", "Efectivo"]);
-  await payment.selectOption("plin");
+  await addProduct(page); await page.reload();
+  const payment = page.getByRole("group", { name: "Método de pago (opcional)" });
+  const plin = payment.getByRole("radio", { name: "Plin" });
+  await expect(payment.getByRole("radio")).toHaveCount(3);
+  await expect(payment.locator(":checked")).toHaveCount(0);
+  await payment.getByRole("radio", { name: "Yape" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(plin).toBeChecked();
+  await payment.getByRole("button", { name: "Quitar método de pago" }).click();
+  await expect(payment.locator(":checked")).toHaveCount(0);
+  await expect(plin).toBeFocused();
+  await plin.press("Space");
   await page.reload();
-  await expect(payment).toHaveValue("plin");
+  await expect(plin).toBeChecked();
+  await expect(page.getByText("Seguir eligiendo en la carta", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Empezar un nuevo pedido", exact: true })).toHaveCount(0);
   await expect(page.getByText("Referencial", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Pasos del pedido" })).toHaveCount(0);
   for (const label of ["Modalidad del pedido", "Tu nombre", "Dirección de entrega", "Zona", "Medio de pago"]) await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
@@ -96,9 +109,10 @@ test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin es
   expect(text).not.toMatch(/Modalidad:|Nombre:|Dirección:|Zona:|Cargo:|Total:|Pago:|Cambio para:/);
   await page.goBack();
   await expect(page).toHaveURL(/\/pedido$/);
-  await expect(payment).toHaveValue("plin");
+  await expect(plin).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem("fyb.cart.v1"))).not.toContain("Sin ají sintético");
-  await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
+  if (!await page.getByLabel("Indicaciones generales (opcional)").isVisible()) await page.getByText("Añadir nota al pedido", { exact: true }).click();
+  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
   expect((await staffPool.query("select to_regclass('public.orders') is null absent")).rows[0].absent).toBe(true);
 });
 
@@ -138,7 +152,7 @@ test("un carrito antiguo muestra los platos y permite pedir directamente", async
 });
 
 test("cambio de precio exige aceptación expresa y conserva las indicaciones", async ({ page }) => {
-  await addProduct(page); await page.getByText("Añadir indicaciones generales (opcional)", { exact: true }).click();
+  await addProduct(page);
   await page.getByLabel("Indicaciones generales (opcional)").fill("Sin salsas adicionales");
   await staffPool.query("begin"); await staffPool.query("update public.catalog_prices set price_cents=1690 where item_id=$1", [item]); await staffPool.query("update public.catalog_prices set verified=true where item_id=$1", [item]); await staffPool.query("commit");
   await interceptChat(page);
@@ -149,8 +163,17 @@ test("cambio de precio exige aceptación expresa y conserva las indicaciones", a
   expect(new URL(page.url()).searchParams.get("text")).toContain("S/17.90");
 });
 
-test("indicaciones perdidas, borrador corrupto y otra pestaña se recuperan expresamente", async ({ page, context }) => {
-  await addProduct(page); await page.evaluate(() => sessionStorage.removeItem("fyb.checkout.v1")); await page.reload();
+test("indicaciones antiguas perdidas, borrador corrupto y otra pestaña se recuperan expresamente", async ({ page, context }) => {
+  await addProduct(page, "");
+  await page.evaluate(() => {
+    const key = "fyb.cart.v1";
+    const stored = localStorage.getItem(key);
+    if (!stored) throw new Error("El borrador sintético no se guardó.");
+    const draft = JSON.parse(stored);
+    localStorage.setItem(key, JSON.stringify({ ...draft, lines: [{ ...draft.lines[0], hadInstructions: true }] }));
+    sessionStorage.removeItem("fyb.checkout.v1");
+  });
+  await page.reload();
   await expect(page.getByText(/Las indicaciones de este producto no se recuperaron/)).toBeVisible(); await page.getByRole("button", { name: "Confirmar sin indicaciones", exact: true }).click();
   const other = await context.newPage(); await other.goto("/pedido"); await other.getByRole("button", { name: /^Aumentar cantidad de/ }).click();
   await expect(page.getByRole("button", { name: "Cargar versión de la otra pestaña" })).toBeVisible(); await page.getByRole("button", { name: "Cargar versión de la otra pestaña" }).click(); await expect(page.getByLabel(/^Unidades de/)).toHaveText("2"); await other.close();
@@ -169,7 +192,7 @@ test("una revisión vencida conserva el borrador y permite volver a pedir", asyn
   }, { times: 1 });
   await order(page);
   await expect(page.locator("main").getByRole("alert")).toContainText("La revisión expiró");
-  await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
+  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
   await order(page);
   await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
@@ -179,8 +202,9 @@ test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al p
   await page.goto("/pedido/continuar"); await expect(page).toHaveURL(/\/pedido$/);
   await interceptChat(page);
   await page.route("**/api/cart/validate", route => route.abort("failed"), { times: 1 }); await order(page);
-  await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos validar"); await expect(page.getByText("Indicaciones: Sin ají sintético")).toBeVisible();
-  await page.getByRole("button", { name: "Empezar un nuevo pedido", exact: true }).click(); await page.getByRole("button", { name: "Conservar mi pedido", exact: true }).click();
+  await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos validar");
+  if (!await page.getByLabel("Indicaciones generales (opcional)").isVisible()) await page.getByText("Añadir nota al pedido", { exact: true }).click();
+  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
   await order(page); await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 
@@ -228,8 +252,7 @@ test("el carrito muestra fotos y filas compactas con varios platos", async ({ pa
   }
   await rows.first().getByRole("button", { name: /^Aumentar cantidad/ }).click();
   await expect(rows.first().getByLabel(/^Unidades de/)).toHaveText("2");
-  await rows.first().getByText("Editar indicaciones", { exact: true }).click();
-  await expect(rows.first().getByLabel("Indicaciones del producto (opcional)")).toBeVisible();
+  await expect(page.getByText("Editar indicaciones", { exact: true })).toHaveCount(0);
   await rows.last().getByRole("button", { name: /^Eliminar .* del pedido$/ }).click();
   await expect(rows).toHaveCount(2);
 });
