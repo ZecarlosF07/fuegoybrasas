@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+const decelerate = "cubic-bezier(0.22, 1, 0.36, 1)";
+
 // Valores de ejecución del sistema canónico: .agents/brand/sistema-visual.md.
 const config: Config = {
   theme: {
@@ -32,14 +34,15 @@ const config: Config = {
         },
         "value-change": {
           from: { transform: "scale(0.94)" },
+          "48%": { transform: "scale(1.06)" },
           to: { transform: "scale(1)" },
         },
         "title-reveal": {
-          from: { opacity: "0.65", transform: "translateY(30%)" },
+          from: { opacity: "0.72", transform: "translateY(72%)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
         "dish-reveal": {
-          from: { opacity: "0.82", transform: "translateY(14px)" },
+          from: { opacity: "0.84", transform: "translateY(16px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
         "category-line": {
@@ -47,17 +50,17 @@ const config: Config = {
           to: { opacity: "1", transform: "scaleX(1)" },
         },
         "hero-arrival": {
-          from: { transform: "perspective(1000px) rotateX(3deg) scale(1.045)" },
+          from: { transform: "scale(1.07)" },
           to: { transform: "scale(1)" },
         },
       },
       animation: {
         "panel-enter": "panel-enter 220ms ease-out",
-        "value-change": "value-change 150ms ease-out",
-        "title-reveal": "title-reveal 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
-        "dish-reveal": "dish-reveal 340ms ease-out",
-        "category-line": "category-line 420ms ease-out",
-        "hero-arrival": "hero-arrival 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
+        "value-change": `value-change 220ms ${decelerate}`,
+        "title-reveal": `title-reveal 600ms ${decelerate} both`,
+        "dish-reveal": `dish-reveal 400ms ${decelerate} both`,
+        "category-line": `category-line 420ms ${decelerate} both`,
+        "hero-arrival": `hero-arrival 840ms ${decelerate} both`,
       },
     },
   },

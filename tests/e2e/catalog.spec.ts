@@ -50,7 +50,8 @@ test("promociones se activa y desactiva en el sitio sin perder foco, búsqueda n
   await expect(offers).toBeFocused();
   await expect(page).toHaveURL(/\?categoria=promociones&buscar=pollo#carta$/);
   await expect(results.getByRole("region")).toHaveCount(1);
-  await expect(results).toHaveCSS("transition-property", "opacity, translate");
+  await expect(results).toHaveCSS("transition-property", "opacity");
+  await expect(offers.locator("[aria-hidden=true]")).toHaveCSS("animation-name", "category-line");
   await offers.press("Enter");
   await expect(all).toHaveAttribute("aria-current", "true");
   await expect(offers).toBeFocused();

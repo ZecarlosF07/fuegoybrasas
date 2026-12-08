@@ -21,7 +21,7 @@ export function CatalogHeroScene() {
 
   return (
     <figure data-image-loaded={imageLoaded} className="group absolute inset-0 overflow-hidden bg-brand-action-hover">
-      <picture data-hero-photo className="absolute inset-0 block motion-safe:group-data-[image-loaded=true]:animate-hero-arrival">
+      <picture data-hero-photo className="absolute inset-0 block motion-safe:scale-[1.07] motion-safe:group-data-[image-loaded=true]:scale-100 motion-safe:group-data-[image-loaded=true]:animate-hero-arrival">
         <source media="(min-width: 48rem)" srcSet={desktopImage.srcSet} sizes={desktopImage.sizes} />
         {/* Next.js supplies the optimized image props for this art-directed picture. */}
         <img

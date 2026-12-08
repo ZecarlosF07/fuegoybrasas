@@ -17,7 +17,7 @@ export function useCatalogReveal(resultsKey: string) {
         entry.target.setAttribute("data-revealed", "true");
         observer.unobserve(entry.target);
       }
-    }, { rootMargin: "0px 0px -32px 0px" });
+    }, { rootMargin: "0px 0px 24px 0px" });
     for (const element of results.querySelectorAll("[data-catalog-reveal]")) observer.observe(element);
 
     return () => observer.disconnect();

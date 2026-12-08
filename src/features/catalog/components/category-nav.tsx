@@ -21,8 +21,8 @@ export function CategoryNav({ categories, selectedSlug, search }: CategoryNavPro
             window.history.pushState(null, "", href);
             if (results && results.getBoundingClientRect().top < 0) document.getElementById("carta")?.scrollIntoView({ block: "start" });
           }}
-          className={`inline-flex min-h-12 max-w-full shrink-0 items-center rounded-button border px-3 font-semibold wrap-anywhere motion-safe:transition-[background-color,border-color,color,scale] motion-safe:duration-feedback motion-safe:ease-out motion-safe:active:scale-[0.97] md:px-4 ${CATALOG_FOCUS_CLASSES} ${selected ? "border-brand-action bg-brand-action text-brand-surface underline underline-offset-4" : "border-brand-control-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"}`}>
-          {entry.name}
+          className={`inline-flex min-h-12 max-w-full shrink-0 items-center rounded-button border px-3 font-semibold wrap-anywhere motion-safe:transition-[background-color,border-color,color,scale] motion-safe:duration-feedback motion-safe:ease-out motion-safe:active:scale-[0.97] md:px-4 ${CATALOG_FOCUS_CLASSES} ${selected ? "border-brand-action bg-brand-action text-brand-surface" : "border-brand-control-border bg-brand-surface text-brand-ink hover:bg-brand-subtle"}`}>
+          <span className="relative">{entry.name}{selected && <span aria-hidden="true" className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-full bg-brand-primary motion-safe:animate-category-line" />}</span>
         </Link>;
       })}
     </nav>

@@ -77,11 +77,11 @@ export function CartFlow({ catalog }: CartPageProps) {
         </div>
         <form method="post" onSubmit={submitOrder} noValidate className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-4 lg:sticky lg:top-6">
           <h2 className="text-product font-semibold">Resumen del pedido</h2>
-          <div className="hidden flex-wrap items-center justify-between gap-2 lg:flex"><span>Subtotal de productos</span><strong className="text-xl tabular-nums text-brand-action">{subtotal}</strong></div>
+          <div className="hidden flex-wrap items-center justify-between gap-2 lg:flex"><span>Subtotal de productos</span><strong key={subtotal} className="origin-right text-xl tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></div>
           <PaymentPreference />
-          <details className="border-y border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir indicaciones generales (opcional)</summary><div className="pb-3"><CheckoutFields /></div></details>
+          <details className="border-y border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir indicaciones generales (opcional)</summary><div className="pb-3 motion-safe:animate-panel-enter"><CheckoutFields /></div></details>
           <div ref={action} data-order-action className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] max-lg:items-center max-lg:gap-3 max-lg:border-t max-lg:border-brand-border max-lg:bg-brand-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:max-lg:animate-panel-enter">
-            <p className="text-sm lg:hidden">Subtotal <strong className="block text-lg tabular-nums text-brand-action">{subtotal}</strong></p>
+            <p className="text-sm lg:hidden">Subtotal <strong key={subtotal} className="block origin-left text-lg tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></p>
             <SubmitButton pending={cart.validating} label="Pedir ya" pendingLabel="Revisando pedido…" disabled={!catalog.configuration.orderingEnabled} />
           </div>
           <p className="text-sm text-brand-muted">Envía el pedido en WhatsApp para que el local lo confirme.</p>

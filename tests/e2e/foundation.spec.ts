@@ -75,7 +75,7 @@ test("portada táctil: la foto entra tras cargar y la carta queda al alcance", a
     await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "hero-arrival");
     const titleLines = page.locator("[data-hero-title-line]");
     await expect(titleLines.first()).toHaveCSS("animation-name", "title-reveal");
-    await expect(titleLines.last()).toHaveCSS("animation-delay", "0.09s");
+    await expect(titleLines.last()).toHaveCSS("animation-delay", "0.12s");
     const action = page.getByRole("link", { name: "Ver la carta", exact: true });
     await expect(action).toBeInViewport({ ratio: 1 });
     expect((await action.boundingBox())?.width).toBeGreaterThanOrEqual(48);
