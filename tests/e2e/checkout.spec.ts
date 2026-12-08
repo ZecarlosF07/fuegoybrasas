@@ -57,8 +57,7 @@ async function addProduct(page: Page, instructions = "Sin ají sintético") {
   await expect(page.getByText("Producto agregado. Puedes seguir eligiendo o revisar el pedido.")).toBeVisible();
   await page.getByRole("link", { name: "Revisar pedido", exact: true }).click(); await expect(page).toHaveURL(/\/pedido$/);
   if (instructions) {
-    await page.getByText("Añadir nota al pedido", { exact: true }).click();
-    await page.getByLabel("Indicaciones generales (opcional)").fill(instructions);
+    await page.getByLabel("Nota para tu pedido (opcional)").fill(instructions);
   }
 }
 async function order(page: Page) { await page.getByRole("button", { name: "Pedir ya", exact: true }).click(); }
@@ -115,8 +114,7 @@ test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin es
   await expect(page).toHaveURL(/\/pedido$/);
   await expect(plin).toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem("fyb.cart.v1"))).not.toContain("Sin ají sintético");
-  if (!await page.getByLabel("Indicaciones generales (opcional)").isVisible()) await page.getByText("Añadir nota al pedido", { exact: true }).click();
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
+  await expect(page.getByLabel("Nota para tu pedido (opcional)")).toHaveValue("Sin ají sintético");
   expect((await staffPool.query("select to_regclass('public.orders') is null absent")).rows[0].absent).toBe(true);
 });
 
@@ -157,11 +155,11 @@ test("un carrito antiguo muestra los platos y permite pedir directamente", async
 
 test("cambio de precio exige aceptación expresa y conserva las indicaciones", async ({ page }) => {
   await addProduct(page);
-  await page.getByLabel("Indicaciones generales (opcional)").fill("Sin salsas adicionales");
+  await page.getByLabel("Nota para tu pedido (opcional)").fill("Sin salsas adicionales");
   await staffPool.query("begin"); await staffPool.query("update public.catalog_prices set price_cents=1690 where item_id=$1", [item]); await staffPool.query("update public.catalog_prices set verified=true where item_id=$1", [item]); await staffPool.query("commit");
   await interceptChat(page);
   await order(page); await expect(page.getByRole("heading", { name: "Revisa los cambios antes de continuar" })).toBeVisible(); await expect(page).toHaveURL(/\/pedido$/);
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin salsas adicionales");
+  await expect(page.getByLabel("Nota para tu pedido (opcional)")).toHaveValue("Sin salsas adicionales");
   await page.getByRole("button", { name: "Aceptar precios y versiones actuales" }).click(); await order(page);
   await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
   expect(new URL(page.url()).searchParams.get("text")).toContain("S/17.90");
@@ -196,7 +194,7 @@ test("una revisión vencida conserva el borrador y permite volver a pedir", asyn
   }, { times: 1 });
   await order(page);
   await expect(page.locator("main").getByRole("alert")).toContainText("La revisión expiró");
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
+  await expect(page.getByLabel("Nota para tu pedido (opcional)")).toHaveValue("Sin ají sintético");
   await order(page);
   await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
@@ -207,8 +205,7 @@ test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al p
   await interceptChat(page);
   await page.route("**/api/cart/validate", route => route.abort("failed"), { times: 1 }); await order(page);
   await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos validar");
-  if (!await page.getByLabel("Indicaciones generales (opcional)").isVisible()) await page.getByText("Añadir nota al pedido", { exact: true }).click();
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
+  await expect(page.getByLabel("Nota para tu pedido (opcional)")).toHaveValue("Sin ají sintético");
   await order(page); await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 

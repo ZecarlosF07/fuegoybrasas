@@ -187,31 +187,29 @@ test("si el diario no puede guardarse, el botón no envía una acreditación", a
   await page.screenshot({ path: captures + "/diario-no-disponible.png", fullPage: true });
 });
 
-test("preferencias opcionales: lectura fallida o borrador cambiado no bloquean ni sobrescriben", async ({ page, context }) => {
+test("la nota del pedido es manual y no consulta las preferencias de la tarjeta", async ({ page, context }) => {
   await context.addCookies(customerCookies);
+  let cardRequests = 0;
+  await page.route("**/api/me/card", (route) => {
+    cardRequests += 1;
+    return route.fulfill({ status: 503, body: "{}" });
+  });
   await page.goto("/productos/gran-promocion"); await page.getByRole("button", { name: "Agregar al pedido", exact: true }).click();
   await page.getByRole("link", { name: "Revisar pedido", exact: true }).click();
-  await page.getByText("Añadir nota al pedido", { exact: true }).click();
-  await expect(page.getByLabel("Medio de pago")).toHaveCount(0);
-  await page.getByRole("button", { name: "Aplicar mis indicaciones frecuentes", exact: true }).click();
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Sin ají sintético");
-  await page.route("**/api/me/card", (route) => route.fulfill({ status: 503, body: "{}" }));
-  await page.getByRole("button", { name: "Aplicar mis indicaciones frecuentes", exact: true }).click();
-  await expect(page.getByText("No pudimos consultar tus indicaciones. Puedes escribirlas y continuar como invitado.")).toBeVisible();
-  await page.unroute("**/api/me/card");
-  let release: (() => void) | undefined;
-  const delayed = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/api/me/card", async (route) => { await delayed; await route.continue(); });
-  await page.getByRole("button", { name: "Aplicar mis indicaciones frecuentes", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Consultando mis indicaciones…" })).toBeDisabled();
-  await page.getByLabel("Indicaciones generales (opcional)").fill("Cambio reciente del invitado"); release?.();
-  await expect(page.getByText("El borrador cambió durante la consulta. No se reemplazaron tus datos.")).toBeVisible();
-  await expect(page.getByLabel("Indicaciones generales (opcional)")).toHaveValue("Cambio reciente del invitado");
-  await page.unroute("**/api/me/card");
+  const note = page.getByLabel("Nota para tu pedido (opcional)");
+  await expect(note).toBeVisible();
+  await expect(note).toBeEmpty();
+  await expect(page.getByRole("button", { name: "Aplicar mis indicaciones frecuentes" })).toHaveCount(0);
+  await note.fill("Nota manual de prueba");
+  await page.reload();
+  await expect(note).toHaveValue("Nota manual de prueba");
   await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
   await page.getByRole("button", { name: "Pedir ya", exact: true }).click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
-  expect(new URL(page.url()).searchParams.get("text")).toContain("Cambio reciente del invitado");
+  const message = new URL(page.url()).searchParams.get("text");
+  expect(message).toContain("Nota manual de prueba");
+  expect(message).not.toContain("Sin ají sintético");
+  expect(cardRequests).toBe(0);
 });
 test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dispositivo", async ({ page, context, browser }) => {
   await context.addCookies(customerCookies); await page.goto("/mi-tarjeta/telefono");

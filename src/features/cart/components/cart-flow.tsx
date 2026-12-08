@@ -75,7 +75,7 @@ export function CartFlow({ catalog }: CartPageProps) {
         </div>
         <form aria-label="Enviar el pedido" method="post" onSubmit={submitOrder} noValidate className="space-y-2 rounded-card border border-brand-border bg-brand-surface p-3 sm:p-4 lg:sticky lg:top-6">
           <PaymentPreference />
-          <details className="border-t border-brand-border"><summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Añadir nota al pedido</summary><div className="pb-3 motion-safe:animate-panel-enter"><CheckoutFields /></div></details>
+          <div className="border-t border-brand-border py-3"><CheckoutFields /></div>
           <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-brand-border py-3 lg:flex"><span>Subtotal de productos</span><strong key={subtotal} className="origin-right text-xl tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></div>
           <div ref={action} data-order-action className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] max-lg:items-center max-lg:gap-3 max-lg:border-t max-lg:border-brand-border max-lg:bg-brand-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:max-lg:animate-panel-enter">
             <p className="text-sm lg:hidden">Subtotal <strong key={subtotal} className="block origin-left text-lg tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></p>
