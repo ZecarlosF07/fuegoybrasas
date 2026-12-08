@@ -28,14 +28,15 @@ export function PaymentPreference() {
         <input type="radio" name="payment-preference" value={code} checked={selected === code}
           onChange={() => cart.dispatch({ type: "setCheckout", fields: { paymentPreference: code } })} className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0 disabled:cursor-default" />
         <span className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-button border border-brand-ink/30 px-1 py-2 text-sm font-bold wrap-anywhere peer-checked:ring-2 peer-checked:ring-brand-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-brand-action motion-safe:transition-[box-shadow,scale] motion-safe:duration-feedback motion-safe:group-active:scale-[0.97] motion-safe:peer-disabled:scale-100 ${PAYMENT_TILE_CLASSES[code]}`}>
-          <span className="grid size-12 shrink-0 place-items-center rounded-field bg-brand-surface">
+          <span className="grid size-12 shrink-0 place-items-center">
             {code === "cash" ? (
-              <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-8 text-brand-success">
+              <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-10">
                 <path d="M5 9h22v14H5zM5 13a4 4 0 0 0 4-4m14 0a4 4 0 0 0 4 4M5 19a4 4 0 0 1 4 4m14 0a4 4 0 0 1 4-4" />
                 <circle cx="16" cy="16" r="3" />
               </svg>
             ) : (
-              <Image src={`/images/payments/${code}.png`} alt="" width={48} height={48} unoptimized className={code === "plin" ? "size-9" : "size-12"} />
+              <Image src={code === "yape" ? "/images/payments/yape-negative.png" : "/images/payments/plin.png"} alt="" width={code === "yape" ? 240 : 99} height={code === "yape" ? 300 : 99} unoptimized
+                className={`size-12 object-contain ${code === "plin" ? "rounded-full ring-1 ring-brand-ink/60" : ""}`} />
             )}
           </span>
           {PAYMENT_METHOD_LABELS[code]}
