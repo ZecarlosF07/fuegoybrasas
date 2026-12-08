@@ -6,4 +6,5 @@ export const CATALOG_CATEGORY_PARAM = "categoria";
 export const CATALOG_ALL_CATEGORIES = "todas";
 export const CATALOG_SEARCH_PARAM = "buscar";
 export const CATALOG_SEARCH_MAX_LENGTH = 80;
+export const CATALOG_CONTENT_CLASSES = "mx-auto max-w-content px-4 md:px-6 lg:px-8";
 export const CATALOG_FOCUS_CLASSES = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action";

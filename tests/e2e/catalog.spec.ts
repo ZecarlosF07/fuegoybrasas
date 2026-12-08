@@ -91,15 +91,18 @@ test("las categorías siguen al alcance al bajar por la carta", async ({ page })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("la barra fija de escritorio centra las categorías", async ({ page }) => {
+test("la barra fija de escritorio ocupa todo el ancho y centra las categorías", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/#carta");
   const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
   await page.locator("#resultados-carta article").nth(8).scrollIntoViewIfNeeded();
 
   await expect.poll(() => filters.evaluate((nav) => nav.getBoundingClientRect().top)).toBeCloseTo(0, 0);
+  await expect(filters).toHaveCSS("border-top-left-radius", "0px");
+  await expect(filters).toHaveCSS("background-color", "rgb(255, 255, 255)");
   const offset = await filters.evaluate((nav) => {
     const { left, right } = nav.getBoundingClientRect();
+    if (left !== 0 || right !== document.documentElement.clientWidth) return Infinity;
     const links = [...nav.querySelectorAll("a")].map((link) => link.getBoundingClientRect());
     const groupLeft = Math.min(...links.map((link) => link.left));
     const groupRight = Math.max(...links.map((link) => link.right));
