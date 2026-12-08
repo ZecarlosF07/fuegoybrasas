@@ -28,7 +28,7 @@ export function PreferencesForm({ card: initial }: CardProps) {
     <h2 className="text-xl font-bold">Mis indicaciones frecuentes</h2><p className="text-brand-muted">Puedes cambiarlas o borrarlas. Lo escrito en un pedido no actualiza este perfil.</p>
     <FormFeedback error={work.error} message={message} />
     <fieldset disabled={work.pending} className="space-y-4" key={card.profileRevision}>
-      <TextField id="displayName" name="displayName" label="Tu nombre" defaultValue={card.displayName} maxLength={80} error={work.error?.fieldErrors?.displayName?.[0]} required />
+      <TextField id="displayName" name="displayName" label="Tu apodo" autoComplete="nickname" defaultValue={card.displayName} maxLength={80} error={work.error?.fieldErrors?.displayName?.[0]} required />
       <TextField id="frequentInstructions" name="frequentInstructions" label="Indicaciones frecuentes (opcional)" defaultValue={card.frequentInstructions} maxLength={500} help="Evita incluir datos que no sean necesarios para preparar tu comida." error={work.error?.fieldErrors?.frequentInstructions?.[0]} />
     </fieldset>
     <SubmitButton pending={work.pending} label="Guardar indicaciones" pendingLabel="Guardando indicaciones…" />

@@ -44,7 +44,7 @@ test("preparar entorno local para revisión humana de H6 y restaurarlo al finali
     const customerContext = await browser.newContext({ baseURL: E2E_ORIGIN, viewport: null });
     const customerPage = await customerContext.newPage();
     console.info("Preparando ventana de alta local.");
-    await customerPage.goto("/mi-tarjeta/acceso");
+    await customerPage.goto("/mi-tarjeta/crear");
     await expect(customerPage.getByRole("heading", { name: "Crear mi tarjeta", exact: true })).toBeVisible();
     writeFileSync(readyFile, JSON.stringify({ localOnly: true, origin: E2E_ORIGIN, customerPhone: manualPhone, staffCardId: customer.cardId, ownerResult: "pending" }) + "\n");
     console.info("Ventanas locales listas: alta del cliente y ficha de personal con nueve sellos. Revisión humana pendiente.");

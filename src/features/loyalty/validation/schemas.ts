@@ -9,14 +9,15 @@ export const phoneSchema = z.string().trim().max(24).transform((value) => {
   return /^9[0-9]{8}$/.test(digits) ? "+51" + digits : /^519[0-9]{8}$/.test(digits) ? "+" + digits : digits;
 }).pipe(z.string().regex(/^\+519[0-9]{8}$/, "Escribe un celular peruano de nueve dígitos que empiece por 9."));
 export const cardKeySchema = z.string().regex(/^[a-f0-9]{64}$/);
+const nicknameSchema = z.string().trim().min(1, "Escribe tu apodo.").max(80);
 export const activateSchema = z.strictObject({
-  displayName: z.string().trim().min(1, "Escribe tu nombre.").max(80), termsVersion: z.literal(LOYALTY_TERMS_VERSION),
+  displayName: nicknameSchema, termsVersion: z.literal(LOYALTY_TERMS_VERSION),
   termsAccepted: z.literal(true, { error: "Debes aceptar las condiciones vigentes." }),
 });
 export const registerCardSchema = activateSchema.extend({ phone: phoneSchema });
 export const changeContactSchema = z.strictObject({ phone: phoneSchema, expectedRevision: z.number().int().positive() });
 export const profileSchema = z.strictObject({
-  displayName: z.string().trim().min(1, "Escribe tu nombre.").max(80), frequentInstructions: z.string().max(500),
+  displayName: nicknameSchema, frequentInstructions: z.string().max(500),
   expectedRevision: z.number().int().positive(),
 });
 const operationIdentity = { customerId: z.uuid(), operationId: z.uuid() };

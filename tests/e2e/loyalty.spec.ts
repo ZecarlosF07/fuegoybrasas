@@ -70,18 +70,17 @@ test("administrador conserva el costo del premio desconocido sin bloquear la tar
 test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", async ({ page, context }) => {
   await page.goto("/mi-tarjeta"); await expect(page).toHaveURL(/\/mi-tarjeta\/acceso$/);
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
-  const create = page.getByRole("button", { name: "Crear mi tarjeta" });
-  const existing = page.getByText("Ya tengo una tarjeta", { exact: true });
-  await expect(create).toBeVisible();
-  const createPosition = await create.boundingBox();
-  const existingPosition = await existing.boundingBox();
-  expect(existingPosition?.y ?? 0).toBeGreaterThan(createPosition?.y ?? 0);
-  await existing.click();
-  await expect(page.getByText(/Abre tu enlace guardado o escanea tu QR/)).toBeVisible();
+  const login = page.getByRole("button", { name: "Iniciar sesión", exact: true });
+  const create = page.getByRole("link", { name: "Crear tarjeta", exact: true });
+  await expect(login).toBeVisible();
+  await expect(page.getByLabel("Tu apodo")).toHaveCount(0);
+  expect((await create.boundingBox())?.y ?? 0).toBeGreaterThan((await login.boundingBox())?.y ?? 0);
+  await create.click();
+  await expect(page).toHaveURL(/\/mi-tarjeta\/crear$/);
   await checkLayout(page, "alta-sin-sms");
   await expect(page.getByLabel("Código recibido por SMS")).toHaveCount(0);
   await page.getByLabel("Tu celular peruano").fill("999000001");
-  await page.getByLabel("Tu nombre", { exact: true }).fill("Cliente sintético H6");
+  await page.getByLabel("Tu apodo", { exact: true }).fill("Cliente sintético H6");
   await page.getByLabel("Leí y acepto las condiciones vigentes de la tarjeta").check();
   await page.getByRole("button", { name: "Crear mi tarjeta" }).click();
   await expect(page).toHaveURL(/\/mi-tarjeta$/); await expect(page.getByText("0 de 10 sellos", { exact: true })).toBeVisible();
@@ -231,8 +230,8 @@ test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dis
   await expect(page.getByLabel("Enlace privado de mi tarjeta")).toBeVisible();
   const link = await page.getByLabel("Enlace privado de mi tarjeta").inputValue();
   const other = await browser.newContext({ baseURL: E2E_ORIGIN }); const otherPage = await other.newPage();
-  await otherPage.goto("/mi-tarjeta/acceso");
-  await otherPage.getByLabel("Tu nombre", { exact: true }).fill("Otra tarjeta sintética H6");
+  await otherPage.goto("/mi-tarjeta/crear");
+  await otherPage.getByLabel("Tu apodo", { exact: true }).fill("Otra tarjeta sintética H6");
   await otherPage.getByLabel("Tu celular peruano").fill("999000003");
   await otherPage.getByLabel("Leí y acepto las condiciones vigentes de la tarjeta").check();
   await otherPage.getByRole("button", { name: "Crear mi tarjeta", exact: true }).click();
@@ -251,7 +250,7 @@ test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dis
   await expect(otherPage.getByRole("heading", { name: "Mi tarjeta", exact: true })).toBeVisible();
   expect((await (await otherPage.request.get(`${E2E_ORIGIN}/api/me/card`)).json()).data.cardId).toBe(cardId);
   await other.close(); await page.reload();
-  await page.getByLabel("Tu nombre", { exact: true }).focus(); await page.keyboard.press("Tab");
+  await page.getByLabel("Tu apodo", { exact: true }).focus(); await page.keyboard.press("Tab");
   await expect(page.getByLabel("Indicaciones frecuentes (opcional)")).toBeFocused();
   expect(await page.getByLabel("Indicaciones frecuentes (opcional)").evaluate((el) => getComputedStyle(el).outlineWidth)).toBe("2px");
   await page.screenshot({ path: captures + "/foco-teclado.png", fullPage: true });

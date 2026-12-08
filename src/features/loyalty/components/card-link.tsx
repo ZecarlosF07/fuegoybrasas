@@ -1,14 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 import { getPrivateCardLinkAction, openCardLinkAction } from "../server/card-access-actions";
 import type { CardLinkDestination, OpenCardLinkProps, PrivateCardLink } from "../types/loyalty";
 import { cardKeySchema } from "../validation/schemas";
 import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button-classes";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { useServerWork } from "@/components/ui/hooks/use-server-work";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { failure } from "@/contracts/services/result";
 
@@ -27,23 +31,46 @@ export function OpenCardLink({ hasCard = false, children }: OpenCardLinkProps) {
     window.addEventListener("hashchange", readFragment);
     return () => window.removeEventListener("hashchange", readFragment);
   }, [setError]);
-  if (!key) return <>
-    {children}
-    {!hasCard && <details className="rounded-card border border-brand-border bg-brand-surface">
-      <summary className="min-h-12 cursor-pointer rounded-card px-4 py-3 font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-brand-action">Ya tengo una tarjeta</summary>
-      <p className="px-4 pb-4 text-sm text-brand-muted">Abre tu enlace guardado o escanea tu QR. Si perdiste el acceso, lleva una referencia de compra al local para que te ayuden a recuperarlo.</p>
-    </details>}
-  </>;
-  async function open() {
-    const result = await work.execute(() => openCardLinkAction(key));
+  async function open(cardKey: string) {
+    const result = await work.execute(() => openCardLinkAction(cardKey));
     if (result?.ok) window.location.replace(result.data.destination);
   }
+
+  function submitLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = new FormData(event.currentTarget).get("privateLink");
+    const link = typeof value === "string" && URL.canParse(value.trim()) ? new URL(value.trim()) : null;
+    const parsed = cardKeySchema.safeParse(link && new URLSearchParams(link.hash.slice(1)).get("tarjeta"));
+    if (!link || link.origin !== window.location.origin || link.pathname !== "/mi-tarjeta/acceso" || !parsed.success) {
+      setError({ code: "VALIDATION_ERROR", message: "Pega el enlace completo que guardaste al crear tu tarjeta." });
+      return;
+    }
+    void open(parsed.data);
+  }
+
+  if (!key && hasCard) return <>{children}</>;
+  if (!key) return <>
+    <section className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
+      <h1 className="font-brand text-brand-mobile font-bold">Iniciar sesión</h1>
+      <form method="post" onSubmit={submitLink} noValidate className="space-y-4">
+        <TextField id="card-login-link" name="privateLink" label="Enlace privado de tu tarjeta" type="url" maxLength={512} autoComplete="off" spellCheck={false}
+          help="Pega tu enlace guardado o escanea el QR directamente con la cámara." disabled={work.pending} required />
+        <FormFeedback error={work.error} />
+        <SubmitButton pending={work.pending} label="Iniciar sesión" pendingLabel="Abriendo tarjeta…" />
+      </form>
+      <details className="border-t border-brand-border">
+        <summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Perdí el acceso a mi tarjeta</summary>
+        <p className="text-sm text-brand-muted">Lleva una referencia de compra al local para que te ayuden a recuperar el acceso.</p>
+      </details>
+    </section>
+    <Link className={`${buttonClasses("secondary")} w-full`} href="/mi-tarjeta/crear">Crear tarjeta</Link>
+  </>;
   return <section className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
     <h1 className="font-brand text-brand-mobile font-bold">Abre tu tarjeta</h1>
     <p className="text-brand-muted">Podrás consultar tus sellos y premios desde este dispositivo.</p>
     <FormFeedback error={work.error} />
-    <Button className="w-full" onClick={open} disabled={work.pending} aria-busy={work.pending}>{work.pending ? "Abriendo tarjeta…" : "Abrir mi tarjeta"}</Button>
-    <Button className="w-full" variant="secondary" disabled={work.pending} onClick={() => { setKey(null); setError(null); }}>{hasCard ? "Volver a mi tarjeta guardada" : "Volver al registro"}</Button>
+    <Button className="w-full" onClick={() => { void open(key); }} disabled={work.pending} aria-busy={work.pending}>{work.pending ? "Abriendo tarjeta…" : "Abrir mi tarjeta"}</Button>
+    <Button className="w-full" variant="secondary" disabled={work.pending} onClick={() => { setKey(null); setError(null); }}>{hasCard ? "Volver a mi tarjeta guardada" : "Volver a iniciar sesión"}</Button>
   </section>;
 }
 

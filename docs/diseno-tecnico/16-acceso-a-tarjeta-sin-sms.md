@@ -10,9 +10,7 @@
 
 **Actualización H7:** [DC-14 y operación de recuperación](17-administracion-y-operacion-h7.md) aprueban recuperación presencial solo por administrador con comprobante/historial, rotación del hash y conservación de tarjeta/progreso. El teléfono no autentica. DC-15 excluye baja de clientes; PT-11 conserva textos/plazos de privacidad pendientes para lanzamiento.
 
-En `/mi-tarjeta/acceso`, el cliente escribe nombre y celular peruano y acepta las condiciones vigentes. Un envío crea perfil y tarjeta juntos, con cero sellos. El navegador conserva el acceso; desde la tarjeta puede obtener su enlace privado y QR para guardarlos y abrirla en otro dispositivo. No se crea un usuario de Supabase Auth ni se solicita SMS, contraseña o registro para pedir por WhatsApp.
-
-La pantalla presenta primero el premio y el formulario de alta. Debajo, «Ya tengo una tarjeta» explica cómo abrir el enlace, escanear el QR o recuperar el acceso en el local. Cuando se abre un enlace privado con formato válido, la pantalla presenta directamente la confirmación para abrir esa tarjeta.
+En `/mi-tarjeta/acceso`, **Iniciar sesión** permite pegar el enlace privado guardado o abrirlo mediante el QR. Un enlace abierto con formato válido muestra directamente la confirmación. Debajo del acceso, **Crear tarjeta** lleva a `/mi-tarjeta/crear`. Allí se pide un apodo, celular peruano y aceptación de las condiciones vigentes. El alta crea la tarjeta con cero sellos y deja el acceso guardado en el navegador. Desde la tarjeta se puede guardar el enlace privado o el QR para usarlo en otro dispositivo. El flujo funciona sin SMS, contraseña ni usuario de Supabase Auth.
 
 El teléfono es **contacto declarado**, no prueba de titularidad ni credencial. Escribir un número ocupado no abre esa tarjeta ni devuelve nombre, preferencias o saldo. Se informa `CUSTOMER_RECOVERY_REVIEW` sin crear otra. Esto evita duplicados, pero un número mal declarado puede requerir revisión del responsable: la unicidad del dato no demuestra propiedad.
 
@@ -42,7 +40,7 @@ Las recomendaciones sobre entropía y cookies se contrastaron con [OWASP Session
 
 | Operación Next.js | Entrada permitida | RPC y resultado |
 | --- | --- | --- |
-| `registerCardAction` | Nombre 1–80, celular normalizado, versión vigente, aceptación `true`. Sin UUID/rol/saldo/clave libre. | `ensure_card_by_key(hash,name,phone,terms,accepted)`; DTO propio, cero sellos. |
+| `registerCardAction` | Apodo de 1 a 80 caracteres, celular normalizado, versión vigente, aceptación `true`. Sin UUID/rol/saldo/clave libre. | `ensure_card_by_key(hash,name,phone,terms,accepted)`; DTO propio, cero sellos. |
 | `openCardLinkAction` | Clave hexadecimal de 64 caracteres. | `get_card_by_key(hash)`; guardar cookie únicamente tras respuesta válida; destino fijo `/mi-tarjeta`. |
 | `getPrivateCardLinkAction` | Sin entrada; acceso desde cookie. | Validar tarjeta propia y generar enlace/QR; acción controlada con carga/error. |
 | `updatePreferencesAction` | Nombre, indicaciones hasta 500 y revisión positiva. | `update_card_profile_by_key(hash,name,instructions,revision)`; DTO propio con revisión actual. |
