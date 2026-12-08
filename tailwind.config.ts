@@ -7,6 +7,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        payment: { yape: "#742384", plin: "#01E0CD" },
         brand: {
           bg: "#FFFFFF", surface: "#FFFFFF", ink: "#171717", muted: "#5C5C5C",
           action: "#98251F", "action-hover": "#7D201A", fire: "#E56A16",
