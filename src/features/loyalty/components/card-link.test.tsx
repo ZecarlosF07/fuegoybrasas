@@ -9,17 +9,20 @@ vi.mock("../server/card-access-actions", () => ({ openCardLinkAction: mocks.open
 beforeEach(() => { vi.resetAllMocks(); window.history.replaceState(null, "", "/mi-tarjeta/acceso"); });
 it("retira el secreto de la URL también en StrictMode y exige apertura explícita", async () => {
   window.history.replaceState(null, "", "/mi-tarjeta/acceso#tarjeta=" + "a".repeat(64));
-  render(<StrictMode><OpenCardLink /></StrictMode>);
+  render(<StrictMode><OpenCardLink><h1>Crear mi tarjeta</h1></OpenCardLink></StrictMode>);
   await waitFor(() => expect(screen.getByRole("button", { name: "Abrir mi tarjeta" })).toBeVisible());
+  expect(screen.queryByRole("heading", { name: "Crear mi tarjeta" })).not.toBeInTheDocument();
   expect(window.location.hash).toBe(""); expect(mocks.open).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Volver al registro" }));
+  expect(screen.getByRole("heading", { name: "Crear mi tarjeta" })).toBeVisible();
 });
 it("un teléfono en el fragmento no habilita acceso ni solicitudes automáticas", async () => {
   window.history.replaceState(null, "", "/mi-tarjeta/acceso#tarjeta=999000001");
   render(<OpenCardLink />);
   await waitFor(() => expect(window.location.hash).toBe(""));
   expect(screen.queryByRole("button")).not.toBeInTheDocument(); expect(mocks.open).not.toHaveBeenCalled();
-  expect(screen.getByText("¿Ya tienes una tarjeta?")).toBeVisible();
-  expect(screen.getByText(/Tu teléfono solo sirve como contacto/)).toBeInTheDocument();
+  expect(screen.getByText("Ya tengo una tarjeta")).toBeVisible();
+  expect(screen.getByText(/Abre tu enlace guardado o escanea tu QR/)).toBeInTheDocument();
 });
 it("un segundo enlace en la misma página retira el fragmento y sustituye solo la clave pendiente", async () => {
   window.history.replaceState(null, "", "/mi-tarjeta/acceso#tarjeta=" + "a".repeat(64));

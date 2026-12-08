@@ -70,8 +70,14 @@ test("administrador conserva el costo del premio desconocido sin bloquear la tar
 test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", async ({ page, context }) => {
   await page.goto("/mi-tarjeta"); await expect(page).toHaveURL(/\/mi-tarjeta\/acceso$/);
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
-  await page.getByText("¿Ya tienes una tarjeta?", { exact: true }).click();
-  await expect(page.getByText(/Abre el enlace privado que guardaste/)).toBeVisible();
+  const create = page.getByRole("button", { name: "Crear mi tarjeta" });
+  const existing = page.getByText("Ya tengo una tarjeta", { exact: true });
+  await expect(create).toBeVisible();
+  const createPosition = await create.boundingBox();
+  const existingPosition = await existing.boundingBox();
+  expect(existingPosition?.y ?? 0).toBeGreaterThan(createPosition?.y ?? 0);
+  await existing.click();
+  await expect(page.getByText(/Abre tu enlace guardado o escanea tu QR/)).toBeVisible();
   await checkLayout(page, "alta-sin-sms");
   await expect(page.getByLabel("Código recibido por SMS")).toHaveCount(0);
   await page.getByLabel("Tu celular peruano").fill("999000001");
@@ -87,7 +93,7 @@ test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", asy
   expect((await (await page.request.get("/api/me/card?customerId=" + randomUUID())).json()).data.cardId).toBe(cardId);
   await page.getByLabel("Indicaciones frecuentes (opcional)").fill("Sin ají sintético");
   await page.getByRole("button", { name: "Guardar indicaciones", exact: true }).click();
-  await expect(page.getByText("Indicaciones guardadas. Solo se usarán en tu pedido cuando tú las apliques.")).toBeVisible();
+  await expect(page.getByText("Indicaciones guardadas en tu tarjeta.")).toBeVisible();
   await checkLayout(page, "tarjeta-vacia");
   customerCookies = await context.cookies();
   await page.goto("/personal"); await expect(page).toHaveURL(/\/personal\/acceso$/);

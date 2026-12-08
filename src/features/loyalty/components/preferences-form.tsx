@@ -22,7 +22,7 @@ export function PreferencesForm({ card: initial }: CardProps) {
     const result = await work.execute(() => updatePreferencesAction({ displayName: form.get("displayName"), frequentInstructions: form.get("frequentInstructions"), expectedRevision: card.profileRevision }));
     if (!result?.ok) return;
     router.refresh();
-    setCard(result.data); setMessage("Indicaciones guardadas. Solo se usarán en tu pedido cuando tú las apliques.");
+    setCard(result.data); setMessage("Indicaciones guardadas en tu tarjeta.");
   }
   return <form method="post" onSubmit={submit} noValidate className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
     <h2 className="text-xl font-bold">Mis indicaciones frecuentes</h2><p className="text-brand-muted">Puedes cambiarlas o borrarlas. Lo escrito en un pedido no actualiza este perfil.</p>

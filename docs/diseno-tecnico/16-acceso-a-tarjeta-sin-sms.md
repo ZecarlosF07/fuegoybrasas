@@ -12,6 +12,8 @@
 
 En `/mi-tarjeta/acceso`, el cliente escribe nombre y celular peruano y acepta las condiciones vigentes. Un envío crea perfil y tarjeta juntos, con cero sellos. El navegador conserva el acceso; desde la tarjeta puede obtener su enlace privado y QR para guardarlos y abrirla en otro dispositivo. No se crea un usuario de Supabase Auth ni se solicita SMS, contraseña o registro para pedir por WhatsApp.
 
+La pantalla presenta primero el premio y el formulario de alta. Debajo, «Ya tengo una tarjeta» explica cómo abrir el enlace, escanear el QR o recuperar el acceso en el local. Cuando se abre un enlace privado con formato válido, la pantalla presenta directamente la confirmación para abrir esa tarjeta.
+
 El teléfono es **contacto declarado**, no prueba de titularidad ni credencial. Escribir un número ocupado no abre esa tarjeta ni devuelve nombre, preferencias o saldo. Se informa `CUSTOMER_RECOVERY_REVIEW` sin crear otra. Esto evita duplicados, pero un número mal declarado puede requerir revisión del responsable: la unicidad del dato no demuestra propiedad.
 
 Quien posee el enlace puede consultar y editar el perfil correspondiente. La interfaz explica que debe guardarse en privado. El cliente no acredita sellos ni canjea premios: esas operaciones siguen exigiendo personal activo con autorización vigente y permiso vigente. Al buscar por teléfono, el personal confirma la tarjeta presentada, el nombre y los movimientos antes de operar. El QR contiene acceso privado, no una acreditación ni autorización de canje.
