@@ -82,10 +82,30 @@ test("las categorías siguen al alcance al bajar por la carta", async ({ page })
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(dish).toHaveCSS("animation-name", "none");
   await expect(filters).toBeInViewport();
+  await expect(filters.getByRole("link").first()).toBeInViewport({ ratio: 1 });
+  await filters.getByRole("link").last().focus();
+  await expect(filters.getByRole("link").last()).toBeInViewport({ ratio: 1 });
   await filters.getByRole("link", { name: "Promociones" }).click();
   await expect(page).toHaveURL(/categoria=promociones#carta$/);
   await expect(page.locator("#resultados-carta > section > div").first()).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("la barra fija de escritorio centra las categorías", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#carta");
+  const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
+  await page.locator("#resultados-carta article").nth(8).scrollIntoViewIfNeeded();
+
+  await expect.poll(() => filters.evaluate((nav) => nav.getBoundingClientRect().top)).toBeCloseTo(0, 0);
+  const offset = await filters.evaluate((nav) => {
+    const { left, right } = nav.getBoundingClientRect();
+    const links = [...nav.querySelectorAll("a")].map((link) => link.getBoundingClientRect());
+    const groupLeft = Math.min(...links.map((link) => link.left));
+    const groupRight = Math.max(...links.map((link) => link.right));
+    return Math.abs((groupLeft + groupRight - left - right) / 2);
+  });
+  expect(offset).toBeLessThan(2);
 });
 
 test("detalle agotado, borrador y metadata segura", async ({ page }) => {
