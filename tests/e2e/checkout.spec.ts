@@ -82,6 +82,10 @@ test("invitado: solo platos, sin modalidad ni datos logísticos, WhatsApp sin es
   const payment = page.getByRole("group", { name: "Método de pago (opcional)" });
   const plin = payment.getByRole("radio", { name: "Plin" });
   await expect(payment.getByRole("radio")).toHaveCount(3);
+  for (const name of ["Yape", "Plin"]) {
+    await expect(payment.getByRole("img", { name, exact: true })).toBeVisible();
+    await expect(payment.getByText(name, { exact: true })).toHaveCount(0);
+  }
   await expect(payment.locator(":checked")).toHaveCount(0);
   await payment.getByRole("radio", { name: "Yape" }).focus();
   await page.keyboard.press("ArrowRight");
