@@ -230,7 +230,7 @@ test("cambiar el celular conserva la tarjeta y el PIN permite iniciar sesión en
   expect((await actorQuery(manager, "select public.lookup_customer('+51999000002') data")).rows[0].data.card.cardId).toBe(cardId);
   const other = await browser.newContext({ baseURL: E2E_ORIGIN }); const otherPage = await other.newPage();
   await otherPage.goto("/mi-tarjeta/acceso");
-  await otherPage.getByLabel("Tu celular peruano").fill("999000002");
+  await otherPage.getByRole("textbox", { name: "Celular" }).fill("999000002");
   await otherPage.getByLabel("Tu PIN", { exact: true }).fill("753159");
   await otherPage.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await expect(otherPage.locator("main").getByRole("alert")).toContainText("El celular o el PIN no coinciden");

@@ -21,7 +21,7 @@ it("un teléfono en el fragmento no habilita acceso ni solicitudes automáticas"
   render(<OpenCardLink />);
   await waitFor(() => expect(window.location.hash).toBe(""));
   expect(screen.queryByRole("button", { name: "Abrir mi tarjeta" })).not.toBeInTheDocument();
-  expect(screen.getByLabelText("Tu celular peruano")).toBeVisible();
+  expect(screen.getByRole("textbox", { name: "Celular" })).toBeVisible();
   expect(mocks.open).not.toHaveBeenCalled();
   expect(mocks.login).not.toHaveBeenCalled();
   expect(screen.getByRole("link", { name: "Crear tarjeta" })).toHaveAttribute("href", "/mi-tarjeta/crear");
@@ -29,7 +29,10 @@ it("un teléfono en el fragmento no habilita acceso ni solicitudes automáticas"
 it("envía celular y PIN únicamente al pulsar iniciar sesión", async () => {
   mocks.login.mockResolvedValue({ ok: false, error: { code: "AUTH_REQUIRED", message: "Datos incorrectos" }, requestId: "fixture" });
   render(<OpenCardLink />);
-  fireEvent.change(screen.getByLabelText("Tu celular peruano"), { target: { value: "999000001" } });
+  const phone = screen.getByRole("textbox", { name: "Celular" });
+  expect(phone).toHaveAccessibleDescription("Código de Perú +51");
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  fireEvent.change(phone, { target: { value: "999000001" } });
   fireEvent.change(screen.getByLabelText("Tu PIN"), { target: { value: "081527" } });
   fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
   await waitFor(() => expect(mocks.login).toHaveBeenCalledWith({ phone: "999000001", pin: "081527" }));
