@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { FormEvent } from "react";
 
+import { CardPhoneField } from "./card-phone-field";
 import { CardPinFields } from "./card-pin-fields";
 import { LOYALTY_TERMS_VERSION } from "../constants";
 import { registerCardAction } from "../server/card-access-actions";
@@ -33,7 +34,7 @@ export function ActivateCard({ offer, accessReady }: ActivationProps) {
       {!ready && <p role="status">El programa está pausado o sus condiciones necesitan revisión. Puedes pedir como invitado.</p>}
       <FormFeedback error={work.error} />
       <TextField id="displayName" name="displayName" label="Tu apodo" autoComplete="nickname" maxLength={80} disabled={work.pending || !ready} error={work.error?.fieldErrors?.displayName?.[0]} required />
-      <TextField id="phone" name="phone" type="tel" label="Tu celular peruano" autoComplete="tel" inputMode="tel" maxLength={24} disabled={work.pending || !ready} error={work.error?.fieldErrors?.phone?.[0]} required />
+      <CardPhoneField id="phone" autoComplete="tel-national" disabled={work.pending || !ready} error={work.error?.fieldErrors?.phone?.[0]} />
       <CardPinFields creating disabled={work.pending || !ready} errors={work.error?.fieldErrors} />
       <div>
         <CheckboxField id="termsAccepted" name="termsAccepted" label="Leí y acepto las condiciones vigentes de la tarjeta" disabled={work.pending || !ready} />

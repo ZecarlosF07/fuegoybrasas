@@ -79,7 +79,10 @@ test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", asy
   await expect(page).toHaveURL(/\/mi-tarjeta\/crear$/);
   await checkLayout(page, "alta-sin-sms");
   await expect(page.getByLabel("Código recibido por SMS")).toHaveCount(0);
-  await page.getByLabel("Tu celular peruano").fill("999000001");
+  const phone = page.getByRole("textbox", { name: "Celular", exact: true });
+  await expect(phone).toHaveAccessibleDescription("Código de Perú +51");
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await phone.fill("999000001");
   await page.getByLabel("Tu apodo", { exact: true }).fill("Cliente sintético H6");
   await page.getByLabel("Crea un PIN de seis dígitos").fill(testPin);
   await page.getByLabel("Confirma tu PIN").fill(testPin);
