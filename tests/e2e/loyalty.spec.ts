@@ -106,7 +106,10 @@ test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", asy
 test("personal autorizado: décimo sello, canje sin compra e incidencia sin restitución", async ({ page, context }) => {
   await context.addCookies(staffCookies);
   for (let visit = 0; visit < 9; visit++) await actorQuery(manager, "select public.credit_stamp($1,$2,true,true)", [customerId, randomUUID()]);
-  await page.goto("/personal"); await page.getByLabel("Celular peruano del cliente").fill("999000001");
+  await page.goto("/personal");
+  const phone = page.getByRole("textbox", { name: "Celular del cliente", exact: true });
+  await expect(phone).toHaveAccessibleDescription("Código de Perú +51");
+  await phone.fill("999000001");
   await page.getByRole("button", { name: "Buscar tarjeta", exact: true }).click();
   await expect(page).toHaveURL(new RegExp("/personal/clientes/" + customerId + "$"));
   await expect(page.getByText("9 de 10 sellos", { exact: true })).toBeVisible();
@@ -223,7 +226,10 @@ test("la nota del pedido es manual y no consulta las preferencias de la tarjeta"
 });
 test("cambiar el celular conserva la tarjeta y el PIN permite iniciar sesión en otro dispositivo", async ({ page, context, browser }) => {
   await context.addCookies(customerCookies); await page.goto("/mi-tarjeta/telefono");
-  await page.getByLabel("Nuevo celular peruano").fill("999000002");
+  const phone = page.getByRole("textbox", { name: "Nuevo celular", exact: true });
+  await expect(phone).toHaveAccessibleDescription("Código de Perú +51");
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await phone.fill("999000002");
   await page.getByRole("button", { name: "Guardar teléfono de contacto", exact: true }).click();
   await expect(page).toHaveURL(/\/mi-tarjeta$/);
   const own = (await (await page.request.get("/api/me/card")).json()).data;
