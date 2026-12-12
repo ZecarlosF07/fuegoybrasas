@@ -29,7 +29,7 @@ export function catalogSearchTerms(query: string) {
   return normalizeSearch(query).split(/\s+/).filter(Boolean);
 }
 export function matchesCatalogSearch(item: CatalogItem, terms: string[]) {
-  const nameAndContents = normalizeSearch([item.name, item.portionLabel, ...item.inclusions].join(" "));
+  const nameAndContents = normalizeSearch([item.name, item.portionLabel, item.description, ...item.inclusions].join(" "));
   return terms.every((term) => nameAndContents.includes(term));
 }
 function catalogParams(categorySlug: string, search: string) {

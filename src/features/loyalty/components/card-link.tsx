@@ -15,7 +15,7 @@ import { useServerWork } from "@/components/ui/hooks/use-server-work";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 
-export function OpenCardLink({ hasCard = false, children }: OpenCardLinkProps) {
+export function OpenCardLink({ hasCard = false, offer, children }: OpenCardLinkProps) {
   const [key, setKey] = useState<string | null>(null);
   const work = useServerWork<CardLinkDestination>();
   const { setError } = work;
@@ -58,7 +58,11 @@ export function OpenCardLink({ hasCard = false, children }: OpenCardLinkProps) {
         <p className="text-sm text-brand-muted">Si tu tarjeta ya está abierta en otro dispositivo, configura el PIN desde allí. Si perdiste el acceso, lleva una referencia de compra al local para recuperarlo.</p>
       </details>
     </section>
-    <Link className={`${buttonClasses("secondary")} w-full`} href="/mi-tarjeta/crear">Crear tarjeta</Link>
+    <section aria-label="Crear tarjeta" className="space-y-3 rounded-card border border-brand-border bg-brand-subtle p-4 md:p-6">
+      {offer?.enabled && <p className="font-semibold">{offer.target} sellos = 1 {offer.rewardName}</p>}
+      {offer?.enabled && <p className="text-sm text-brand-muted">Pide tu sello al recibir tu compra pagada en el local.</p>}
+      <Link className={`${buttonClasses("secondary")} w-full`} href="/mi-tarjeta/crear">Crear tarjeta</Link>
+    </section>
   </>;
   return <section className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
     <h1 className="font-brand text-brand-mobile font-bold">Abre tu tarjeta</h1>

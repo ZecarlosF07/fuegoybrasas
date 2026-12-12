@@ -1,12 +1,15 @@
 import type { z } from "zod";
 
-import type { customerListSchema, dashboardSchema, historyEventSchema, historySchema, incidentRowSchema, incidentsSchema, managedStaffSchema } from "../validation/dto";
+import type { customerListSchema, dashboardSchema, historyEventSchema, historySchema, incidentRowSchema, incidentsSchema, managedStaffSchema, weeklyOrderActivitySchema } from "../validation/dto";
 import type { closeIncidentSchema, correctionSchema, customersQuerySchema, managementInputSchema, managementJournalSchema, periodSchema, reverseSchema } from "../validation/schemas";
 import type { OperationError } from "@/contracts/types/result";
 import type { PrivateCardLink, StaffCard } from "@/features/loyalty/types/loyalty";
 import type { StaffConflict } from "@/features/staff/types/staff";
 
 export type Dashboard = z.infer<typeof dashboardSchema>;
+export type WeeklyOrderActivityProps = {
+  activity: z.infer<typeof weeklyOrderActivitySchema> | null; openIncidents: number;
+};
 export type Customers = z.infer<typeof customerListSchema>;
 export type History = z.infer<typeof historySchema>;
 export type HistoryEvent = z.infer<typeof historyEventSchema>;

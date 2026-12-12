@@ -46,6 +46,7 @@ async function layout(page: Page, name: string) {
 test("resumen, filtros y menú móvil distinguen progreso y premio; accesible", async ({ page, context }) => {
   await context.addCookies(cookies); await page.goto("/administracion");
   await expect(page.getByRole("heading", { name: "Resumen de fidelización" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Actividad de pedidos en la web" })).toContainText("Intentos de abrir WhatsApp");
   await expect(page.getByText("0 de 10 sellos · Premios pendientes: 1", { exact: true })).toBeVisible();
   await layout(page, "resumen");
   await page.getByRole("button", { name: "Ver clientes con 8 o 9 sellos" }).click();

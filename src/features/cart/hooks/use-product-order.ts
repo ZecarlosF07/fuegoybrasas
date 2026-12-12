@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useCart } from "../components/cart-provider";
+import { sendOrderActivity } from "../services/activity";
 import { purchaseLine } from "../services/purchase";
 import type { OperationError } from "@/contracts/types/result";
 import { orderUnitPrice } from "@/features/catalog/services/presentation";
@@ -22,6 +23,7 @@ export function useProductOrder(item: CatalogItem) {
         setError({ code: "VALIDATION_ERROR", message: "No pudimos agregar este plato. Revisa los límites y el estado de tu pedido." });
         return false;
       }
+      sendOrderActivity({ event: "cart_add", itemId: item.id, units: line.quantity });
       setNotice("Producto agregado. Puedes seguir eligiendo o revisar el pedido.");
       return true;
     } catch (cause) {

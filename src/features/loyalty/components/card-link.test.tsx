@@ -35,6 +35,11 @@ it("envía celular y PIN únicamente al pulsar iniciar sesión", async () => {
   await waitFor(() => expect(mocks.login).toHaveBeenCalledWith({ phone: "999000001", pin: "081527" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Datos incorrectos");
 });
+it("explica el premio junto al alta sin desplazar el acceso existente", () => {
+  render(<OpenCardLink offer={{ enabled: true, target: 10, rewardName: "Mostrito de ⅛", termsVersion: "fyb-loyalty-v1" }} />);
+  expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeVisible();
+  expect(screen.getByRole("region", { name: "Crear tarjeta" })).toHaveTextContent("10 sellos = 1 Mostrito de ⅛");
+});
 it("un segundo enlace en la misma página retira el fragmento y sustituye solo la clave pendiente", async () => {
   window.history.replaceState(null, "", "/mi-tarjeta/acceso#tarjeta=" + "a".repeat(64));
   mocks.open.mockResolvedValue({ ok: false, error: { code: "AUTH_REQUIRED", message: "Enlace anterior inválido" }, requestId: "fixture" });

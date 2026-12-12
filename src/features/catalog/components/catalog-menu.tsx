@@ -49,7 +49,10 @@ export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
         {query && <Link href={catalogHref(currentSlug)} className={"inline-flex min-h-12 items-center font-semibold text-brand-action underline " + CATALOG_FOCUS_CLASSES}>Limpiar búsqueda</Link>}
       </div>
       <div id="resultados-carta" ref={results} key={resultsKey} onFocusCapture={revealResult} className="flow-root motion-safe:transition-opacity motion-safe:duration-panel motion-safe:ease-out motion-safe:starting:opacity-90">
-        {!count && <p className="mt-4 rounded-card border border-brand-border p-4">{query ? "Prueba con otro nombre o selecciona Toda la carta para buscar en todas las categorías." : "Por ahora no hay platos en esta categoría. Elige otra categoría para seguir explorando."}</p>}
+        {!count && <div className="mt-4 rounded-card border border-brand-border p-4">
+          <p>{query ? "Prueba con otro nombre o ingrediente." : "Por ahora no hay platos en esta categoría. Elige otra categoría para seguir explorando."}</p>
+          {query && currentSlug !== CATALOG_ALL_CATEGORIES && <Link href={catalogHref(CATALOG_ALL_CATEGORIES, query)} className={`inline-flex min-h-12 items-center font-semibold text-brand-action underline ${CATALOG_FOCUS_CLASSES}`}>Buscar en toda la carta</Link>}
+        </div>}
         {sections.map(({ category, items }) => <section key={category.id} aria-labelledby={`categoria-${category.slug}`} className="mt-8 scroll-mt-24 md:mt-12">
           <div className="mb-5 flex items-center gap-4"><h2 id={`categoria-${category.slug}`} className="text-section-mobile font-bold">{category.name}</h2><span className="text-sm text-brand-muted">{items.length} {items.length === 1 ? "plato" : "platos"}</span><span data-catalog-reveal aria-hidden="true" className="h-px flex-1 origin-left bg-brand-border motion-safe:data-[revealed=true]:animate-category-line" /></div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 motion-safe:md:[&>article:nth-child(even)]:[animation-delay:45ms] lg:grid-cols-3 motion-safe:lg:[&>article:nth-child(3n+1)]:[animation-delay:0ms] motion-safe:lg:[&>article:nth-child(3n+2)]:[animation-delay:45ms] motion-safe:lg:[&>article:nth-child(3n)]:[animation-delay:90ms]">

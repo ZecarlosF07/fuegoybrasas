@@ -185,6 +185,41 @@ export type Database = {
           },
         ]
       }
+      daily_cart_additions: {
+        Row: {
+          day: string
+          item_id: string
+          units: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          item_id: string
+          units: number
+        }
+        Update: {
+          day?: string
+          item_id?: string
+          units?: number
+        }
+        Relationships: []
+      }
+      daily_whatsapp_attempts: {
+        Row: {
+          attempts: number
+          day: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          day: string
+        }
+        Update: {
+          attempts?: number
+          day?: string
+        }
+        Relationships: []
+      }
       loyalty_cards: {
         Row: {
           created_at: string
@@ -1648,6 +1683,10 @@ export type Database = {
         Args: { p_email: string; p_operation_id: string; p_role: string }
         Returns: Json
       }
+      get_weekly_order_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_staff_role: { Args: { required_role: string }; Returns: boolean }
       login_card_with_pin: {
         Args: { p_phone: string; p_pin_proof: string; p_session_hash: string }
@@ -1675,6 +1714,10 @@ export type Database = {
         Returns: Json
       }
       read_catalog: { Args: Record<PropertyKey, never>; Returns: Json }
+      record_order_activity: {
+        Args: { p_event: string; p_item_id?: string; p_units?: number }
+        Returns: undefined
+      }
       recover_card_access: {
         Args: {
           p_customer_id: string

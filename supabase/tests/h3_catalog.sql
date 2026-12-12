@@ -15,7 +15,7 @@ select ok(has_function_privilege('anon','public.read_catalog()','execute'),'Anó
 select ok(has_function_privilege('authenticated','public.read_catalog()','execute'),'Autenticado puede leer proyección');
 select ok((select prosecdef and provolatile='s' from pg_proc where oid='public.read_catalog()'::regprocedure),'RPC estable security definer');
 select ok((select proconfig @> array['search_path=""'] from pg_proc where oid='public.read_catalog()'::regprocedure),'search_path vacío');
-select is((select jsonb_array_length(public.read_catalog()->'items')),17,'H8 publica únicamente contenido y modalidades confirmados');
+select is((select jsonb_array_length(public.read_catalog()->'items')),23,'La carta pública contiene las 23 referencias confirmadas');
 select ok(not (public.read_catalog()->'items'->0 ? 'sourcePriceCents'),'Precio fuente privado');
 select ok(not (public.read_catalog()->'items'->0 ? 'deletedBy'),'Autor de borrado privado');
 select throws_ok('delete from public.catalog_items where source_ref=''C01''','P0001','FORBIDDEN','No hay borrado físico');

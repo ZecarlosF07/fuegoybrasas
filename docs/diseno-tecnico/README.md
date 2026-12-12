@@ -138,7 +138,7 @@ DT-11 permite preparar la implementación, pero no autorizan contratar servicios
 | PT-02 | Horario confirmado el 6 de diciembre de 2026: todos los días de 12:00 a 23:00, hora de Perú. | Datos, contratos, frontend. | Mostrar el horario y aplicar la validación existente del pedido según el horario del local. |
 | PT-03 | Zonas, cargos y mínimos; PD-03. | Datos, contratos, pruebas. | Tarifación definitiva. El MVP puede informar importe y cobertura pendientes por WhatsApp. |
 | PT-04 | Efectivo/Yape/Plin estimados como borrador autorizado; confirmar medios reales. | Datos, frontend, pruebas. | Checkout sigue bloqueado; estimados no son opciones públicas. |
-| PT-05 | Precios/modalidades confirmados en H8, Mostritos con inclusiones. Once referencias aún sin contenido completo. | Datos, contratos, catálogo. | Solo esas referencias/opciones incompletas permanecen en borrador; 17 publicables. |
+| PT-05 | Precios/modalidades confirmados en H8, Mostritos con inclusiones. Seis platos criollos confirmados el 11/12/2026. | Datos, contratos, catálogo. | 23 referencias públicas. C05, C06 y C18–C20 permanecen en borrador. |
 | PT-06 | Costo completo del premio; PD-10. | Fidelización, operación. | Activar públicamente fidelización; no bloquea construirla. |
 | PT-07 | **Comprobación automática cerrada el 11/10:** migración remota y reconstrucción, integración/pgTAP/navegador aislados aprobados. Proveedor/presupuesto SMS retirados por DC-11. [Evidencia](../implementacion/evidencia/h6/acceso-sin-sms/README.md). | Seguridad, operación y pruebas. | Acceso privado automáticamente probado; aceptación H6 todavía exige revisión humana de Narrador/zoom. |
 | PT-08 | Personas reales autorizadas y procedimientos de recuperación de acceso del personal pendientes. Recuperación de tarjeta presencial y contingencia aprobadas por DC-14, implementadas/probadas. | Seguridad y operación; diseños 16/17 y evidencia H7. | Preparación para operación pública; teléfono solo sigue sin ser prueba. |
@@ -191,3 +191,11 @@ DC-11 sustituye la identidad telefónica anterior por [diseño 16](16-acceso-a-t
 ## 10. Revalidación de H6 del 11 de octubre
 
 El propietario autorizó completar pruebas con Docker exclusivo de fixtures. El [reporte vigente](../implementacion/evidencia/h6/acceso-sin-sms/README.md) acredita reconstrucción y pruebas SQL/integración/navegador del acceso por clave. Se corrigieron el segundo enlace en la misma página y la seguridad del envío de formularios antes de hidratar, sin migraciones adicionales. PT-07 cierra su comprobación automática; la [revisión humana](../implementacion/evidencia/h6/acceso-sin-sms/revision-manual.md) permanece pendiente y H6 no se declara aceptado. Desarrollo habitual sigue remoto; no hay fixtures remotas ni habilitación pública.
+
+## 11. Mejoras de carta y operación del 11 de diciembre
+
+El propietario confirmó temporalmente los platos C12–C17 y sus precios. Se usa «Porción regular» cuando la carta no indica tamaño y el estado de foto pendiente cuando no hay una imagen propia. Los accesos destacados toman platos publicados y disponibles. El carrusel de categorías conserva el filtro activo visible y permite ampliar una búsqueda a toda la carta.
+
+`POST /api/cart/activity` acepta únicamente un ID de plato y unidades agregadas, o un intento de abrir WhatsApp. El servidor registra contadores por fecha de Lima en tablas privadas. La RPC de escritura es exclusiva del servidor y la lectura del panel exige un administrador activo. El periodo visible comprende hoy y los seis días anteriores. Estos contadores son orientativos y carecen de identificadores del cliente y del pedido.
+
+El despliegue oficial puede rastrear la carta y sus fichas con `robots.txt` y `sitemap.xml`. Los despliegues de vista previa y las rutas privadas siguen excluidos. `APP_INDEXING_PAUSED=true` permite pausar el rastreo.

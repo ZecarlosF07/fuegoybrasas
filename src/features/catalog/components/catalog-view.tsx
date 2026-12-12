@@ -1,6 +1,7 @@
 import { CatalogHero } from "./catalog-hero";
 import { CatalogMenu } from "./catalog-menu";
 import { CatalogVisit } from "./catalog-visit";
+import { CategoryHighlights } from "./category-highlights";
 import { CATALOG_ALL_CATEGORIES, CATALOG_CONTENT_CLASSES } from "../constants";
 import { selectedCategorySlug } from "../services/presentation";
 import type { CatalogViewProps } from "../types/catalog";
@@ -16,6 +17,7 @@ export function CatalogView({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
           <Heading id="carta-titulo" className="text-section-mobile font-bold md:text-section-desktop">Nuestra carta</Heading>
           <p className="text-sm text-brand-muted">Elige tus platos y coordina por WhatsApp.</p>
         </div>
+        {showHero && <div className={`${CATALOG_CONTENT_CLASSES} mb-4`}><CategoryHighlights catalog={catalog} /></div>}
         {catalog.items.length > 0
           ? <CatalogMenu catalog={catalog} selectedSlug={selectedSlug} search={search} />
           : <div className={CATALOG_CONTENT_CLASSES}><div className="rounded-card border border-brand-border bg-brand-surface p-6"><p>Estamos preparando nuestra carta.</p><p className="mt-2 text-brand-muted">Vuelve a consultarla pronto para conocer nuestros platos y promociones.</p></div></div>}

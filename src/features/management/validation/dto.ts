@@ -35,3 +35,11 @@ export const managedStaffSchema = z.object({ staff: z.array(z.object({
 export const invitationContextSchema = z.object({ staffId: z.uuid(), userId: z.uuid().nullable(), invitedAt: z.iso.datetime({ offset: true }).nullable(), state: z.enum(["reserved", "pending", "sent", "ready"]) });
 export const invitationStageSchema = z.object({ staffId: z.uuid(), revision: z.number().int().positive(), state: z.enum(["pending", "sent", "ready"]), sendAllowed: z.boolean(), alreadyInvited: z.boolean() });
 export const recoveredLinkSchema = z.object({ link: z.url(), qr: z.string().startsWith("data:image/png;base64,") });
+export const weeklyOrderActivitySchema = z.strictObject({
+  from: z.iso.date(),
+  until: z.iso.date(),
+  whatsappAttempts: z.number().int().nonnegative(),
+  topItems: z.array(z.strictObject({
+    id: z.uuid(), name: z.string().min(1), portion: z.string().nullable(), units: z.number().int().positive(),
+  })).max(5),
+});

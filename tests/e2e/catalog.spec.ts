@@ -69,6 +69,19 @@ test("promociones se activa y desactiva en el sitio sin perder foco, búsqueda n
   await expect(results).toHaveCSS("transition-duration", "0s");
 });
 
+test("móvil muestra el filtro activo al abrir por enlace y permite ampliar la búsqueda", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 844 });
+  await page.goto("/?categoria=alitas&buscar=lomo#carta");
+  const filters = page.getByRole("navigation", { name: "Categorías de la carta" });
+  const wings = filters.getByRole("link", { name: "Alitas", exact: true });
+  await expect(wings).toHaveAttribute("aria-current", "true");
+  await expect(wings).toBeInViewport({ ratio: 1 });
+  await page.getByRole("link", { name: "Buscar en toda la carta" }).click();
+  await expect(page).toHaveURL(/categoria=todas&buscar=lomo#carta$/);
+  await expect(page.getByRole("searchbox", { name: "Buscar un plato" })).toHaveValue("lomo");
+  await expect(page.getByRole("heading", { name: "Lomo saltado" })).toBeVisible();
+});
+
 test("las categorías siguen al alcance al bajar por la carta", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });

@@ -48,7 +48,8 @@ Comprobación de la limpieza: archivo duplicado ausente, claves remotas completa
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, incluido en el archivo remoto para seleccionar Yarn 1.22.22. |
 | `APP_RELEASE_ID` | Omitir para usar `VERCEL_GIT_COMMIT_SHA`; no usar un SHA antiguo fijado manualmente. |
 | `APP_TELEMETRY_ENABLED` | `false` en el archivo actual; cambiar a `true` solo si se acepta el diagnóstico sanitario del diseño 18, con registros sin PII. |
-| `APP_INDEXING_ENABLED` | `false` hasta publicación aceptada. |
+| `APP_INDEXING_ENABLED` | Opt-in para otro hosting configurado como producción. El despliegue oficial de Vercel está aprobado desde el 11/12/2026. |
+| `APP_INDEXING_PAUSED` | Opcional. Establecer `true` para pausar el rastreo del despliegue. Las vistas previas y las rutas privadas quedan excluidas. |
 | Aprobación de textos | DC-26 versionada en `src/features/loyalty/config/documents-approval.json`. Las dos variables anteriores ya no se utilizan. |
 | CAPTCHA | Retirado por DC-20. No requiere proveedor, site key ni secreto; Auth oficial lo tiene deshabilitado. |
 

@@ -10,6 +10,7 @@ import { CartRecovery } from "./cart-recovery";
 import { CartReview } from "./cart-review";
 import { CheckoutFields } from "./checkout-fields";
 import { PaymentPreference } from "./payment-preference";
+import { sendOrderActivity } from "../services/activity";
 import { provisionalSubtotal } from "../services/draft";
 import { prepareMessage } from "../services/message";
 import type { CartPageProps, LongOrder } from "../types/cart";
@@ -52,6 +53,7 @@ export function CartFlow({ catalog }: CartPageProps) {
         setLongOrder({ message, revision: order.draft.revision, deadline: order.deadline });
         return;
       }
+      sendOrderActivity({ event: "whatsapp_attempt" });
       window.location.assign(message.url);
     } catch (cause) {
       cart.setError({ code: "VALIDATION_ERROR", message: cause instanceof Error ? cause.message : "No pudimos abrir el chat. Intenta de nuevo." });
@@ -87,7 +89,10 @@ export function CartFlow({ catalog }: CartPageProps) {
             <label htmlFor="pedido-largo" className="block font-semibold">Texto del pedido</label>
             <textarea id="pedido-largo" value={fallback.message.message} readOnly rows={5} className="w-full rounded-field border border-brand-control-border p-2" />
             <a href={fallback.message.url} className={buttonClasses("secondary")} onClick={(event) => {
-              if (performance.now() < fallback.deadline) return;
+              if (performance.now() < fallback.deadline) {
+                sendOrderActivity({ event: "whatsapp_attempt" });
+                return;
+              }
               event.preventDefault();
               setLongOrder(null);
               cart.setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Pulsa Pedir ya para actualizar el pedido." });

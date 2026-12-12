@@ -6,7 +6,7 @@ select ok(not has_function_privilege('service_role','public.update_catalog_item(
 select ok(not has_schema_privilege('authenticated','app_private','usage'),'Sin acceso a auxiliares privados');
 select is((select count(*)::integer from pg_proc where pronamespace='public'::regnamespace and proname in('update_catalog_item','update_catalog_category','update_catalog_price','update_catalog_promotion','update_catalog_option_group','update_catalog_option_choice') and prosecdef),6,'Seis escritores estrechos security definer');
 select ok((select bool_and(proconfig @> array['search_path=""']) from pg_proc where pronamespace='public'::regnamespace and proname like 'update_catalog_%'),'search_path cerrado');
-select is((select count(*)::integer from public.catalog_items where content_verified),17,'H8 conserva únicamente los contenidos confirmados por el propietario');
+select is((select count(*)::integer from public.catalog_items where content_verified),23,'Solo las referencias confirmadas tienen contenido verificado');
 select ok((select content_verified from public.catalog_items where source_ref='P05'),'P05 conserva confirmación del propietario');
 select ok((select public and file_size_limit=3145728 from storage.buckets where id='catalog-media'),'Bucket público limitado a 3 MiB');
 select is((select count(*)::integer from pg_policies where schemaname='storage' and tablename='objects' and policyname='catalog_media_manager_insert'),1,'Inserción Storage protegida por responsable');
