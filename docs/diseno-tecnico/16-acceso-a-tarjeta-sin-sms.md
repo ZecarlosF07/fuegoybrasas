@@ -1,5 +1,7 @@
 # 16. Tarjeta con enlace privado, sin SMS
 
+**Actualización 08/12/2026.** El [acceso por celular y PIN](24-acceso-a-tarjeta-con-pin.md) sustituye el enlace como método cotidiano. Los enlaces anteriores siguen disponibles únicamente para que sus titulares configuren un PIN y conserven el progreso.
+
 **Actualización DC-22, 13/10/2026:** [personal sin MFA](19-acceso-del-personal-sin-mfa.md) sustituye los requisitos de segundo factor, enrolamiento y AAL2 de este documento. Acceso con correo/contraseña, cuenta activa y rol vigente; cliente sin SMS. Evidencia histórica conserva las reglas comprobadas en su fecha.
 
 **Versión:** 1.0 · **Fecha:** 10 de octubre de 2026.  

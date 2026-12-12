@@ -15,6 +15,15 @@ export const activateSchema = z.strictObject({
   termsAccepted: z.literal(true, { error: "Debes aceptar las condiciones vigentes." }),
 });
 export const registerCardSchema = activateSchema.extend({ phone: phoneSchema });
+const pinSchema = z.string().regex(/^[0-9]{6}$/, "Escribe un PIN de seis dígitos.");
+const newPinSchema = pinSchema.refine((value) => !/^(\d)\1{5}$/.test(value) && !"01234567890123456789".includes(value) && !"98765432109876543210".includes(value),
+  "Elige un PIN sin dígitos repetidos ni consecutivos.");
+const pinConfirmation = { pin: newPinSchema, confirmPin: pinSchema };
+const samePin = ({ pin, confirmPin }: { pin: string; confirmPin: string }) => pin === confirmPin;
+const pinMismatch = { path: ["confirmPin"], message: "Los PIN deben coincidir." };
+export const registerCardWithPinSchema = registerCardSchema.extend(pinConfirmation).refine(samePin, pinMismatch);
+export const configureCardPinSchema = z.strictObject(pinConfirmation).refine(samePin, pinMismatch);
+export const loginCardPinSchema = z.strictObject({ phone: phoneSchema, pin: pinSchema });
 export const changeContactSchema = z.strictObject({ phone: phoneSchema, expectedRevision: z.number().int().positive() });
 export const profileSchema = z.strictObject({
   displayName: nicknameSchema, frequentInstructions: z.string().max(500),

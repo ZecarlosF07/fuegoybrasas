@@ -33,8 +33,8 @@ flowchart TD
     end
 
     subgraph ACCESO_CLIENTE[Acceso opcional del cliente]
-        CLIENTE_LOGIN["/mi-tarjeta/acceso — Iniciar sesión con enlace privado"]
-        CLIENTE_ALTA["/mi-tarjeta/crear — Apodo, celular y condiciones"]
+        CLIENTE_LOGIN["/mi-tarjeta/acceso — Celular y PIN"]
+        CLIENTE_ALTA["/mi-tarjeta/crear — Apodo, celular, PIN y condiciones"]
         CLIENTE_LOGIN --> CLIENTE_ALTA
         CLIENTE_GUARD{Clave válida y perfil vigente}
         RECUPERACION[Revisión de perfil cerrado o eliminado]
@@ -92,7 +92,8 @@ flowchart TD
     INICIO --> CLIENTE_LOGIN
     CLIENTE_LOGIN --> CONDICIONES
     CLIENTE_LOGIN --> PRIVACIDAD
-    CLIENTE_LOGIN -->|Alta o clave validada| CLIENTE_GUARD
+    CLIENTE_LOGIN -->|PIN válido| CLIENTE_GUARD
+    CLIENTE_ALTA -->|Alta exitosa| CLIENTE_GUARD
     CLIENTE_GUARD -->|Perfil nuevo: activar una vez| TARJETA
     CLIENTE_GUARD -->|Perfil vigente| TARJETA
     CLIENTE_GUARD -->|Cerrado o eliminado| RECUPERACION
@@ -140,8 +141,8 @@ La entrada normal del público no muestra el panel interno como parte del pedido
 | `/pedido/continuar` | `(public)` | Público | Abrir/copiar mensaje; sin resultado vigente revalida o vuelve a datos; no confirma venta. |
 | `/condiciones-tarjeta` | `(public)` | Público | Condiciones versionadas, accesibles antes del alta. |
 | `/privacidad` | `(public)` | Público | Aviso aprobado antes de recopilar datos; no inventa cumplimiento legal. |
-| `/mi-tarjeta/acceso` | `(customer-access)` | Público | Iniciar sesión con enlace privado o QR, sin SMS. Una sesión vigente ofrece volver a la tarjeta. Un enlace distinto exige apertura expresa. |
-| `/mi-tarjeta/crear` | `(customer-access)` | Público | Alta mediante apodo, celular y aceptación de condiciones. Con sesión vigente dirige a la tarjeta. |
+| `/mi-tarjeta/acceso` | `(customer-access)` | Público | Inicio de sesión con celular y PIN, sin SMS. Los enlaces anteriores y de recuperación permiten configurar el PIN. |
+| `/mi-tarjeta/crear` | `(customer-access)` | Público | Alta mediante apodo, celular, PIN y aceptación de condiciones. Con sesión vigente dirige a la tarjeta. |
 | `/mi-tarjeta` | `(customer)` | Cliente con clave privada válida | Propia tarjeta/indicaciones; sin perfil conduce a activación. Suspendida se consulta con estado; closed/deleted requiere revisión. |
 | `/mi-tarjeta/telefono` | `(customer)` | Cliente identificado propio | Cambiar contacto con clave propia y revisión; mismos UUID. Pérdida de acceso/enlace requiere PT-08/H7. |
 | `/personal/acceso` | `(staff-access)` | Público | Login interno; sin fila staff vigente no entra. Cuenta autorizada va directamente a personal. |

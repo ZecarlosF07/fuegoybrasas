@@ -18,7 +18,7 @@ const captures = evidenceDirectory("h6/acceso-sin-sms/capturas");
 let manager: StaffFixture, staffCookies: Awaited<ReturnType<BrowserContext["cookies"]>>, customerCookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
 let settings: Record<string, unknown>, program: Record<string, unknown>, customerId = "", cardId = "";
 const paymentId = randomUUID(), paymentCode = "h6-" + paymentId;
-const extraCustomerIds: string[] = [];
+const testPin = "081527";
 test.beforeAll(async ({ browser }) => {
   settings = (await staffPool.query("select * from public.business_settings where id=1")).rows[0];
   program = (await staffPool.query("select * from app_private.loyalty_program_versions where id=$1", [testProgramId])).rows[0];
@@ -34,7 +34,7 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(async () => {
   const ids = (await staffPool.query("select id from auth.users where phone in ('51999000001','51999000002')")).rows.map((row) => row.id);
-  if (settings && program) await cleanupLoyaltyFixtures(ids, settings, program, [...extraCustomerIds, ...(customerId ? [customerId] : [])]);
+  if (settings && program) await cleanupLoyaltyFixtures(ids, settings, program, customerId ? [customerId] : []);
   await staffPool.query("begin");
   await staffPool.query("alter table public.payment_methods disable trigger catalog_no_delete");
   await staffPool.query("delete from public.payment_methods where id=$1", [paymentId]);
@@ -81,6 +81,8 @@ test("alta sin SMS, cero sellos, acceso privado y preferencias explícitas", asy
   await expect(page.getByLabel("Código recibido por SMS")).toHaveCount(0);
   await page.getByLabel("Tu celular peruano").fill("999000001");
   await page.getByLabel("Tu apodo", { exact: true }).fill("Cliente sintético H6");
+  await page.getByLabel("Crea un PIN de seis dígitos").fill(testPin);
+  await page.getByLabel("Confirma tu PIN").fill(testPin);
   await page.getByLabel("Leí y acepto las condiciones vigentes de la tarjeta").check();
   await page.getByRole("button", { name: "Crear mi tarjeta" }).click();
   await expect(page).toHaveURL(/\/mi-tarjeta$/); await expect(page.getByText("0 de 10 sellos", { exact: true })).toBeVisible();
@@ -216,7 +218,7 @@ test("la nota del pedido es manual y no consulta las preferencias de la tarjeta"
   expect(message).not.toContain("Sin ají sintético");
   expect(cardRequests).toBe(0);
 });
-test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dispositivo", async ({ page, context, browser }) => {
+test("cambiar el celular conserva la tarjeta y el PIN permite iniciar sesión en otro dispositivo", async ({ page, context, browser }) => {
   await context.addCookies(customerCookies); await page.goto("/mi-tarjeta/telefono");
   await page.getByLabel("Nuevo celular peruano").fill("999000002");
   await page.getByRole("button", { name: "Guardar teléfono de contacto", exact: true }).click();
@@ -226,29 +228,17 @@ test("cambiar contacto sin SMS conserva tarjeta; enlace privado abre en otro dis
 
   expect((await actorQuery(manager, "select public.lookup_customer('+51999000001') data")).rows[0].data.found).toBe(false);
   expect((await actorQuery(manager, "select public.lookup_customer('+51999000002') data")).rows[0].data.card.cardId).toBe(cardId);
-  await page.getByRole("button", { name: "Copiar enlace y mostrar QR" }).click();
-  await expect(page.getByLabel("Enlace privado de mi tarjeta")).toBeVisible();
-  const link = await page.getByLabel("Enlace privado de mi tarjeta").inputValue();
   const other = await browser.newContext({ baseURL: E2E_ORIGIN }); const otherPage = await other.newPage();
-  await otherPage.goto("/mi-tarjeta/crear");
-  await otherPage.getByLabel("Tu apodo", { exact: true }).fill("Otra tarjeta sintética H6");
-  await otherPage.getByLabel("Tu celular peruano").fill("999000003");
-  await otherPage.getByLabel("Leí y acepto las condiciones vigentes de la tarjeta").check();
-  await otherPage.getByRole("button", { name: "Crear mi tarjeta", exact: true }).click();
-  await expect(otherPage).toHaveURL(/\/mi-tarjeta$/);
-  const previousCard = (await (await otherPage.request.get("/api/me/card")).json()).data;
-  extraCustomerIds.push(previousCard.customerId);
-  await otherPage.goto("/mi-tarjeta/acceso#tarjeta=" + "f".repeat(64));
-  await otherPage.getByRole("button", { name: "Abrir mi tarjeta", exact: true }).click();
-  await expect(otherPage.locator("main").getByRole("alert")).toBeVisible();
-  expect((await (await otherPage.request.get("/api/me/card")).json()).data.cardId).toBe(previousCard.cardId);
-  await otherPage.goto(link.replace("http://localhost:3000", E2E_ORIGIN));
-  await expect(otherPage.getByRole("button", { name: "Abrir mi tarjeta", exact: true })).toBeVisible();
-  await expect.poll(() => new URL(otherPage.url()).hash.length).toBe(0);
-  expect((await (await otherPage.request.get("/api/me/card")).json()).data.cardId).toBe(previousCard.cardId);
-  await otherPage.getByRole("button", { name: "Abrir mi tarjeta", exact: true }).click();
+  await otherPage.goto("/mi-tarjeta/acceso");
+  await otherPage.getByLabel("Tu celular peruano").fill("999000002");
+  await otherPage.getByLabel("Tu PIN", { exact: true }).fill("753159");
+  await otherPage.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+  await expect(otherPage.locator("main").getByRole("alert")).toContainText("El celular o el PIN no coinciden");
+  expect((await otherPage.request.get("/api/me/card")).status()).toBe(401);
+  await otherPage.getByLabel("Tu PIN", { exact: true }).fill(testPin);
+  await otherPage.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await expect(otherPage.getByRole("heading", { name: "Mi tarjeta", exact: true })).toBeVisible();
-  expect((await (await otherPage.request.get(`${E2E_ORIGIN}/api/me/card`)).json()).data.cardId).toBe(cardId);
+  expect((await (await otherPage.request.get("/api/me/card")).json()).data.cardId).toBe(cardId);
   await other.close(); await page.reload();
   await page.getByLabel("Tu apodo", { exact: true }).focus(); await page.keyboard.press("Tab");
   await expect(page.getByLabel("Indicaciones frecuentes (opcional)")).toBeFocused();

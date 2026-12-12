@@ -29,6 +29,7 @@ export type PrivateCardLink = { link: string; qr: string };
 export type CardLinkDestination = { destination: string };
 export type OpenCardLinkProps = { hasCard?: boolean; children?: ReactNode };
 export type ActivationProps = { offer: Offer; accessReady: boolean };
+export type CardPinFieldsProps = { creating?: boolean; disabled?: boolean; errors?: Record<string, string[]> };
 export type LoyaltyResult = Result<CardMutation | { operationId: string; replayed: boolean; outcome: "applied" | "review_required"; entityType: string; entityId: string; revision: number }, StaffConflict>;
 export type LoyaltyController = {
   pending: boolean; ready: boolean; journal: LoyaltyJournal | null; checked: boolean;

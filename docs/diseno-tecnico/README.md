@@ -49,6 +49,7 @@ Los tipos, nombres de tablas y contratos son definiciones adoptadas para la impl
 | 21 | [Aprobación y activación de tarjeta](21-aprobacion-y-activacion-tarjeta.md) | Aprobación versionada y activación auditada. | DC-26. |
 | 22 | [Catálogo y pedido solo de platos](22-catalogo-y-pedido-solo-platos.md) | Sin modalidad, dirección ni pago; productos y coordinación por WhatsApp. | DC-27; actualiza H3/H5 y privacidad del pedido invitado. |
 | 23 | [Revisión UX/UI y marca](23-renovacion-ux-ui-y-marca.md) | Identidad aprobada, estructura de inicio y revisión de todas las áreas. | DC-28; no cambia reglas comerciales ni permisos. |
+| 24 | [Acceso a tarjeta con PIN](24-acceso-a-tarjeta-con-pin.md) | Alta, acceso con celular y PIN, transición de tarjetas anteriores y recuperación presencial. | Sustituye el enlace como acceso habitual. |
 
 Reglas para agentes: [Proyecto](../../.agents/rules/proyecto.md), [UX/UI](../../.agents/rules/ux-ui.md) y [Sistema visual](../../.agents/brand/sistema-visual.md), enlazadas desde [AGENTS.md](../../AGENTS.md). Los valores visuales se mantienen únicamente en el sistema canónico; [MASTER](../../design-system/fuego-y-brasas/MASTER.md) permite recuperarlo mediante la skill. La ejecución se organiza en los [ocho hitos](../implementacion/hitos-del-proyecto.md).
 

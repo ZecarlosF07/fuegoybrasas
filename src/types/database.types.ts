@@ -19,7 +19,7 @@ export type Database = {
           action: string
           actor_staff_id: string | null
           actor_user_id: string
-          changed_fields: Json
+          changed_fields: NonNullable<Json>
           created_at: string
           entity_id: string
           entity_type: string
@@ -27,11 +27,12 @@ export type Database = {
           operation_id: string | null
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_staff_id?: string | null
           actor_user_id: string
-          changed_fields?: Json
+          changed_fields?: NonNullable<Json>
           created_at?: string
           entity_id: string
           entity_type: string
@@ -43,7 +44,7 @@ export type Database = {
           action?: string
           actor_staff_id?: string | null
           actor_user_id?: string
-          changed_fields?: Json
+          changed_fields?: NonNullable<Json>
           created_at?: string
           entity_id?: string
           entity_type?: string
@@ -57,6 +58,63 @@ export type Database = {
             columns: ["actor_staff_id"]
             isOneToOne: false
             referencedRelation: "staff_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_pin_credentials: {
+        Row: {
+          attempt_window_until: string | null
+          customer_id: string
+          failed_attempts: number
+          pin_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_window_until?: string | null
+          customer_id: string
+          failed_attempts?: number
+          pin_hash: string
+        }
+        Update: {
+          attempt_window_until?: string | null
+          customer_id?: string
+          failed_attempts?: number
+          pin_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_pin_credentials_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: true
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_pin_sessions: {
+        Row: {
+          customer_id: string
+          expires_at: string
+          session_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          customer_id: string
+          expires_at: string
+          session_hash: string
+        }
+        Update: {
+          customer_id?: string
+          expires_at?: string
+          session_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_pin_sessions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
             referencedColumns: ["id"]
           },
         ]
@@ -80,6 +138,7 @@ export type Database = {
           terms_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_key_expires_at?: string | null
           access_key_hash?: string | null
@@ -140,6 +199,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -207,6 +267,7 @@ export type Database = {
           stamp_delta: number
           visit_reference: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id: string
           card_id: string
@@ -297,6 +358,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           closed_at?: string | null
@@ -398,6 +460,7 @@ export type Database = {
           terms_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -462,6 +525,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           created_at?: string
@@ -545,16 +609,17 @@ export type Database = {
           id: string
           operation_id: string
           operation_kind: string
-          outcome: Json
+          outcome: NonNullable<Json>
           request_hash: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id: string
           created_at?: string
           id?: string
           operation_id: string
           operation_kind: string
-          outcome: Json
+          outcome: NonNullable<Json>
           request_hash: string
         }
         Update: {
@@ -563,7 +628,7 @@ export type Database = {
           id?: string
           operation_id?: string
           operation_kind?: string
-          outcome?: Json
+          outcome?: NonNullable<Json>
           request_hash?: string
         }
         Relationships: []
@@ -584,6 +649,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           auth_user_id: string
@@ -636,7 +702,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      actor_user_id: { Args: never; Returns: string }
+      actor_user_id: { Args: Record<PropertyKey, never>; Returns: string }
       card_key_customer: {
         Args: { p_key_hash: string }
         Returns: {
@@ -691,7 +757,7 @@ export type Database = {
         Returns: Json
       }
       checkout_patch: { Args: { entity: string; input: Json }; Returns: Json }
-      checkout_public: { Args: never; Returns: Json }
+      checkout_public: { Args: Record<PropertyKey, never>; Returns: Json }
       commit_staff_operation: {
         Args: {
           actor: string
@@ -706,7 +772,7 @@ export type Database = {
         }
         Returns: Json
       }
-      config_projection: { Args: never; Returns: Json }
+      config_projection: { Args: Record<PropertyKey, never>; Returns: Json }
       confirmed_phone: { Args: { p_user_id: string }; Returns: string }
       confirmed_phone_user: { Args: { p_phone: string }; Returns: string }
       conserve_catalog: {
@@ -791,6 +857,14 @@ export type Database = {
         Args: { p_operation_id: string }
         Returns: Json
       }
+      install_card_pin: {
+        Args: {
+          p_customer_id: string
+          p_pin_proof: string
+          p_session_hash: string
+        }
+        Returns: undefined
+      }
       invitation_auth_target: {
         Args: { p_email: string; p_invitation_id: string }
         Returns: Json
@@ -868,7 +942,7 @@ export type Database = {
         }
         Returns: Json
       }
-      request_claims: { Args: never; Returns: Json }
+      request_claims: { Args: Record<PropertyKey, never>; Returns: Json }
       require_staff: {
         Args: { require_mfa?: boolean; required_role?: string }
         Returns: {
@@ -928,7 +1002,7 @@ export type Database = {
           location_verified: boolean
           loyalty_enabled: boolean
           maps_url: string | null
-          opening_periods: Json
+          opening_periods: NonNullable<Json>
           ordering_enabled: boolean
           pickup_charges_verified: boolean
           pickup_extra_cents: number | null
@@ -938,6 +1012,7 @@ export type Database = {
           updated_at: string
           whatsapp_e164: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -946,7 +1021,7 @@ export type Database = {
           location_verified?: boolean
           loyalty_enabled?: boolean
           maps_url?: string | null
-          opening_periods?: Json
+          opening_periods?: NonNullable<Json>
           ordering_enabled?: boolean
           pickup_charges_verified?: boolean
           pickup_extra_cents?: number | null
@@ -964,7 +1039,7 @@ export type Database = {
           location_verified?: boolean
           loyalty_enabled?: boolean
           maps_url?: string | null
-          opening_periods?: Json
+          opening_periods?: NonNullable<Json>
           ordering_enabled?: boolean
           pickup_charges_verified?: boolean
           pickup_extra_cents?: number | null
@@ -1001,6 +1076,7 @@ export type Database = {
           source_ref: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string
           category_id: string
@@ -1073,6 +1149,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delete_reason?: string | null
@@ -1123,6 +1200,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1167,6 +1245,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           coverage: string
           created_at?: string
@@ -1215,6 +1294,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           created_at?: string
@@ -1272,6 +1352,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1331,6 +1412,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -1381,6 +1463,7 @@ export type Database = {
           updated_at: string
           weekdays: number[] | null
         }
+        ComputedFields: never
         Insert: {
           comparison_verified?: boolean
           created_at?: string
@@ -1438,10 +1521,12 @@ export type Database = {
         Returns: Json
       }
       before_customer_created: { Args: { event: Json }; Returns: Json }
+      card_has_pin: { Args: { p_key_hash: string }; Returns: boolean }
       catalog_media_upload_allowed: {
         Args: { p_path: string }
         Returns: boolean
       }
+      close_card_pin_session: { Args: { p_key_hash: string }; Returns: boolean }
       close_incident: {
         Args: {
           p_expected_revision: number
@@ -1525,7 +1610,7 @@ export type Database = {
         Args: { p_include_deleted?: boolean }
         Returns: Json
       }
-      get_admin_config: { Args: never; Returns: Json }
+      get_admin_config: { Args: Record<PropertyKey, never>; Returns: Json }
       get_admin_customers: {
         Args: { p_cursor?: string; p_filter?: string; p_limit?: number }
         Returns: Json
@@ -1552,18 +1637,22 @@ export type Database = {
         }
         Returns: Json
       }
-      get_loyalty_offer: { Args: never; Returns: Json }
-      get_loyalty_programs: { Args: never; Returns: Json }
-      get_managed_staff: { Args: never; Returns: Json }
-      get_my_card: { Args: never; Returns: Json }
+      get_loyalty_offer: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_loyalty_programs: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_managed_staff: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_card: { Args: Record<PropertyKey, never>; Returns: Json }
       get_operation: { Args: { p_operation_id: string }; Returns: Json }
-      get_staff_access: { Args: never; Returns: Json }
+      get_staff_access: { Args: Record<PropertyKey, never>; Returns: Json }
       get_staff_customer: { Args: { p_customer_id: string }; Returns: Json }
       get_staff_invitation_context: {
         Args: { p_email: string; p_operation_id: string; p_role: string }
         Returns: Json
       }
       has_staff_role: { Args: { required_role: string }; Returns: boolean }
+      login_card_with_pin: {
+        Args: { p_phone: string; p_pin_proof: string; p_session_hash: string }
+        Returns: string
+      }
       lookup_customer: { Args: { p_phone: string }; Returns: Json }
       open_incident: {
         Args: {
@@ -1576,6 +1665,7 @@ export type Database = {
         }
         Returns: Json
       }
+      open_legacy_card: { Args: { p_key_hash: string }; Returns: boolean }
       prepare_catalog_image_cleanup: {
         Args: { p_image_path: string; p_operation_id: string }
         Returns: Json
@@ -1584,7 +1674,7 @@ export type Database = {
         Args: { p_email: string; p_operation_id: string; p_role: string }
         Returns: Json
       }
-      read_catalog: { Args: never; Returns: Json }
+      read_catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       recover_card_access: {
         Args: {
           p_customer_id: string
@@ -1606,6 +1696,17 @@ export type Database = {
           p_operation_id: string
           p_product_available_confirmed: boolean
           p_reward_id: string
+        }
+        Returns: Json
+      }
+      register_card_with_pin: {
+        Args: {
+          p_display_name: string
+          p_key_hash: string
+          p_phone: string
+          p_pin_proof: string
+          p_terms_accepted: boolean
+          p_terms_version: string
         }
         Returns: Json
       }
@@ -1637,6 +1738,14 @@ export type Database = {
           p_reason: string
         }
         Returns: Json
+      }
+      set_initial_card_pin: {
+        Args: {
+          p_key_hash: string
+          p_pin_proof: string
+          p_session_hash: string
+        }
+        Returns: boolean
       }
       set_reward_availability: {
         Args: {

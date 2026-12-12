@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { z } from "zod";
 import "server-only";
 
 import { hashCardKey, readCardKey } from "./card-session";
@@ -11,10 +12,17 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export const getMyCard = cache(async () => {
   return runServerWork(async (requestId) => {
     const key = await readCardKey();
-    if (!key) return failure({ code: "AUTH_REQUIRED", message: "Crea tu tarjeta o abre su enlace privado." }, requestId);
+    if (!key) return failure({ code: "AUTH_REQUIRED", message: "Inicia sesión con tu celular y PIN o crea tu tarjeta." }, requestId);
     return rpcResult(await createPrivilegedSupabaseClient().rpc("get_card_by_key", { p_key_hash: hashCardKey(key) }), cardSchema, requestId);
   });
 });
+export async function getCardPinStatus() {
+  return runServerWork(async (requestId) => {
+    const key = await readCardKey();
+    if (!key) return failure({ code: "AUTH_REQUIRED", message: "Inicia sesión para consultar el PIN de tu tarjeta." }, requestId);
+    return rpcResult(await createPrivilegedSupabaseClient().rpc("card_has_pin", { p_key_hash: hashCardKey(key) }), z.boolean(), requestId);
+  });
+}
 export async function getLoyaltyOffer() {
   return runServerWork(async (requestId) => {
     const client = await createServerSupabaseClient();

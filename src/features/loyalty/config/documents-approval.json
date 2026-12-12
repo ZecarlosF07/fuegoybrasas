@@ -8,11 +8,11 @@
   "documents": [
     {
       "path": "src/app/condiciones-tarjeta/page.tsx",
-      "sha256": "a55e3e4f0858d6c50b30d47c52c19afea4e22f87f15181e8c9e2f20c30de2bb6"
+      "sha256": "c6c5d4930a2672c32cfd7eeeeb002d297cb7f3d9f05016ae8ff0f420b0267a4e"
     },
     {
       "path": "src/app/privacidad/page.tsx",
-      "sha256": "66f24002f094c515ee6f3e2d297919bbd3c6682ced8b7d72567c6e98d5c78e1e"
+      "sha256": "f465d3069b8cbb602e654791c3399f369018bb0447a6afa0c3937dd9008bae75"
     }
   ],
   "amendments": [
@@ -27,6 +27,11 @@
       "date": "2026-10-24",
       "scope": "Solo atributos y presentación accesible del contenedor principal de condiciones/privacidad: id de salto de teclado, tabIndex y foco. El contenido legal no cambia.",
       "authorization": "El propietario aprueba la propuesta 06 y solicita revisar y modificar la UX/UI de toda la web."
+    },
+    {
+      "date": "2026-12-08",
+      "scope": "Describe acceso con celular y PIN, vigencia de sesión y recuperación presencial. Conserva las condiciones comerciales vigentes.",
+      "authorization": "El propietario aprobó implementar el acceso con celular y PIN sin SMS."
     }
   ]
 }

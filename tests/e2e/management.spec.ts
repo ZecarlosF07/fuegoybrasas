@@ -147,7 +147,7 @@ test("recuperación presencial invalida acceso antiguo y conserva identidad", as
   await page.getByLabel("Referencia del comprobante presentado").fill("H7-VISITA-0");
   await page.getByLabel("Motivo de recuperación").fill("Titular presencial perdió el enlace guardado");
   await page.getByLabel("El titular está presente en el local").check(); await page.getByLabel("Verifiqué la titularidad comparando comprobante e historial").check();
-  await page.getByRole("button", { name: "Invalidar enlace anterior y recuperar acceso" }).click();
+  await page.getByRole("button", { name: "Recuperar acceso y restablecer PIN" }).click();
   await expect(page.getByLabel("Nuevo enlace privado del cliente")).toBeVisible();
   const link = await page.getByLabel("Nuevo enlace privado del cliente").inputValue();
   await page.setViewportSize({ width: 320, height: 900 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

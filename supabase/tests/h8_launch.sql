@@ -1,7 +1,10 @@
 begin;
 select plan(8);
 select ok((select location_verified and maps_url not like '%fbclid%' from public.business_settings where id=1),'Ubicación confirmada sin rastreo de Facebook');
-select ok((select not schedule_confirmed and jsonb_array_length(opening_periods)=7 from public.business_settings where id=1),'Horario referencial no determina abierto/cerrado');
+select ok((select schedule_confirmed and jsonb_array_length(opening_periods)=7 and not exists(
+  select 1 from jsonb_array_elements(opening_periods) period
+  where period->>'opensAt' is distinct from '12:00' or period->>'closesAt' is distinct from '23:00'
+) from public.business_settings where id=1),'Horario confirmado de 12:00 a 23:00 los siete días');
 select ok((select not ordering_enabled and not loyalty_enabled from public.business_settings where id=1),'Preparar lanzamiento no activa funciones');
 select is((select count(*)::integer from public.payment_methods where enabled or verified),0,'Estimados de pago no son opciones públicas');
 select is(jsonb_array_length(public.read_catalog()->'configuration'->'paymentMethods'),0,'Proyección excluye pagos provisionales');

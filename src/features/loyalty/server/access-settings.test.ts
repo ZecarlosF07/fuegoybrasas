@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { getCardAccessSettings } from "./access-settings";
 
@@ -10,13 +10,14 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.environment.mockReturnValue({ NEXT_PUBLIC_SUPABASE_URL: "https://geazxsvjkqpzbghlywbw.supabase.co" });
   mocks.secret.mockReturnValue("synthetic-server-key");
+  vi.stubEnv("STAFF_AUTH_FLOW_SECRET", "synthetic-staff-flow-secret-for-card-tests");
 });
+afterEach(() => vi.unstubAllEnvs());
 
 it("reconoce la aprobación versionada aunque el hosting conserve indicadores antiguos", () => {
   vi.stubEnv("LOYALTY_TERMS_APPROVED", "false");
   vi.stubEnv("LOYALTY_PRIVACY_APPROVED", "false");
-  try { expect(getCardAccessSettings().ready).toBe(true); }
-  finally { vi.unstubAllEnvs(); }
+  expect(getCardAccessSettings().ready).toBe(true);
 });
 
 it("la aprobación no permite usar tarjeta si falta la clave privada del servidor", () => {

@@ -10,6 +10,6 @@ export function getCardAccessSettings() {
   const approved = approval.approved && approval.termsVersion === LOYALTY_TERMS_VERSION;
   // La fábrica privilegiada es exclusiva del servidor; ausencia de clave bloquea activación.
   let configured = false;
-  try { configured = Boolean(getSecretKey()); } catch { configured = false; }
+  try { configured = Boolean(getSecretKey()) && (process.env.STAFF_AUTH_FLOW_SECRET?.length ?? 0) >= 32; } catch { configured = false; }
   return { ready: configured && (local || approved) };
 }

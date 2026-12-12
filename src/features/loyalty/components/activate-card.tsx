@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { FormEvent } from "react";
 
+import { CardPinFields } from "./card-pin-fields";
 import { LOYALTY_TERMS_VERSION } from "../constants";
 import { registerCardAction } from "../server/card-access-actions";
 import type { ActivationProps, Card } from "../types/loyalty";
@@ -17,7 +18,8 @@ export function ActivateCard({ offer, accessReady }: ActivationProps) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const result = await work.execute(() => registerCardAction({ displayName: form.get("displayName"), phone: form.get("phone"), termsVersion: offer.termsVersion, termsAccepted: form.get("termsAccepted") === "on" }));
+    const result = await work.execute(() => registerCardAction({ displayName: form.get("displayName"), phone: form.get("phone"), pin: form.get("pin"),
+      confirmPin: form.get("confirmPin"), termsVersion: offer.termsVersion, termsAccepted: form.get("termsAccepted") === "on" }));
     if (result?.ok) window.location.replace("/mi-tarjeta");
   }
   const ready = accessReady && offer.enabled && offer.termsVersion === LOYALTY_TERMS_VERSION;
@@ -32,12 +34,12 @@ export function ActivateCard({ offer, accessReady }: ActivationProps) {
       <FormFeedback error={work.error} />
       <TextField id="displayName" name="displayName" label="Tu apodo" autoComplete="nickname" maxLength={80} disabled={work.pending || !ready} error={work.error?.fieldErrors?.displayName?.[0]} required />
       <TextField id="phone" name="phone" type="tel" label="Tu celular peruano" autoComplete="tel" inputMode="tel" maxLength={24} disabled={work.pending || !ready} error={work.error?.fieldErrors?.phone?.[0]} required />
+      <CardPinFields creating disabled={work.pending || !ready} errors={work.error?.fieldErrors} />
       <div>
         <CheckboxField id="termsAccepted" name="termsAccepted" label="Leí y acepto las condiciones vigentes de la tarjeta" disabled={work.pending || !ready} />
         <Link href="/condiciones-tarjeta" className="inline-flex min-h-12 items-center rounded-field text-sm font-semibold text-brand-action underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Leer condiciones</Link>
       </div>
       <SubmitButton pending={work.pending} label="Crear mi tarjeta" pendingLabel="Creando tarjeta…" disabled={!ready} />
-      <p className="text-sm text-brand-muted">El celular sirve como contacto. Tu acceso se guarda en este dispositivo.</p>
     </div>
   </form>;
 }
