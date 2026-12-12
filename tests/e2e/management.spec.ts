@@ -160,8 +160,7 @@ test("recuperación presencial invalida acceso antiguo y conserva identidad", as
 });
 test("conciliación conserva fecha real, evita referencia duplicada y puede revisarse", async ({ page, context }) => {
   await context.addCookies(cookies); await page.goto("/administracion/clientes/" + near.customerId);
-  const when = new Date(Date.now() - 10_000).toISOString();
-  const peru = new Date(Date.parse(when) - 5 * 60 * 60 * 1000).toISOString().slice(0, 19);
+  const peru = new Date(Date.now() - 10_000 - 5 * 60 * 60 * 1000).toISOString().slice(0, 16);
   await page.getByLabel("Fecha y hora real de entrega (Perú)").fill(peru);
   await page.getByLabel("Referencia única del registro de contingencia").fill("H7-CAIDA-UNICA");
   await page.getByLabel("Motivo de conciliación").fill("Compra entregada y pagada durante una caída");
