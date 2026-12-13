@@ -65,7 +65,9 @@ test("resumen, filtros y menú móvil distinguen progreso y premio; accesible", 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   const navigation = page.getByRole("navigation", { name: "Navegación del personal" });
-  await expect(navigation.getByRole("link")).toHaveCount(6);
+  for (const name of ["Panel del local","Productos","Categorías","Promociones","Adicionales","Configuración","Administrar personal"]) {
+    await expect(navigation.getByRole("link", {name,exact:true})).toBeVisible();
+  }
   await navigation.getByRole("link", { name: "Resumen de fidelización", exact: true }).focus();
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();

@@ -58,7 +58,7 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
     { label: "Premios restituidos", value: dashboard.reinstatedRewards },
   ];
   return <div className="space-y-8">
-    <div><h1 className="font-brand text-3xl font-bold">Resumen de fidelización</h1><p className="mt-3 text-brand-muted">Consulta el estado de las tarjetas y los movimientos que registró el personal.</p></div>
+    <div id="fidelizacion" className="scroll-mt-6"><h2 className="font-brand text-3xl">Resumen de fidelización</h2><p className="mt-3 text-brand-muted">Consulta el estado de las tarjetas y los movimientos que registró el personal.</p></div>
     <section aria-labelledby="current-loyalty" className="space-y-4">
       <h2 id="current-loyalty" className="text-xl font-bold">Estado actual</h2>
       {dashboard ? <DashboardMetrics metrics={currentMetrics} /> : <p role="alert">Resumen no disponible. Usa «Consultar actividad» para reintentar.</p>}

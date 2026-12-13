@@ -38,7 +38,8 @@ export function entityFormPatch(type: CatalogEntityType, form: FormData, row: Ad
   const patch = creating ? values : Object.fromEntries(Object.entries(values).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(row[key])));
   if (type === "catalog_item" && form.has("content_verified")) patch.content_verified = true;
   if (["catalog_price", "option_group", "option_choice"].includes(type) && form.has("verified")) patch.verified = true;
-  if (creating && type === "catalog_item") { patch.category_id = form.get("category_id"); patch.image_path = null; }
+  if (type === "catalog_item" && form.has("category_id") && (creating || form.get("category_id") !== row.category_id)) patch.category_id = form.get("category_id");
+  if (creating && type === "catalog_item") patch.image_path = null;
   if (creating && type === "catalog_price") { patch.item_id = row.item_id; patch.mode = form.get("mode"); }
   if (creating && type === "option_group") patch.item_id = row.item_id;
   if (creating && type === "option_choice") patch.group_id = row.group_id;

@@ -46,6 +46,31 @@ async function publish() {
 async function visible() { const snapshot = (await staffPool.query("select public.read_catalog() data")).rows[0].data; return snapshot.items.find((entry: { id: string }) => entry.id === item); }
 async function conserve(type: string, id: string, table: string, restoring = false, operation = randomUUID()) { return actorQuery(manager, `select public.${restoring ? "restore_entity" : "soft_delete_entity"}($1,$2,$3,$4,$5) data`, [type, id, await revision(table, id), "Motivo sintético de conservación", operation]); }
 
+describe("Mantenimiento de carta", () => {
+  it("unifica precios online y revierte el lote completo ante conflicto", async () => {
+    await create("catalog_price", randomUUID(), { item_id: item, mode: "pickup", price_cents: 1600 });
+    const first = { id: item, revision: await revision("catalog_items", item), price_cents: 1700 };
+    await expect(updateItem({ web_changes: [first, { ...first, id: randomUUID() }] })).rejects.toMatchObject({ message: "CONFLICT" });
+    expect(await revision("catalog_items", item)).toBe(first.revision);
+    const args = [item, first.revision, JSON.stringify({ web_changes: [first] }), randomUUID()];
+    const query = "select public.update_catalog_item($1,$2,$3,$4) data";
+    await actorQuery(manager, query, args);
+    await actorQuery(manager, query, args);
+    expect((await staffPool.query("select count(*)::int n from public.catalog_prices where item_id=$1 and price_cents=1700 and verified", [item])).rows[0].n).toBe(2);
+    await updateItem({ web_changes: [{ id: item, revision: await revision("catalog_items", item), sort_order: 12 }] });
+    expect((await staffPool.query("select sort_order from public.catalog_items where id=$1", [item])).rows[0].sort_order).toBe(12);
+  });
+  it("mueve un producto a una categoría activa y exige volver a confirmar", async () => {
+    const next = randomUUID();
+    categories.push(next);
+    await create("category", next, { slug: "otra-" + next, name: "Otra", active: true });
+    await updateItem({ content_verified: true });
+    await updateItem({ category_id: next });
+    expect((await staffPool.query("select category_id,content_verified from public.catalog_items where id=$1", [item])).rows[0]).toMatchObject({category_id:next,content_verified:false});
+    await expect(updateItem({ category_id: randomUUID() })).rejects.toMatchObject({ message: "VALIDATION_ERROR" });
+  });
+});
+
 describe("H4 permisos, contratos estrechos y publicación", () => {
   it("solo responsable con contraseña obtiene una proyección privada válida y filtros de retirados", async () => {
     const data = (await actorQuery(manager, "select public.get_admin_catalog(true) data")).rows[0].data;

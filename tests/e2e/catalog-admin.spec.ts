@@ -46,6 +46,14 @@ test.afterAll(async () => {
 test("editor móvil y teclado; publicación denegada, precio confirmado y carta actualizada", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const search = page.getByLabel("Buscar producto", { exact: true });
+  await search.fill("mostrito");
+  await page.evaluate(()=>window.scrollTo(0,0));
+  const photo=page.locator('main li img').first();
+  await expect.poll(()=>photo.evaluate(el=>el instanceof HTMLImageElement && el.naturalWidth>0)).toBe(true);
+  await page.screenshot({path:screenshots+"/productos.png",animations:"disabled"});
+  await page.setViewportSize({width:1280,height:960});
+  await page.screenshot({path:screenshots+"/productos-escritorio.png",animations:"disabled"});
+  await page.setViewportSize({width:390,height:900});
   await search.fill("porcion sintetica");
   const product = page.getByRole("button", { name: "Editar Producto de prueba H4", exact: true });
   await expect(product).toHaveAccessibleDescription(/Porción sintética/);
@@ -56,15 +64,18 @@ test("editor móvil y teclado; publicación denegada, precio confirmado y carta 
   await product.click();
   await expect(page.getByRole("region", { name: "Edición de carta", exact: true })).toBeFocused();
   const editor = page.getByRole("region", { name: "Editor de carta" });
+  await page.getByRole("button", {name:"Publicación", exact:true}).click();
   await editor.getByLabel("Habilitado para la web").check(); await editor.getByLabel("Confirmo la porción y las inclusiones").check(); await editor.getByLabel("Estado de publicación").selectOption("published");
   await editor.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(editor.getByRole("alert")).toContainText("No se puede publicar"); await expect(editor.getByRole("alert")).toBeFocused();
   await page.screenshot({ path: `${screenshots}/publicacion-denegada.png`, fullPage: true });
   await editor.getByLabel("Estado de publicación").selectOption("draft"); await editor.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Cambios guardados");
+  await page.getByRole("button", {name:"Precios", exact:true}).click();
   await page.getByRole("button", { name: "Agregar precio", exact: true }).click();
   await page.getByLabel("Precio en soles").fill("15.90"); await page.getByLabel("Confirmado por el negocio").check(); await page.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Cambios guardados"); await page.getByRole("button", { name: "Volver al producto" }).click();
+  await page.getByRole("button", {name:"Publicación", exact:true}).click();
   await editor.getByLabel("Estado de publicación").selectOption("published"); await editor.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Cambios guardados");
   const publicData = (await (await page.request.get("/api/catalog")).json()).data;
@@ -74,8 +85,55 @@ test("editor móvil y teclado; publicación denegada, precio confirmado y carta 
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
     await page.screenshot({ path: `${screenshots}/editor-${width}.png`, fullPage: true });
   }
+  await page.getByRole("button", {name:"Datos", exact:true}).click();
   await editor.getByLabel("Nombre", { exact: true }).focus(); await page.keyboard.press("Tab"); await expect(editor.getByLabel("Identificador de la URL")).toBeFocused();
   await page.setViewportSize({ width: 640, height: 900 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("precio web, ficha móvil, vista previa y copia local", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.getByLabel("Buscar producto").fill("Producto de prueba H4");
+  await page.screenshot({path:screenshots+"/lista-movil.png",fullPage:true});
+  await page.getByRole("button", {name:"Precio", exact:true}).click();
+  await page.getByRole("textbox",{name:/Precio web de/}).fill("16,80");
+  page.once("dialog",dialog=>dialog.accept());
+  await page.getByRole("button", {name:"Confirmar precios", exact:true}).click();
+  await expect(page.getByRole("status")).toContainText("Cambios guardados");
+  await expect(page.getByText("S/ 16.80",{exact:true}).or(page.getByText("S/16.80",{exact:true}))).toBeVisible();
+  await page.getByRole("button", {name:"Duplicar", exact:true}).click();
+  const name=page.getByLabel("Nombre",{exact:true});
+  await name.fill("Pollo con ají");
+  await expect(page.getByLabel("Identificador de la URL")).toHaveValue("pollo-con-aji");
+  await page.getByRole("button", {name:"Vista previa", exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Pollo con ají"})).toBeVisible();
+  page.once("dialog", dialog=>dialog.accept());
+  await page.getByRole("link",{name:"Volver a la lista de productos"}).click();
+  await page.getByRole("button", {name:"Duplicar", exact:true}).click();
+  await expect(name).toHaveValue("Pollo con ají");
+  await page.getByRole("button", {name:"Publicación", exact:true}).click();
+  await expect(page.getByLabel("Estado de publicación")).toHaveValue("draft");
+  await expect(page.getByLabel("Habilitado para la web")).not.toBeChecked();
+});
+
+test("acciones rápidas y reordenación sin publicar cambios de orden", async ({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  const search=page.getByLabel("Buscar producto");
+  await search.fill("Producto de prueba H4");
+  for (const [action, confirmation] of [["Agotar","Marcar agotado"],["Habilitar","Marcar disponible"]]) {
+    await page.getByRole("button",{name:action,exact:true}).click();
+    await page.getByRole("button",{name:confirmation,exact:true}).click();
+    await expect(page.getByRole("status")).toContainText("Cambios guardados");
+  }
+  await search.clear();
+  await page.getByRole("combobox",{name:"Filtrar por categoría"}).selectOption({label:"Mostritos"});
+  await page.getByRole("button",{name:"Ordenar productos"}).click();
+  const rows=page.locator("[data-position]");
+  const original=await rows.first().locator("p").innerText();
+  await rows.first().getByRole("button",{name:/Bajar/}).click();
+  await expect(rows.nth(1).locator("p")).toHaveText(original);
+  page.once("dialog",dialog=>dialog.accept());
+  await page.getByRole("button",{name:"Cancelar"}).click();
+  await expect(search).toBeVisible();
 });
 
 test("conflicto conserva entrada y respuesta perdida recupera recibo sin duplicación", async ({ page }) => {
@@ -85,7 +143,9 @@ test("conflicto conserva entrada y respuesta perdida recupera recibo sin duplica
   await page.getByLabel("Nombre", { exact: true }).fill("Edición antigua que se conserva"); await page.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("El registro cambió"); await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue("Edición antigua que se conserva");
   await page.screenshot({ path: `${screenshots}/conflicto.png`, fullPage: true });
+  page.once("dialog", dialog=>dialog.accept());
   await page.getByRole("button", { name: "Descartar cambios y cargar versión actual" }).click(); await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue("Producto de prueba H4");
+  await page.getByRole("button", {name:"Publicación", exact:true}).click();
   await page.route("**/administracion/carta", async (route) => { await route.fetch(); await route.abort("failed"); }, { times: 1 });
   await page.getByLabel("Disponibilidad").selectOption("available"); await page.getByRole("button", { name: "Guardar cambios", exact: true }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("No pudimos comprobar");
@@ -104,6 +164,7 @@ test("handler real rechaza archivos falsos y límites; subida, asociación y lim
   expect(huge.headers()["cache-control"]).toContain("no-store");
   const foreign = await page.request.post(endpoint, { headers: { Origin: "https://example.test" }, multipart: { itemId: item, uploadId: randomUUID(), file: { name: "test.png", mimeType: "image/png", buffer: photo } } }); expect(foreign.status()).toBe(403);
   await page.getByRole("button", { name: "Editar Producto de prueba H4", exact: true }).click();
+  await page.getByRole("button", {name:"Foto", exact:true}).click();
   await page.getByLabel("Seleccionar fotografía").setInputFiles({ name: "abstract-test.png", mimeType: "image/png", buffer: photo }); await page.getByLabel("La fotografía corresponde al producto y su uso está autorizado").check();
   await page.getByRole("button", { name: "Subir fotografía", exact: true }).click(); await expect(page.getByRole("status")).toContainText("Foto subida");
   const ref = JSON.parse(await page.evaluate(() => sessionStorage.getItem("fyb.catalog-media.v1")) ?? "{}"); paths.push(ref.imagePath);
@@ -119,7 +180,7 @@ test("handler real rechaza archivos falsos y límites; subida, asociación y lim
 });
 
 test("retirar y restaurar conserva UUID, imagen y precio sin reactivar publicación", async ({ page }) => {
-  await page.getByRole("button", { name: "Editar Producto de prueba H4", exact: true }).click(); await page.getByLabel("Motivo de la acción").fill("Retiro sintético para revisión"); await page.getByRole("button", { name: "Confirmar retiro", exact: true }).click();
+  await page.getByRole("button", { name: "Editar Producto de prueba H4", exact: true }).click(); await page.getByRole("button", {name:"Publicación", exact:true}).click(); await page.getByLabel("Motivo de la acción").fill("Retiro sintético para revisión"); await page.getByRole("button", { name: "Confirmar retiro", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Registro retirado"); await page.screenshot({ path: `${screenshots}/retirado.png`, fullPage: true });
   const before = (await staffPool.query("select image_path from public.catalog_items where id=$1", [item])).rows[0];
   const refused = await page.request.delete("/api/admin/catalog/images", { headers: { Origin: root }, data: { imagePath: before.image_path, operationId: randomUUID() } }); expect(refused.status()).toBe(409);

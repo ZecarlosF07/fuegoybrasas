@@ -14,7 +14,12 @@ export const priceFields = z.strictObject({ price_cents: money, verified: z.bool
 export const promotionFields = z.strictObject({ enabled: z.boolean(), starts_at: z.iso.datetime({ offset: true }).nullable(), ends_at: z.iso.datetime({ offset: true }).nullable(), weekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7).refine((days) => new Set(days).size === days.length).nullable(), previous_price_cents: money.nullable(), comparison_verified: z.boolean() });
 export const groupFields = z.strictObject({ name: text, min_choices: integer, max_choices: integer.min(1), active: z.boolean(), verified: z.boolean(), sort_order: integer });
 export const choiceFields = z.strictObject({ label: text, extra_price_cents: integer, available: z.boolean(), verified: z.boolean(), sort_order: integer });
-export const patchSchemas = { category: categoryFields.partial(), catalog_item: itemFields.partial(), catalog_price: priceFields.partial(), promotion: promotionFields.partial(), option_group: groupFields.partial(), option_choice: choiceFields.partial() };
+const itemKey = { id: z.uuid(), revision: integer.positive() };
+const batch = z.strictObject({ web_changes: z.array(z.union([
+  z.strictObject({ ...itemKey, price_cents: money }),
+  z.strictObject({ ...itemKey, sort_order: integer }),
+])).min(1).max(100) });
+export const patchSchemas = { category: categoryFields.partial(), catalog_item: z.union([itemFields.extend({ category_id: z.uuid() }).partial(), batch]), catalog_price: priceFields.partial(), promotion: promotionFields.partial(), option_group: groupFields.partial(), option_choice: choiceFields.partial() };
 export const createSchemas = { category: categoryFields, catalog_item: itemFields.extend({ category_id: z.uuid() }), catalog_price: priceFields.extend({ item_id: z.uuid(), mode: z.enum(["delivery", "pickup", "dine_in"]) }), promotion: promotionFields, option_group: groupFields.extend({ item_id: z.uuid() }), option_choice: choiceFields.extend({ group_id: z.uuid() }) };
 export const adminCatalogSchema = z.strictObject({
   categories: z.array(categoryFields.extend({ ...common, id: z.uuid() })),

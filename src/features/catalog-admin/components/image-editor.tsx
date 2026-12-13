@@ -42,13 +42,15 @@ export function ImageEditor({ itemId, actorUserId, currentPath, disabled, onAsso
     catch (failure) { setError({ code: "OPERATION_UNCERTAIN", message: failure instanceof Error ? failure.message : "No pudimos comprobar la operación. Conserva la referencia." }); }
     finally { running.current = false; onBusyChange(false); setPending(null); }
   }
-  async function upload() {
+  async function upload(associateNow: boolean) {
     await run("upload", async () => {
       const file = fileInput.current?.files?.[0];
       if (!file || !approved.current?.checked) throw new Error("Selecciona una foto y confirma que es del producto y está autorizada.");
       const journal = await prepareImageJournal(file, actorUserId, itemId, reference);
       writeMediaJournal(journal); setReference(journal);
-      await uploadImage(file, journal); setExists(true); setMessage("Foto subida. Todavía debes asociarla al producto.");
+      await uploadImage(file, journal); setExists(true);
+      if (associateNow) { await onAssociate(journal.imagePath); return; }
+      setMessage("Foto subida. Todavía debes asociarla al producto.");
     });
   }
   async function check() {
@@ -67,12 +69,13 @@ export function ImageEditor({ itemId, actorUserId, currentPath, disabled, onAsso
   const previewPath = reference?.itemId === itemId && exists ? reference.imagePath : currentPath;
   const imageUrl = previewPath ? `${getPublicEnvironment().NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/catalog-media/${previewPath}` : null;
   return <section className="space-y-4 border-t border-brand-border pt-6" aria-label="Fotografía del producto">
-    <h3 className="text-xl font-bold">Fotografía</h3><p className="text-brand-muted">JPEG, PNG o WebP, hasta 3 MiB y 4096 × 4096 píxeles. Subir una foto y asociarla son pasos separados.</p>
+    <h3 className="text-xl font-bold">Fotografía</h3><p className="text-brand-muted">JPEG, PNG o WebP, hasta 3 MiB y 4096 × 4096 píxeles. Puedes publicarla en la ficha o subirla para revisarla primero.</p>
     <FormFeedback error={error} message={message} />
     {imageUrl && <Image src={imageUrl} alt="Fotografía del producto en revisión" width={640} height={480} className="aspect-4/3 h-auto w-full rounded-card object-contain" />}
     <label htmlFor="product-photo" className="block font-semibold">Seleccionar fotografía</label><input ref={fileInput} id="product-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={isBusy} className="min-h-12 w-full rounded-field border border-brand-control-border p-3 text-base focus-visible:outline-2 focus-visible:outline-brand-action" />
     <CheckboxField ref={approved} id="photo-approved" label="La fotografía corresponde al producto y su uso está autorizado" disabled={isBusy} />
-    <Button onClick={upload} disabled={isBusy || Boolean(reference?.cleanupId)} aria-busy={pending === "upload"}>{pending === "upload" ? "Subiendo fotografía…" : reference ? "Reintentar la misma subida" : "Subir fotografía"}</Button>
+    <Button onClick={()=>upload(true)} disabled={isBusy || Boolean(reference)}>Subir y asociar foto</Button>
+    <Button variant="secondary" onClick={()=>upload(false)} disabled={isBusy || Boolean(reference?.cleanupId)} aria-busy={pending === "upload"}>{pending === "upload" ? "Subiendo fotografía…" : reference ? "Reintentar la misma subida" : "Subir fotografía"}</Button>
     {reference && <div className="space-y-4 rounded-field border border-brand-control-border p-4"><p className="break-all">Referencia pendiente: {reference.imagePath}</p>
       {reference.itemId !== itemId && <p>Esta referencia pertenece a otro producto. Comprueba su estado o completa su limpieza antes de subir otra.</p>}
       <div className="flex flex-wrap gap-3"><Button variant="secondary" onClick={check} disabled={isBusy} aria-busy={pending === "check"}>{pending === "check" ? "Comprobando subida…" : "Comprobar subida"}</Button>

@@ -15,6 +15,7 @@ export function SignOut({ audience = "staff", variant = "secondary" }: SignOutPr
     if (!result.ok) return failure({ code: result.error.code, message: result.error.message }, result.requestId);
     // Datos privados solamente; el pedido invitado permanece en su almacenamiento propio.
     if (audience === "staff") {
+      for (const key of Object.keys(sessionStorage).filter(key=>key.startsWith("fyb.item."))) sessionStorage.removeItem(key);
       sessionStorage.removeItem(STAFF_JOURNAL_KEY);
       sessionStorage.removeItem(CATALOG_JOURNAL_KEY);
       sessionStorage.removeItem(MEDIA_JOURNAL_KEY);
@@ -23,5 +24,5 @@ export function SignOut({ audience = "staff", variant = "secondary" }: SignOutPr
     window.location.replace(audience === "customer" ? "/" : "/personal/acceso");
     return success(undefined, result.requestId);
   }
-  return <AsyncButton action={signOut} label="Cerrar sesión" pendingLabel="Cerrando sesión…" variant={variant} />;
+  return <AsyncButton className={audience==="staff" ? "max-sm:px-2 max-sm:text-sm" : undefined} action={signOut} label="Cerrar sesión" pendingLabel="Cerrando sesión…" variant={variant} />;
 }

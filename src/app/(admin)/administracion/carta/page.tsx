@@ -6,10 +6,12 @@ import { requireStaffPage } from "@/features/staff/server/access";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Administrar carta | Fuego y Brasas", robots: { index: false, follow: false } };
 
-export default async function AdminCatalogPage() {
+export default async function AdminCatalogPage({ searchParams }: PageProps<"/administracion/carta">) {
   const access = await requireStaffPage(true);
   if (!access.ok) return <AccessDenied message={access.error.message} />;
   const catalog = await getAdminCatalogAction(true);
   if (!catalog.ok) return <AccessDenied message={catalog.error.message} />;
-  return <AdminCatalogPanel initial={catalog.data} actorUserId={access.data.authUserId} />;
+  const { ver } = await searchParams;
+  const section = typeof ver === "string" ? ver : "productos";
+  return <AdminCatalogPanel section={section} key={section} initial={catalog.data} actorUserId={access.data.authUserId} />;
 }

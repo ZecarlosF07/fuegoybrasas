@@ -1,5 +1,7 @@
 # 05. Contratos, validaciones y operaciones
 
+**13/12/2026.** La [ampliación de H4](26-panel-y-mantenimiento.md) permite cambiar la categoría de un producto y confirmar precios web u orden por lote con control de revisión.
+
 **12/12/2026.** El [estado vigente](25-estado-vigente-y-operacion.md) actualiza las descripciones anteriores de tarjeta, WhatsApp, medición, navegación y recuperación. Las comprobaciones históricas conservan su fecha.
 
 **Actualización 22/10 — DC-27:** [pedido solo de platos](22-catalogo-y-pedido-solo-platos.md) retira modalidad, zona y datos logísticos del pedido público. La validación acepta estrictamente `{lines}` y devuelve `totals={subtotalCents}`; no devuelve cargos, total logístico, pago, zona ni modalidad. Se preservan límites, revisión, disponibilidad, opciones, errores y caducidad de sesenta segundos. La información de modalidad de `CatalogDTO` sigue siendo fuente interna de precios: la interfaz solo resuelve un precio si todos los publicados coinciden o existe uno; ante discrepancias exige confirmación y no admite la línea. Esta actualización sustituye las selecciones/cálculos históricos de las secciones 3–4 de abajo. El ejemplo vigente es «Hola, Fuego y Brasas. Quisiera pedir:», líneas canónicas, subtotal, indicaciones opcionales y «Coordinamos la entrega y el costo de envío por este chat.». Nombre, dirección, referencia, modalidad y pago ya no se solicitan ni se envían. Véase el documento 22 para la compatibilidad de borradores.
