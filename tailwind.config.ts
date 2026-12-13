@@ -54,8 +54,12 @@ const config = {
           from: { opacity: "0.55", transform: "scaleX(0.15)" },
           to: { opacity: "1", transform: "scaleX(1)" },
         },
+        "hero-scroll": {
+          from: { transform: "translateY(0) rotate(0)" },
+          to: { transform: "translateY(-10%) rotate(-5deg)" },
+        },
         "hero-arrival": {
-          from: { transform: "scale(1.07)" },
+          from: { transform: "translateY(24px) scale(0.9) rotate(4deg)" },
           to: { transform: "scale(1)" },
         },
       },
@@ -65,6 +69,7 @@ const config = {
         "title-reveal": `title-reveal 600ms ${decelerate} both`,
         "dish-reveal": `dish-reveal 400ms ${decelerate} both`,
         "category-line": `category-line 420ms ${decelerate} both`,
+        "hero-scroll": "hero-scroll linear both",
         "hero-arrival": `hero-arrival 840ms ${decelerate} both`,
       },
     },

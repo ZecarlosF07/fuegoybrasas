@@ -9,7 +9,7 @@
 - [Norkys](https://norkys.pe/): portada de campañas, bloque de productos con precios, categorías y pie. No se toma su etiqueta de popularidad como prueba de ventas de este negocio.
 - [La Leña](https://www.lalena.com.pe/): su contenido público consultado prioriza «Ordenar», acceso y secciones institucionales; no demuestra que su inicio tenga el mismo catálogo que los otros sitios.
 
-Los referentes comparten accesos claros a comida y pedido, pero no una estructura idéntica. Se adopta una portada estática breve con foto amplia, seguida de categorías y productos/promociones reales. Se elimina el bloque duplicado de tres accesos fotográficos antes de la carta para acercar los platos al inicio. Sin carrusel automático, ubicación obligatoria o checkout logístico.
+Los referentes comparten accesos claros a comida y pedido, pero no una estructura idéntica. Se adopta una portada con movimiento opcional y foto amplia, seguida de categorías y productos/promociones reales. Se elimina el bloque duplicado de tres accesos fotográficos antes de la carta para acercar los platos al inicio. Sin carrusel automático, ubicación obligatoria o checkout logístico.
 
 ## Identidad y componentes compartidos
 

@@ -210,15 +210,15 @@ test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al p
   await order(page); await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 
-test("la portada permite agregar aunque fallen las estadísticas y la carta muestra el primer precio y acción", async ({ page }) => {
+test("se puede agregar desde la carta aunque fallen las estadísticas y la carta muestra el primer precio y acción", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/cart/activity", (route) => route.abort());
   await page.goto("/");
-  const promo = page.getByRole("region", { name: "Promoción destacada" });
-  const add = promo.getByRole("button", { name: /^Agregar promoción/ });
+  await expect(page.getByRole("region", { name: "Promoción destacada" })).toHaveCount(0);
+  const action = page.getByRole("link", { name: "Ver la carta", exact: true });
   for (const width of [320, 360, 768, 1280, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(add).toBeInViewport({ ratio: 1 });
+    await expect(action).toBeInViewport({ ratio: 1 });
     await expect.poll(() => page.locator("[data-hero-photo] img").evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `${screenshots}/portada-${width}.png`, animations: "disabled" });
@@ -228,7 +228,7 @@ test("la portada permite agregar aunque fallen las estadísticas y la carta mues
   await expect(first.getByText(/^S\//).first()).toBeInViewport({ ratio: 1 });
   await expect(first.getByRole("button")).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: `${screenshots}/carta-390.png`, animations: "disabled" });
-  await add.click();
+  await page.locator("#carta article").getByRole("button", { name: /^Agregar / }).first().click();
   await expect(page.getByRole("complementary", { name: "Resumen del pedido" })).toBeVisible();
 });
 

@@ -10,11 +10,11 @@ for (const width of VIEWPORT_WIDTHS) {
   test(`base visual a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos vemos en la mesa.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hoy toca pollito.");
     await expect(page.getByText("Pollo a la brasa, mostritos, alitas y platos criollos en Parcona.")).toBeVisible();
-    const heroImage = page.getByRole("img", { name: /Imagen referencial de una mesa/ });
+    const heroImage = page.getByRole("img", { name: /Imagen referencial de pollo a la brasa con papas fritas/ });
     await expect(heroImage).toBeVisible();
-    const asset = width >= 768 ? "hero-mesa-centro-escritorio" : "hero-mesa-centro-movil";
+    const asset = "hero-pollo-a-la-brasa";
     await expect.poll(() => heroImage.evaluate((element, expectedAsset) => element instanceof HTMLImageElement && element.currentSrc.includes(expectedAsset) && element.naturalWidth > 0, asset)).toBe(true);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -59,6 +59,7 @@ test("reflujo equivalente a zoom 200% y 400%; movimiento reducido", async ({ pag
     await expect(page.getByRole("link", { name: "Ver carta", exact: true })).toBeVisible();
     await expect(page.locator("[data-image-loaded]")).toHaveAttribute("data-image-loaded", "true");
     await expect(page.locator("[data-hero-photo]")).toHaveCSS("animation-name", "none");
+    await expect(page.locator("[data-hero-scroll]")).toHaveCSS("animation-name", "none");
     for (const line of await page.locator("[data-hero-title-line]").all()) await expect(line).toHaveCSS("animation-name", "none");
   }
   await page.screenshot({ path: `${EVIDENCE_DIR}/reflujo-320.png`, fullPage: true });
@@ -99,11 +100,17 @@ test("el banner llega a ambos bordes en pantallas anchas y anima una vez", async
   await expect(photo).toHaveCSS("animation-name", "hero-arrival");
   await expect(photo).toHaveCSS("animation-iteration-count", "1");
   await expect(photo).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
-  const frame = await photo.boundingBox();
+  const frame = await page.locator('section[aria-labelledby="bienvenida-titulo"]').boundingBox();
+  expect(frame?.height).toBeGreaterThan(600);
+  await expect(page.locator('section[aria-labelledby="bienvenida-titulo"] + #carta')).toHaveCount(1);
   const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
   expect(frame?.x).toBe(0);
   expect(frame?.width).toBe(viewportWidth);
   await page.screenshot({ path: `${EVIDENCE_DIR}/inicio-1920.png` });
+  const scene = page.locator("[data-hero-scroll]");
+  const initial = await scene.evaluate((element) => getComputedStyle(element).transform);
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect.poll(() => scene.evaluate((element) => getComputedStyle(element).transform)).not.toBe(initial);
 });
 
 test("la respuesta pública no contiene la clave secreta", async ({ page }) => {

@@ -5,7 +5,7 @@
 ## Carta, pedido y cobro
 
 - El invitado busca por nombre, ingredientes o porción. Se equiparan las fracciones de cuarto, medio y octavo con sus nombres y glifos. Al volver se conservan categoría y búsqueda y se enfoca el plato, o la carta si dejó de existir.
-- La portada selecciona la primera promoción disponible con precio único del catálogo publicado. Las opciones obligatorias se resuelven en ficha. El Mostrito de ⅛ y el pollo entero permiten comparar con la otra opción disponible. No se presume equivalencia ni descuento. Se mantienen céntimos PEN.
+- La portada enlaza directamente con la carta y la ubicación del local. Las promociones aparecen en la carta. Las opciones obligatorias se resuelven en ficha. El Mostrito de ⅛ y el pollo entero permiten comparar con la otra opción disponible. No se presume equivalencia ni descuento. Se mantienen céntimos PEN.
 - En horario cerrado se puede editar el borrador. El horario confirmado de Lima se actualiza al cambiar de minuto y recuperar foco. La pausa del negocio tiene prioridad. El servidor revalida antes de abrir WhatsApp.
 - Las antiguas rutas de datos y continuación redirigen a `/pedido`. La preferencia de pago es opcional. El envío y el pago se coordinan en el chat. No se cobra en la web ni se solicita dirección. Abrir el chat no acredita envío ni venta.
 - `POST /api/cart/validate` recibe líneas comerciales. Las indicaciones y preferencia de pago se incluyen en el mensaje local. Los pedidos largos permiten copiar el texto con revisión vigente. Si el portapapeles falla se conserva la selección manual.

@@ -20,8 +20,8 @@ it("recuperación consulta /api/catalog sin caché y bloquea doble ejecución", 
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith("/api/catalog", { cache: "no-store", signal: expect.any(AbortSignal) });
   await act(async () => deferred.resolve(new Response(JSON.stringify({ ok: true, data: catalogFixture }))));
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nos vemos en la mesa.");
-  expect(screen.queryByRole("link", { name: "Cómo llegar al local" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Hoy toca pollito.");
+  expect(screen.queryByRole("link", { name: "Cómo llegar" })).not.toBeInTheDocument();
 });
 
 it("error explícito conserva reintento y recuperación de detalle mantiene su producto", async () => {
@@ -43,7 +43,7 @@ it("snapshot vacío presenta el estado vacío y no simula productos", async () =
   render(<CartProvider><CatalogRecovery message="Servicio temporalmente no disponible" /></CartProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
   expect(await screen.findByText("Estamos preparando nuestra carta.")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Cómo llegar al local" })).toHaveAttribute("href", "#visitanos");
+  expect(screen.getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", "#visitanos");
   expect(screen.getByRole("link", { name: "Cómo llegar en Google Maps" })).toHaveAttribute("href", data.configuration.mapsUrl);
   expect(screen.queryByRole("navigation", { name: "Categorías de la carta" })).not.toBeInTheDocument();
 });

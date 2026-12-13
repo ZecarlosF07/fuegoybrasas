@@ -69,11 +69,11 @@ Se usa `next/font/local`, variables y `display: swap`, según la guía instalada
 
 El objetivo táctil amplía el mínimo previo del diseño; no se atribuye como medida literal de WCAG. MVP sin selector de modo oscuro. Tablas privadas pueden convertirse en fichas o tener scroll explícito dentro de su contenedor si necesitan comparación bidimensional; la página no desborda. No ocultar acciones o inclusiones esenciales para encajar.
 
-Encabezado compacto: sello/nombre, carta y acceso secundario a tarjeta. Paneles tienen navegación del rol. Una promoción destacada apta según contrato; si no existe se omite. Llegar a comida y acción sin una introducción de marca que ocupe toda la pantalla.
+Encabezado compacto: sello/nombre, carta y acceso secundario a tarjeta. Paneles tienen navegación del rol. Mostrar promociones solo en la carta y las fichas correspondientes. Llegar a comida y acción sin una introducción de marca que ocupe toda la pantalla.
 
 ## 5. Fotografías, motivos, iconos y movimiento
 
-- Fotos en caja 4:3 con espacio reservado. `contain` para platos/combos completos que perderían inclusiones; `cover` solo con encuadre revisado que conserve porción. Destacado estático, sin carrusel automático.
+- Fotos en caja 4:3 con espacio reservado. `contain` para platos/combos completos que perderían inclusiones; `cover` solo con encuadre revisado que conserve porción. En la portada, destacar el plato completo con movimiento vinculado al desplazamiento y al puntero. Respetar la preferencia de movimiento reducido y evitar carruseles automáticos.
 - Luz cálida, aspecto natural del alimento, fondo simple y escala coherente. Evitar filtros artificiales, saturación extrema o vapor/llamas añadidos.
 - Foto ausente: caja neutra, icono decorativo y «Foto próximamente»; nombre, porción, contenido, precio y acción siguen presentes. No sustituir con platos competidores o imágenes generadas como prueba de la porción.
 - No usar afiches completos ni capturas de WhatsApp como tarjetas. Precios y contenidos son texto actualizado. Registrar procedencia de recursos del negocio; no reutilizar assets competidores.
@@ -146,7 +146,7 @@ PT-09 parcialmente aclarado por Facebook confirmado: faltan originales del sello
 
 ## 10. Patrones de navegación heredados de DC-28
 
-Cabecera compartida con sello, nombre y navegación activa subrayada. Inicio con foto principal estática y texto breve, categorías visibles y promociones reales/carta, sin duplicar tres tarjetas de acceso antes del menú. El usuario llega a platos sin ubicación, registro ni modalidad obligatoria. Footer neutro con accesos a información y personal.
+Cabecera compartida con sello, nombre y navegación activa subrayada. Inicio con plato protagonista y texto breve, categorías visibles y promociones reales/carta, sin duplicar tres tarjetas de acceso antes del menú. El usuario llega a platos sin ubicación, registro ni modalidad obligatoria. Footer neutro con accesos a información y personal.
 
 Panel privado: navegación por rol lateral en escritorio y menú desplegable explícito en móvil, con Escape y retorno de foco, manteniendo permisos y rutas. Tarjeta: diez posiciones 5 × 2, indicadores y texto de progreso y premios independientes. Sellos decorativos no son botones; su tamaño se adapta sin exigirles el objetivo táctil de controles.
 
@@ -158,7 +158,7 @@ Evidencia de DC-28: [revisión y publicación del 24/10](../../docs/implementaci
 
 ## 11. Revisión del 12 de diciembre de 2026
 
-La versión 1.2 compacta la cabecera y la portada. Se destaca una promoción con precio, porción y acción. Los accesos por ocasión nombran el plato y su precio. La carta agrupa precio y título, reserva un espacio compacto cuando falta la foto y devuelve el foco al plato de origen. La aprobación y publicación de octubre corresponden a la versión anterior.
+La portada usa una composición amplia a dos columnas en escritorio y apilada en móvil. La carta sigue inmediatamente al titular, el plato y las acciones, sin franja promocional ni accesos por ocasión. La carta agrupa precio y título, reserva un espacio compacto cuando falta la foto y devuelve el foco al plato de origen. La aprobación y publicación de octubre corresponden a la versión anterior.
 
 ## 12. Identidad oficial 07 · Rótulo de pollería
 

@@ -1,38 +1,29 @@
 "use client";
 
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import { useCallback, useState } from "react";
 
-import { CATALOG_HERO_TABLE, CATALOG_HERO_TABLE_WIDE } from "../media";
-
-const IMAGE_ALT = "Imagen referencial de una mesa con pollo a la brasa, lomo saltado y alitas";
-const { props: mobileImage } = getImageProps({
-  alt: IMAGE_ALT, src: CATALOG_HERO_TABLE, width: 768, height: 1152, sizes: "100vw", fetchPriority: "high",
-});
-const { props: desktopImage } = getImageProps({
-  alt: IMAGE_ALT, src: CATALOG_HERO_TABLE_WIDE, width: 1536, height: 1024, sizes: "100vw", fetchPriority: "high",
-});
-
 export function CatalogHeroScene() {
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const markCachedImage = useCallback((image: HTMLImageElement | null) => {
-    if (image?.complete && image.naturalWidth > 0) setImageLoaded(true);
+  const [loaded, setLoaded] = useState(false);
+  const markCached = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) setLoaded(true);
   }, []);
 
   return (
-    <figure data-image-loaded={imageLoaded} className="group absolute inset-0 overflow-hidden bg-brand-action-hover">
-      <picture data-hero-photo className="absolute inset-0 block motion-safe:scale-[1.07] motion-safe:group-data-[image-loaded=true]:scale-100 motion-safe:group-data-[image-loaded=true]:animate-hero-arrival">
-        <source media="(min-width: 48rem)" srcSet={desktopImage.srcSet} sizes={desktopImage.sizes} />
-        {/* Next.js supplies the optimized image props for this art-directed picture. */}
-        <img
-          {...mobileImage}
-          alt={IMAGE_ALT}
-          ref={markCachedImage}
-          onLoad={() => setImageLoaded(true)}
-          className="size-full object-cover object-[center_18%] md:object-center"
-        />
-      </picture>
-      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-brand-action-hover/85 via-brand-ink/35 to-transparent md:bg-radial-[ellipse_at_center] md:from-brand-ink/55 md:via-brand-ink/30 md:to-transparent" />
+    <figure data-image-loaded={loaded} className="group relative mx-auto aspect-4/3 w-[min(84vw,34svh)] md:col-start-2 md:row-start-1 md:w-full">
+      <div aria-hidden="true" className="absolute top-1/2 left-1/2 aspect-square w-[115%] -translate-1/2 rounded-full bg-radial from-brand-primary/60 via-brand-primary/15 to-transparent to-70%" />
+      <div data-hero-scroll className="absolute inset-0 motion-safe:supports-[animation-timeline:view()]:animate-hero-scroll motion-safe:supports-[animation-timeline:view()]:[animation-timeline:view()] motion-safe:supports-[animation-timeline:view()]:[animation-range:exit_0%_exit_100%]">
+        <svg aria-hidden="true" viewBox="0 0 400 300" className="absolute inset-0 size-full overflow-visible fill-brand-primary">
+          <path d="M28 84 -6 71Q-11 63 -2 62ZM36 68 8 41Q6 33 15 35ZM46 50 34 17Q36 9 43 15Z" />
+          <path d="M354 230 389 246Q395 255 384 254ZM340 244 362 279Q359 287 353 282ZM323 254 330 288Q326 296 321 291Z" />
+        </svg>
+        <div data-hero-photo className="absolute inset-0 motion-safe:group-data-[image-loaded=true]:animate-hero-arrival">
+          <Image src="/images/menu/hero-pollo-a-la-brasa.webp" alt="Imagen referencial de pollo a la brasa con papas fritas"
+            fill sizes="(min-width: 1200px) 640px, (min-width: 768px) 55vw, 84vw" loading="eager" fetchPriority="high"
+            ref={markCached} onLoad={() => setLoaded(true)}
+            className="object-contain drop-shadow-2xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105" />
+        </div>
+      </div>
     </figure>
   );
 }
