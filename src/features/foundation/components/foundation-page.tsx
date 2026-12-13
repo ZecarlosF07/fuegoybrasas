@@ -10,7 +10,7 @@ export function FoundationPage() {
         <span className="text-sm text-brand-muted">Pollería · Carnes · Boxes</span>
       </header>
       <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col justify-center gap-6 py-16 focus:outline-none">
-        <div aria-hidden="true" className="h-1 w-12 rounded-full bg-brand-gold" />
+        <div aria-hidden="true" className="h-1 w-12 rounded-full bg-brand-primary" />
         <p className="font-semibold text-brand-action">Fuego y Brasas</p>
         <h1 className="max-w-2xl text-balance font-brand text-brand-mobile font-bold md:text-brand-desktop">
           Sabor que une,<br />momentos que quedan.

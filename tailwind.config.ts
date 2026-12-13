@@ -2,30 +2,34 @@ import type { Config } from "tailwindcss";
 
 const decelerate = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-// Valores de ejecución del sistema canónico: .agents/brand/sistema-visual.md.
-const config: Config = {
+// Identidad 07. Valores únicos del tema. Roles y patrones en .agents/brand/sistema-visual.md.
+const surface = "#FFFFFF";
+const ink = "#291A16";
+const config = {
   theme: {
     extend: {
       colors: {
         payment: { yape: "#742384" },
         brand: {
-          bg: "#FFFFFF", surface: "#FFFFFF", ink: "#171717", muted: "#5C5C5C",
-          action: "#98251F", "action-hover": "#7D201A", fire: "#E56A16",
-          primary: "#FFC400", "primary-hover": "#E6AD00", "on-primary": "#171717", "primary-border": "#966000",
-          gold: "#FFC400", "gold-ink": "#98251F", border: "#E5E5E5", subtle: "#F5F5F5",
-          "control-border": "#808080", success: "#247044", danger: "#B42318", info: "#275F83",
+          bg: surface, surface, ink, muted: "#67544C",
+          action: "#A51D19", "action-hover": "#801612",
+          primary: "#FFBF26", "primary-hover": "#F2A918", "on-primary": ink, "primary-border": "#915400",
+          border: "#EADFD9", subtle: "#FBF6F2",
+          "control-border": "#89746A", success: "#247044", danger: "#B42318", info: "#275F83",
         },
       },
       fontFamily: {
-        brand: ["var(--font-fraunces)", "Georgia", "serif"],
-        ui: ["var(--font-manrope)", "system-ui", "sans-serif"],
+        brand: ["var(--font-lilita)", "Arial Black", "sans-serif"],
+        ui: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
       },
       fontSize: {
+        "campaign": ["clamp(2.625rem, 12vw, 3.5rem)", "0.96"],
+        "campaign-wide": ["clamp(3.25rem, 5.8vw, 5.5rem)", "0.95"],
         "brand-mobile": ["2rem", "2.375rem"], "brand-desktop": ["3rem", "3.5rem"],
         "section-mobile": ["1.5rem", "1.875rem"], "section-desktop": ["2rem", "2.5rem"],
         product: ["1.125rem", "1.625rem"],
       },
-      borderRadius: { button: "10px", card: "12px", field: "8px" },
+      borderRadius: { button: "14px", card: "16px", field: "8px" },
       maxWidth: { content: "1200px" },
       transitionDuration: { feedback: "150ms", panel: "220ms" },
       keyframes: {
@@ -65,5 +69,5 @@ const config: Config = {
       },
     },
   },
-};
+} satisfies Config;
 export default config;

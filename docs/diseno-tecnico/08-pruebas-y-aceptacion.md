@@ -1,5 +1,7 @@
 # 08. Pruebas, trazabilidad y aceptación
 
+**12/12/2026.** El [estado vigente](25-estado-vigente-y-operacion.md) actualiza las descripciones anteriores de tarjeta, WhatsApp, medición, navegación y recuperación. Las comprobaciones históricas conservan su fecha.
+
 **Actualización DC-22, 13/10/2026:** [personal sin MFA](19-acceso-del-personal-sin-mfa.md) sustituye los requisitos de segundo factor, enrolamiento y AAL2 de este documento. Acceso con correo/contraseña, cuenta activa y rol vigente; cliente sin SMS. Evidencia histórica conserva las reglas comprobadas en su fecha.
 
 **Actualización del 10/10/2026:** [acceso privado sin SMS](16-acceso-a-tarjeta-sin-sms.md) sustituye OTP/phone_change e identidad telefónica del cliente; El acceso actual del personal se define en DC-22.

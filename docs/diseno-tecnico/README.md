@@ -1,10 +1,14 @@
 # Fuego y Brasas — Diseño técnico
 
+**Identidad oficial aprobada el 12/12/2026.** [Rótulo de pollería, identidad 07](../marca/manual-propuesto-07-rotulo.md) y [sistema visual 1.3](../../.agents/brand/sistema-visual.md). Sin cambios comerciales.
+
+**12/12/2026.** El [estado vigente](25-estado-vigente-y-operacion.md) actualiza las descripciones anteriores de tarjeta, WhatsApp, medición, navegación y recuperación. Las comprobaciones históricas conservan su fecha.
+
 **Revisión del 6 de diciembre de 2026.** [Auditoría UX de la web pública y los módulos privados](../implementacion/auditoria-ux-2026-12-06.md) y [mejora del módulo de ubicación](22-catalogo-y-pedido-solo-platos.md#diseño-y-marca).
 
 **Actualización DC-28, 24/10:** [revisión integral UX/UI y marca](23-renovacion-ux-ui-y-marca.md). Propuesta 06 aprobada, implementada y publicada; [comprobaciones y límites](../implementacion/evidencia/h8/renovacion-ux-ui-2026-10-24/README.md). Los estados pendientes de aprobación de marca del 22/10 son antecedentes.
 
-**Actualización DC-27, 22/10:** [catálogo y pedido solo de platos](22-catalogo-y-pedido-solo-platos.md): sin modalidad ni datos logísticos en la web; subtotal de productos y coordinación por WhatsApp. Comprobado en local, todavía sin verificar su publicación. Marca: amarillo aceptado y rojo de la [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) pendiente de aprobación.
+**Actualización DC-27, 22/10:** [catálogo y pedido solo de platos](22-catalogo-y-pedido-solo-platos.md): sin modalidad ni datos logísticos en la web; subtotal de productos y coordinación por WhatsApp. Comprobado en local, todavía sin verificar su publicación.
 
 **Actualización DC-26, 22/10:** [aprobación y activación de tarjeta](21-aprobacion-y-activacion-tarjeta.md).
 
@@ -142,7 +146,7 @@ DT-11 permite preparar la implementación, pero no autorizan contratar servicios
 | PT-06 | Costo completo del premio; PD-10. | Fidelización, operación. | Activar públicamente fidelización; no bloquea construirla. |
 | PT-07 | **Comprobación automática cerrada el 11/10:** migración remota y reconstrucción, integración/pgTAP/navegador aislados aprobados. Proveedor/presupuesto SMS retirados por DC-11. [Evidencia](../implementacion/evidencia/h6/acceso-sin-sms/README.md). | Seguridad, operación y pruebas. | Acceso privado automáticamente probado; aceptación H6 todavía exige revisión humana de Narrador/zoom. |
 | PT-08 | Personas reales autorizadas y procedimientos de recuperación de acceso del personal pendientes. Recuperación de tarjeta presencial y contingencia aprobadas por DC-14, implementadas/probadas. | Seguridad y operación; diseños 16/17 y evidencia H7. | Preparación para operación pública; teléfono solo sigue sin ser prueba. |
-| PT-09 | Facebook oficial confirmado por el propietario; siguen pendientes originales de logo/fotos, variantes aprobadas y procedencia/autorización de recursos; PD-13 parcialmente aclarado. | Frontend, Storage, identidad visual. | Presentación definitiva de marca; las fotos ausentes tienen fallback. La paleta de interfaz es una propuesta, no un manual oficial entregado. |
+| PT-09 | Facebook oficial confirmado por el propietario; siguen pendientes originales de logo/fotos, variantes aprobadas y procedencia/autorización de recursos; PD-13 parcialmente aclarado. | Frontend, Storage, identidad visual. | Presentación definitiva de marca; las fotos ausentes tienen fallback. La identidad de interfaz está aprobada. |
 | PT-10 | Roberto Fuentes designado para WhatsApp; recepción/atención real pendiente de piloto. | Operación. | No inferir recepción/venta desde apertura del enlace. |
 | PT-11 | Condiciones del programa, aviso de datos y plazos de conservación; DC-15 excluye baja de clientes. | Seguridad y operación. | Lanzamiento de fidelización. No se fijan plazos legales ni purgas por suposición. |
 | PT-12 | GitHub confirmado; propietario importará en Vercel tras push. URL, variables/callbacks y respaldo contratado pendientes. | Operación. | Despliegue/activación; preparación de CI y ensayo aislado disponibles. |

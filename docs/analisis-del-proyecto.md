@@ -263,7 +263,7 @@ La experiencia debe optimizar apetito, claridad y rapidez. La interfaz mostrará
 - Mantener el contenido y la posición al volver a la carta.
 - Reservar espacio para la barra inferior; no debe cubrir productos, errores ni botones.
 - Permitir navegación por teclado, foco visible, lectura asistida, ampliación de texto y reducción de movimiento.
-- No depender solo del color para explicar error, agotado, descuento o sello obtenido.
+- Identificar errores, productos agotados, descuentos y sellos obtenidos mediante texto y señales visuales.
 - Evitar desplazamiento horizontal de la página. El selector de categorías puede desplazarse de forma controlada y mostrar que hay más opciones.
 - Mantener el pedido utilizable aunque falte una fotografía o la tarjeta esté temporalmente indisponible.
 
@@ -280,19 +280,17 @@ Los precios y los espacios para fotos no deben desplazarse mientras el cliente i
 | Elemento | Dirección propuesta |
 | --- | --- |
 | Jerarquía | Comida, nombre, porción, precio y acción dominan la compra. Logotipo, etiquetas y contenidos institucionales tienen un peso menor. |
-| Fondo principal | Crema o blanco cálido, con texto oscuro y espacio suficiente entre productos. |
-| Zonas de marca | Carbón en encabezados o cierres seleccionados, sin convertir toda la experiencia de compra en una superficie oscura. |
-| Acentos | Naranja fuego para acciones destacadas cuando permita contraste; rojo oscuro para énfasis comercial; dorado para detalles de marca. El dorado claro no se usa como texto de lectura sobre crema. |
+| Identidad | Aplicar los roles del [sistema visual](../.agents/brand/sistema-visual.md) en toda la experiencia de compra. |
 | Fotografía | Platos reconocibles, luz cálida controlada, presentación consistente y porciones reales. Los acompañamientos de la foto deben corresponder a lo incluido. |
-| Tipografía | Una familia legible de formas sencillas para nombres, precios, botones y formularios. Una tipografía de mayor carácter puede reservarse para títulos breves de marca; las letras manuscritas de los anuncios no se trasladan a las instrucciones de compra. |
+| Tipografía | Seguir la jerarquía del sistema visual para distinguir titulares, nombres de platos e información de compra. |
 | Botones | Acción principal sólida y con texto explícito; acciones secundarias con menor peso visual. Editar y eliminar no compiten con continuar. El estado deshabilitado se explica cuando hay una condición que resolver. |
 | Tarjetas | Superficie clara, agrupación limpia, bordes discretos y esquinas moderadas. Las inclusiones se leen sin abrir otro anuncio ni ampliar la imagen. |
 | Carrito | Las cantidades e importes predominan sobre las fotografías. Los controles de edición se mantienen en posiciones consistentes. |
-| Tarjeta de sellos | Diez posiciones visuales acompañadas por el progreso escrito. El premio disponible se distingue mediante texto y un estado visible, no solo por un cambio de color. |
+| Tarjeta de sellos | Diez posiciones visuales acompañadas por el progreso escrito. El premio disponible se distingue mediante texto y un estado visible. |
 | Equilibrio rústico y moderno | El carácter de brasas vive en la marca, las fotos y los acentos. Las texturas de madera, humo y llamas se limitan a elementos decorativos secundarios. |
 | Movimiento e iconos | Feedback breve para agregado o sello confirmado, sin animaciones que retrasen acciones. Iconos consistentes acompañados por nombres; los emojis no sustituyen los controles esenciales. |
 
-No se definen códigos HEX, fuentes comerciales concretas ni archivos finales de diseño. La elección visual debe verificarse con fotos y logotipo oficiales, y con los criterios de lectura y contraste anteriores.
+Verificar la lectura y el contraste con las fotografías y el logotipo utilizados en la interfaz.
 
 ## 9. Arquitectura de información y sitemap funcional
 
@@ -740,7 +738,7 @@ Antes de publicar deben definirse las condiciones de participación, el tratamie
 
 ## 20. Wireframes textuales de las vistas
 
-Las siguientes descripciones definen jerarquía, contenido y acciones. Son wireframes de producto; no especifican componentes, colores exactos ni rutas técnicas.
+Las siguientes descripciones definen jerarquía, contenido y acciones. Son wireframes de producto; no especifican componentes ni rutas técnicas.
 
 ### W01. Inicio y carta comprable
 
@@ -922,7 +920,7 @@ Las solicitudes de cambios o sustituciones realizadas después de enviar el mens
 | CA-31 | Un canje gratuito sin nueva compra pagada no acredita otro sello. |
 | CA-32 | Un premio agotado no se consume; tras canjear uno disponible se conserva el progreso del siguiente ciclo. |
 | CA-33 | Una corrección autorizada conserva motivo y responsable; un premio ya entregado se trata como incidencia, sin borrar el hecho del canje. |
-| CA-34 | Textos y controles funcionan con teclado, foco visible y lectura asistida; los estados no dependen únicamente del color. |
+| CA-34 | Textos y controles funcionan con teclado, foco visible y lectura asistida; los estados incluyen texto y señales visuales. |
 | CA-35 | La barra inferior no tapa botones ni errores en pantallas móviles; las fotos ausentes no impiden comprar. |
 | CA-36 | No se publican horarios, ubicación, medios de pago, precios por modalidad ni opciones todavía no confirmados. |
 

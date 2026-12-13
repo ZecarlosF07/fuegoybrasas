@@ -4,7 +4,7 @@ import type { CardProps } from "../types/loyalty";
 export function CardSummary({ card }: CardProps) {
   const remaining = card.target - card.progress;
   return <section className="space-y-6 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6" aria-label="Progreso y premios de la tarjeta">
-    <div><p className="text-sm font-semibold text-brand-gold-ink">Fuego y Brasas</p><h2 className="mt-2 font-brand text-3xl font-bold">{card.displayName}</h2><p className="mt-2 text-brand-muted">{card.phoneMasked ?? "Identidad en revisión"}</p></div>
+    <div><p className="text-sm font-semibold text-brand-action">Fuego y Brasas</p><h2 className="mt-2 font-brand text-3xl font-bold">{card.displayName}</h2><p className="mt-2 text-brand-muted">{card.phoneMasked ?? "Identidad en revisión"}</p></div>
     {card.availableRewards.length > 0 && <a href="#premios-disponibles" className="flex min-h-12 items-center rounded-field bg-brand-primary px-4 py-2 font-bold text-brand-on-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">
       {card.availableRewards.length === 1 ? `Tienes un premio para canjear: ${card.availableRewards[0].name}` : `Tienes ${card.availableRewards.length} premios para canjear`}
     </a>}

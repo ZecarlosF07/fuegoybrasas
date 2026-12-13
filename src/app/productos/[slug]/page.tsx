@@ -5,9 +5,11 @@ import { CatalogRecovery } from "@/features/catalog/components/catalog-recovery"
 import { CatalogShell } from "@/features/catalog/components/catalog-shell";
 import { ProductDetail } from "@/features/catalog/components/product-detail";
 import { CATALOG_CATEGORY_PARAM, CATALOG_SEARCH_PARAM } from "@/features/catalog/constants";
+import { CATALOG_HERO_TABLE_WIDE } from "@/features/catalog/media";
 import { readCatalogForPage } from "@/features/catalog/server/read";
-import { catalogSearchQuery, productDescription, selectedCategorySlug } from "@/features/catalog/services/presentation";
+import { catalogSearchQuery, productDescription, productImageUrl, selectedCategorySlug } from "@/features/catalog/services/presentation";
 import { catalogSlugSchema } from "@/features/catalog/validation/schemas";
+import { getPublicEnvironment } from "@/lib/env/public";
 import { getPublicRobots } from "@/lib/server/indexing";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +18,15 @@ export async function generateMetadata({ params }: PageProps<"/productos/[slug]"
   const result = await readCatalogForPage();
   const item = result.ok ? result.data.items.find((entry) => entry.slug === slug) : null;
   if (!item) return { title: "Producto no disponible | Fuego y Brasas", robots: { index: false, follow: false } };
-  return { title: `${item.name} | Fuego y Brasas`, description: productDescription(item), robots: getPublicRobots(), alternates: { canonical: `/productos/${item.slug}` } };
+  const title = `${item.name} | Fuego y Brasas`;
+  const description = productDescription(item);
+  const url = `/productos/${item.slug}`;
+  const photo = productImageUrl(item, getPublicEnvironment().NEXT_PUBLIC_SUPABASE_URL);
+  const image = { url: photo ?? CATALOG_HERO_TABLE_WIDE, alt: photo ? item.name : "Mesa referencial de Fuego y Brasas" };
+  return { title, description, robots: getPublicRobots(), alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "Fuego y Brasas", locale: "es_PE", images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 export default async function ProductPage({ params, searchParams }: PageProps<"/productos/[slug]">) {
   const { slug } = await params;

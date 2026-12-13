@@ -39,9 +39,9 @@ export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
   return <>
     <CategoryNav categories={catalog.categories} selectedSlug={currentSlug} search={query} />
     <div className={CATALOG_CONTENT_CLASSES}>
-      <Form action="/#carta" role="search" aria-label="Buscar en la carta" className="mb-3 flex max-w-2xl flex-wrap items-end gap-3">
+      <Form action="/#carta" role="search" aria-label="Buscar en la carta" className="flex max-w-2xl flex-wrap items-end gap-3">
         <input type="hidden" name={CATALOG_CATEGORY_PARAM} value={currentSlug} />
-        <div className="min-w-0 flex-1 basis-48"><TextField key={query} id="buscar-plato" type="search" name={CATALOG_SEARCH_PARAM} label="Buscar un plato" placeholder="Ej. mostrito, alitas, chaufa" maxLength={CATALOG_SEARCH_MAX_LENGTH} defaultValue={query} /></div>
+        <div className="min-w-0 flex-1 basis-32"><TextField key={query} id="buscar-plato" type="search" name={CATALOG_SEARCH_PARAM} label="Buscar un plato" placeholder="Ej. 1/4 pollo" maxLength={CATALOG_SEARCH_MAX_LENGTH} defaultValue={query} /></div>
         <Button variant="secondary" type="submit">Buscar</Button>
       </Form>
       <div className={query ? "mt-4 flex flex-wrap items-center justify-between gap-2" : "sr-only"}>
@@ -53,8 +53,8 @@ export function CatalogMenu({ catalog, selectedSlug = CATALOG_ALL_CATEGORIES, se
           <p>{query ? "Prueba con otro nombre o ingrediente." : "Por ahora no hay platos en esta categoría. Elige otra categoría para seguir explorando."}</p>
           {query && currentSlug !== CATALOG_ALL_CATEGORIES && <Link href={catalogHref(CATALOG_ALL_CATEGORIES, query)} className={`inline-flex min-h-12 items-center font-semibold text-brand-action underline ${CATALOG_FOCUS_CLASSES}`}>Buscar en toda la carta</Link>}
         </div>}
-        {sections.map(({ category, items }) => <section key={category.id} aria-labelledby={`categoria-${category.slug}`} className="mt-8 scroll-mt-24 md:mt-12">
-          <div className="mb-5 flex items-center gap-4"><h2 id={`categoria-${category.slug}`} className="text-section-mobile font-bold">{category.name}</h2><span className="text-sm text-brand-muted">{items.length} {items.length === 1 ? "plato" : "platos"}</span><span data-catalog-reveal aria-hidden="true" className="h-px flex-1 origin-left bg-brand-border motion-safe:data-[revealed=true]:animate-category-line" /></div>
+        {sections.map(({ category, items }) => <section key={category.id} aria-labelledby={`categoria-${category.slug}`} className="mt-4 scroll-mt-32 md:mt-6">
+          <div className="mb-2 flex items-center gap-3"><h2 id={`categoria-${category.slug}`} className="font-brand text-section-mobile md:text-section-desktop">{category.name}</h2><span className="text-sm text-brand-muted">{items.length} {items.length === 1 ? "plato" : "platos"}</span><span data-catalog-reveal aria-hidden="true" className="h-px flex-1 origin-left bg-brand-border motion-safe:data-[revealed=true]:animate-category-line" /></div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 motion-safe:md:[&>article:nth-child(even)]:[animation-delay:45ms] lg:grid-cols-3 motion-safe:lg:[&>article:nth-child(3n+1)]:[animation-delay:0ms] motion-safe:lg:[&>article:nth-child(3n+2)]:[animation-delay:45ms] motion-safe:lg:[&>article:nth-child(3n)]:[animation-delay:90ms]">
             {items.map((item) => <ProductCard key={item.id} item={item} selectedSlug={currentSlug} search={query} orderingEnabled={catalog.configuration.orderingEnabled} />)}
           </div>

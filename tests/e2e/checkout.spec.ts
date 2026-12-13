@@ -61,7 +61,7 @@ async function addProduct(page: Page, instructions = "Sin ají sintético") {
     await page.getByLabel("Nota para tu pedido (opcional)").fill(instructions);
   }
 }
-async function order(page: Page) { await page.getByRole("button", { name: "Pedir ya", exact: true }).click(); }
+async function order(page: Page) { await page.getByRole("button", { name: "Continuar por WhatsApp", exact: true }).click(); }
 async function interceptChat(page: Page) {
   await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
 }
@@ -146,7 +146,7 @@ test("un carrito antiguo muestra los platos y permite pedir directamente", async
   await expect(page.getByText(/Recuperamos tus platos guardados/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mostrito de prueba H5" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Descartar borrador y empezar otro" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Pedir ya" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Continuar por WhatsApp" })).toBeEnabled();
   await page.screenshot({ path: `${screenshots}/carrito-recuperado-movil.png`, fullPage: true });
   await interceptChat(page);
   await order(page);
@@ -210,6 +210,28 @@ test("fallo de conexión conserva platos y el enlace antiguo de datos lleva al p
   await order(page); await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
 });
 
+test("la portada permite agregar aunque fallen las estadísticas y la carta muestra el primer precio y acción", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/cart/activity", (route) => route.abort());
+  await page.goto("/");
+  const promo = page.getByRole("region", { name: "Promoción destacada" });
+  const add = promo.getByRole("button", { name: /^Agregar promoción/ });
+  for (const width of [320, 360, 768, 1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.locator("[data-hero-photo] img").evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `${screenshots}/portada-${width}.png`, animations: "disabled" });
+  }
+  await page.getByRole("link", { name: "Ver la carta", exact: true }).click();
+  const first = page.locator("#carta article").first();
+  await expect(first.getByText(/^S\//).first()).toBeInViewport({ ratio: 1 });
+  await expect(first.getByRole("button")).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: `${screenshots}/carta-390.png`, animations: "disabled" });
+  await add.click();
+  await expect(page.getByRole("complementary", { name: "Resumen del pedido" })).toBeVisible();
+});
+
 test("un plato sin opciones obligatorias se agrega directamente desde la carta", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?categoria=mostritos#carta");
@@ -241,7 +263,7 @@ test("el carrito muestra fotos y filas compactas con varios platos", async ({ pa
   await expect(rows).toHaveCount(3);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const action = page.getByRole("button", { name: "Pedir ya", exact: true });
+    const action = page.getByRole("button", { name: "Continuar por WhatsApp", exact: true });
     await expect(action).toHaveCount(1);
     await expect(action).toBeInViewport({ ratio: 1 });
     for (const row of await rows.all()) {

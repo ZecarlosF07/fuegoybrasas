@@ -25,11 +25,18 @@ export function selectedCategorySlug(catalog: Catalog, requestedSlug: string) {
 export function catalogSearchQuery(value: unknown) {
   return typeof value === "string" ? value.trim().slice(0, CATALOG_SEARCH_MAX_LENGTH).trim() : "";
 }
+function normalizePortions(value: string) {
+  return normalizeSearch(value)
+    .replace(/(\d)\s*[⁄/]\s*(\d)/g, "$1/$2")
+    .replace(/¼|\bcuarto\b/g, "1/4")
+    .replace(/½|\bmedio\b/g, "1/2")
+    .replace(/⅛|\boctavo\b/g, "1/8");
+}
 export function catalogSearchTerms(query: string) {
-  return normalizeSearch(query).split(/\s+/).filter(Boolean);
+  return normalizePortions(query).split(/\s+/).filter(Boolean);
 }
 export function matchesCatalogSearch(item: CatalogItem, terms: string[]) {
-  const nameAndContents = normalizeSearch([item.name, item.portionLabel, item.description, ...item.inclusions].join(" "));
+  const nameAndContents = normalizePortions([item.name, item.portionLabel, item.description, ...item.inclusions].join(" "));
   return terms.every((term) => nameAndContents.includes(term));
 }
 function catalogParams(categorySlug: string, search: string) {
@@ -39,6 +46,9 @@ function catalogParams(categorySlug: string, search: string) {
 }
 export function catalogHref(categorySlug: string, search = "") {
   return `/?${catalogParams(categorySlug, search)}#carta`;
+}
+export function returnToItemHref(item: CatalogItem, categorySlug: string, search = "") {
+  return `/?${catalogParams(categorySlug, search)}#plato-${item.slug}`;
 }
 export function productHref(item: CatalogItem, categorySlug: string, search = "") {
   return `/productos/${item.slug}?${catalogParams(categorySlug, search)}`;

@@ -12,7 +12,7 @@
     },
     {
       "path": "src/app/privacidad/page.tsx",
-      "sha256": "f465d3069b8cbb602e654791c3399f369018bb0447a6afa0c3937dd9008bae75"
+      "sha256": "9ade5e3e6dc52e39ca782aa62da0172ad0a7043587032b7d6e467e812744eedc"
     }
   ],
   "amendments": [
@@ -32,6 +32,11 @@
       "date": "2026-12-08",
       "scope": "Describe acceso con celular y PIN, vigencia de sesión y recuperación presencial. Conserva las condiciones comerciales vigentes.",
       "authorization": "El propietario aprobó implementar el acceso con celular y PIN sin SMS."
+    },
+    {
+      "date": "2026-12-12",
+      "scope": "Párrafo de privacidad sobre contadores diarios de unidades agregadas e intentos de abrir WhatsApp sin identificadores del cliente.",
+      "authorization": "Apruebo el texto y registrar la aprobación"
     }
   ]
 }

@@ -75,7 +75,7 @@ El propietario ha propuesto utilizar Supabase para respaldar las funciones de cl
 - Mantener un pedido breve, con personalizaciones y campos que aporten valor operativo.
 - Integrar la fidelización como una opción que no interrumpa ni condicione la compra.
 - Conservar la identidad de fuego, brasas, tradición y familia con una estética moderna, espacio libre y fotografías apetitosas.
-- Tomar como orientación fondos crema o blanco cálido, zonas de carbón y acentos de naranja, rojo oscuro y dorado, sin saturar la interfaz de llamas, madera o efectos.
+- Aplicar la [identidad oficial](../.agents/brand/sistema-visual.md) en todas las interfaces.
 
 ## 7. Límites y continuidad del proyecto
 

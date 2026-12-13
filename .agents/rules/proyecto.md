@@ -27,12 +27,14 @@
 
 - **PR-09.** Pedido invitado, borrador local y cierre por WhatsApp oficial **+51 982 042 493**. No almacenar solicitudes preparadas en Supabase. Abrir WhatsApp no demuestra envío, recepción, pago o venta. No añadir checkout de pago, seguimiento de pedidos ni un registro obligatorio.
 - **PR-10.** Fidelización opcional: un sello por visita presencial con compra pagada y pedido entregado, confirmado por personal autorizado. Diez sellos generan un Mostrito de ⅛ con chaufa, papas y ensalada; canje posterior sin compra obligatoria. Premios independientes del progreso; canjear no suma sello ni reinicia la tarjeta. Fallar fidelización no bloquea pedido invitado si el catálogo puede validarse.
-- **PR-11.** Conservar C01 fuera de venta web, la restricción de P05 sin la leyenda retirada «Solo delivery», cuatro alitas regulares y dieciséis en la ronda. PT-08, PT-11 y PT-13 siguen pendientes según el índice; no inventar recuperación excepcional, conservación legal o resolución del premio registrado pero no entregado.
+- **PR-11.** Conservar C01 fuera de venta web, la restricción de P05 sin la leyenda retirada «Solo delivery», cuatro alitas regulares y dieciséis en la ronda. Aplicar DC-14 (PT-08) y DC-13 (PT-13) según [operación vigente](../../docs/diseno-tecnico/25-estado-vigente-y-operacion.md). No inventar plazos de conservación ni procedimientos pendientes de PT-11.
 
 ## Verificación y entrega
 
 - **PR-12.** Incorporar autorización, auditoría, revisión e idempotencia desde las primeras mutaciones que lo requieran. Probar comportamiento real, permisos, concurrencia y fallos según cada hito. Distinguir comprobaciones documentales, mocks, integración y servicios reales. Checklist pendiente hasta obtener evidencia; registrar entorno, versión, resultado y limitaciones. Para cambios solo documentales, comprobar enlaces, identificadores y consistencia sin afirmar pruebas de aplicación.
 - Para interfaces o documentos que definan su diseño, leer además [Reglas UX/UI](ux-ui.md) y [Sistema visual](../brand/sistema-visual.md). No aplicar búsquedas visuales a trabajo exclusivamente de infraestructura o base de datos.
+
+- **PR-13.** Toda modificación de interfaz debe respetar la identidad oficial 07 «Rótulo de pollería» del [sistema visual](../brand/sistema-visual.md). Incluye mantenimiento, prototipos, vistas públicas y privadas, estados intermedios y documentación de interfaz. Los antecedentes y las recomendaciones externas carecen de autoridad para sustituirla.
 
 ## Referencias
 

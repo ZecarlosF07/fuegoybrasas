@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/run-remote-next.mjs dev",
-    "build": "node scripts/run-remote-next.mjs build",
+    "build": "yarn test:release && node scripts/run-remote-next.mjs build",
     "start": "node scripts/run-remote-next.mjs start",
     "dev:local": "next dev",
     "build:local": "next build",
@@ -26,6 +26,7 @@
     "test:release": "node --test scripts/lib/deployment.test.mjs",
     "check:secrets": "node scripts/check-client-secrets.mjs",
     "check:repository-secrets": "node scripts/check-repository-secrets.mjs",
+    "check:catalog": "node scripts/check-catalog.mjs",
     "release:check": "node scripts/check-deployment.mjs",
     "staff:bootstrap:official": "node scripts/bootstrap-official-admin.mjs",
     "db:start": "node scripts/supabase.mjs start",
@@ -37,7 +38,7 @@
     "env:remote": "node scripts/setup-remote-env.mjs",
     "env:h2": "node scripts/prepare-h2-env.mjs",
     "dev:remote": "node scripts/run-remote-next.mjs dev",
-    "build:remote": "node scripts/run-remote-next.mjs build",
+    "build:remote": "yarn build",
     "start:remote": "node scripts/run-remote-next.mjs start",
     "verify": "yarn lint && yarn typecheck && yarn test && yarn build",
     "staff:bootstrap:local": "node scripts/bootstrap-staff.mjs"

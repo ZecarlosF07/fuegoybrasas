@@ -6,6 +6,16 @@ export function useCatalogReveal(resultsKey: string) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!window.location.hash.startsWith("#plato-")) return;
+    const target = document.getElementById(window.location.hash.slice(1)) ?? document.getElementById("carta");
+    const frame = requestAnimationFrame(() => {
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [resultsKey]);
+
+  useEffect(() => {
     const results = container.current;
     if (!results || !("IntersectionObserver" in window)) return;
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");

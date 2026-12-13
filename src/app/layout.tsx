@@ -8,17 +8,16 @@ import { getSiteEnvironment } from "@/lib/env/server";
 import "./globals.css";
 
 const brandFont = localFont({
-  src: "./fonts/fraunces-latin-variable.woff2",
-  weight: "600 700",
-  variable: "--font-fraunces",
+  src: "./fonts/lilita-one-latin.woff2",
+  weight: "400",
+  variable: "--font-lilita",
   display: "swap",
-  fallback: ["Georgia", "serif"],
-  adjustFontFallback: "Times New Roman",
+  fallback: ["Arial Black", "sans-serif"],
 });
 const uiFont = localFont({
-  src: "./fonts/manrope-latin-variable.woff2",
-  weight: "400 700",
-  variable: "--font-manrope",
+  src: "./fonts/dm-sans-latin-variable.woff2",
+  weight: "400 900",
+  variable: "--font-dm-sans",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${brandFont.variable} ${uiFont.variable} min-h-full scroll-pb-[calc(9rem+env(safe-area-inset-bottom))] antialiased`}>
-      <body className="min-h-dvh bg-brand-bg font-ui text-base leading-6 text-brand-ink">
+      <body className="min-h-dvh bg-brand-bg font-ui text-base leading-6 text-brand-ink [font-synthesis:none]">
         <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-4 focus:rounded-button focus:bg-brand-surface focus:p-4 focus:outline-2 focus:outline-offset-2 focus:outline-brand-action">
           Saltar al contenido
         </a>

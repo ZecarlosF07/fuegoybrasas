@@ -1,5 +1,7 @@
 # Fuego y Brasas
 
+[Estado vigente al 12/12/2026](docs/diseno-tecnico/25-estado-vigente-y-operacion.md) · [Auditoría](docs/implementacion/auditoria-integral-2026-12-12.md). Para comprobar la carta pública una vez, ejecutar `yarn check:catalog`.
+
 Web de la pollería con Next.js y Supabase. H1–H6 incorporan base visual, personal/permisos, carta, mantenimiento, pedido invitado por WhatsApp y tarjeta sin SMS. H7 añade indicadores de administrador, correcciones, incidencias y recuperación presencial. H8 prepara GitHub/Vercel, CI, salud, diagnóstico y operación, con pruebas integrales locales aprobadas. Pedidos habilitados sin pago web; textos de tarjeta aprobados y activación autorizada por el propietario ([DC-26](docs/diseno-tecnico/21-aprobacion-y-activacion-tarjeta.md)). La evidencia distingue publicación real de los controles humanos y operativos todavía no ejecutados.
 
 - [Guía de entrega al cliente](docs/entrega-al-cliente/README.md).
@@ -50,7 +52,7 @@ yarn dev
 
 Abrir `http://localhost:3000`. **Localhost describe dónde corre Next.js; la base de datos es remota.** `yarn dev`, `yarn build` y `yarn start` cargan `.env.remote.local` y verifican el proyecto autorizado antes de iniciar Next. En hosting aceptan variables inyectadas sin necesitar ese archivo. Los nombres `dev:remote`, `build:remote` y `start:remote` siguen disponibles por compatibilidad.
 
-Las 24 migraciones H1–H8/DC-22 están aplicadas en el oficial; [preflight](docs/implementacion/evidencia/h8/preflight-remoto.json). Hay 18 tablas propias (nueve públicas y nueve privadas), 29 referencias y bucket público `catalog-media`. Diecisiete referencias tienen precio y contenido publicables; once esperan contenido completo y C01 está excluido de venta web. Ubicación Maps confirmada. Horario y tres medios de pago estimados permanecen sin verificar; cargos/zonas pendientes. Pedidos y fidelización están pausados; programa draft, costo desconocido y disponibilidad false. Cuenta real inicial creada sin email, permisos vigentes pendiente. El administrador con autorización vigente entra a `/administracion` y sus herramientas; atención no puede editar catálogo ni consultar métricas.
+**Antecedente de octubre, anterior al PIN, los horarios confirmados y la actividad semanal.** Las 24 migraciones H1–H8/DC-22 están aplicadas en el oficial; [preflight](docs/implementacion/evidencia/h8/preflight-remoto.json). Hay 18 tablas propias (nueve públicas y nueve privadas), 29 referencias y bucket público `catalog-media`. Diecisiete referencias tienen precio y contenido publicables; once esperan contenido completo y C01 está excluido de venta web. Ubicación Maps confirmada. Horario y tres medios de pago estimados permanecen sin verificar; cargos/zonas pendientes. Pedidos y fidelización están pausados; programa draft, costo desconocido y disponibilidad false. Cuenta real inicial creada sin email, permisos vigentes pendiente. El administrador con autorización vigente entra a `/administracion` y sus herramientas; atención no puede editar catálogo ni consultar métricas.
 
 `.env.remote.local` está ignorado por Git. Para preparar un equipo autorizado, después de autenticarse en la CLI:
 
@@ -140,7 +142,7 @@ La [renovación visual de portada y carta](docs/implementacion/evidencia/h8/reno
 - `supabase/`: configuración, migraciones, seed, pruebas SQL y comprobaciones de solo lectura.
 - `tests/`: integración, navegador y fixtures; unitarias junto al módulo que verifican.
 
-La entrada `globals.css` únicamente contiene las directivas del compilador Tailwind. No hay selectores CSS personalizados. El tema de ejecución está en `tailwind.config.ts`, conforme al [sistema visual canónico](.agents/brand/sistema-visual.md); no se introducen paletas por componente. Fraunces y Manrope se cargan con `next/font/local` desde WOFF2 versionados, con [procedencia y licencias](src/app/fonts/README.md); el build y el navegador no descargan fuentes de Google. El logotipo original sigue pendiente: se usa el nombre textual.
+La entrada `globals.css` únicamente contiene las directivas del compilador Tailwind. No hay selectores CSS personalizados. La identidad oficial 07 «Rótulo de pollería» rige toda modificación de interfaz. Consultar el [sistema visual](.agents/brand/sistema-visual.md), el [tema compartido](tailwind.config.ts) y las [aplicaciones de marca](docs/marca/manual-propuesto-07-rotulo.md). Las [fuentes locales](src/app/fonts/README.md) se cargan con `next/font/local`. Ejecutar `yarn test src/components/brand/identity.test.ts` para comprobar el uso del tema.
 
 H2 aporta DTO de configuración/personal, validación y transacciones comunes. `/personal/acceso` inicia el recorrido privado; `/administracion/configuracion` exige manager activo. `yarn env:h2` prepara los secretos ignorados y `yarn staff:bootstrap:local UUID_VERIFICADO` crea únicamente el primer responsable local. PT-08, PT-11 y PT-13 conservan sus pendientes; no hay personal real provisionado ni SMTP productivo validado.
 

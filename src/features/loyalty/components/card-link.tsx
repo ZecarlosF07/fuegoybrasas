@@ -53,8 +53,12 @@ export function OpenCardLink({ hasCard = false, offer, children }: OpenCardLinkP
         <SubmitButton pending={work.pending} label="Iniciar sesión" pendingLabel="Abriendo tarjeta…" />
       </form>
       <details className="border-t border-brand-border">
-        <summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Olvidé mi PIN o todavía no tengo uno</summary>
-        <p className="text-sm text-brand-muted">Si tu tarjeta ya está abierta en otro dispositivo, configura el PIN desde allí. Si perdiste el acceso, lleva una referencia de compra al local para recuperarlo.</p>
+        <summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Olvidé mi PIN</summary>
+        <p className="text-sm text-brand-muted">Lleva una referencia de compra al local para que el personal te ayude a recuperar el acceso a tu tarjeta.</p>
+      </details>
+      <details className="border-t border-brand-border">
+        <summary className="min-h-12 cursor-pointer rounded-field py-3 text-sm font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action">Ya tengo tarjeta, pero aún no tengo PIN</summary>
+        <p className="text-sm text-brand-muted">Abre tu enlace privado anterior o usa el dispositivo donde sigue abierta tu tarjeta para crear el PIN. Si ya no tienes acceso, acércate al local con una referencia de compra.</p>
       </details>
     </section>
     <section aria-label="Crear tarjeta" className="space-y-3 rounded-card border border-brand-border bg-brand-subtle p-4 md:p-6">

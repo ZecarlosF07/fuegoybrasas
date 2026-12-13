@@ -1,19 +1,13 @@
-import { businessStatus } from "../services/business-status";
+import { VisitStatus } from "./visit-status";
 import { publicVisitLocation } from "../services/location";
 import type { CatalogProps } from "../types/catalog";
 import { buttonClasses } from "@/components/ui/button-classes";
 
-const VISIT_STATUS_LABELS = {
-  open: "Abierto ahora",
-  closed: "Fuera del horario de atención",
-  unknown: "Consulta el horario con el local.",
-};
 const VISIT_DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
 export function CatalogVisit({ catalog }: CatalogProps) {
-  const { configuration, serverNow } = catalog;
+  const { configuration } = catalog;
   const { address, directionsUrl, mapUrl } = publicVisitLocation(configuration);
-  const status = businessStatus(configuration, serverNow);
   const periods = configuration.scheduleConfirmed ? configuration.openingPeriods.toSorted((first, second) => first.day - second.day || first.opensAt.localeCompare(second.opensAt)) : [];
   const firstPeriod = periods[0];
   const dailyPeriod = firstPeriod && periods.length === VISIT_DAYS.length && periods.every((period, index) =>
@@ -24,7 +18,7 @@ export function CatalogVisit({ catalog }: CatalogProps) {
       <div className="flex flex-col items-start justify-center gap-3 p-5 sm:p-6 lg:p-8">
         <h2 id="visitanos-titulo" className="font-brand text-section-mobile font-semibold md:text-section-desktop">Visítanos en Parcona</h2>
         <p className="font-semibold">{address ?? "Parcona, Ica"}</p>
-        <p className="text-sm text-brand-muted">{VISIT_STATUS_LABELS[status]}</p>
+        <p className="text-sm text-brand-muted"><VisitStatus catalog={catalog} /></p>
         {dailyPeriod ? <p className="text-sm">Todos los días · {dailyPeriod.opensAt} a {dailyPeriod.closesAt}{dailyPeriod.closesNextDay && " del día siguiente"}</p> : periods.length > 0 && <details className="w-full rounded-field border border-brand-border">
           <summary className="min-h-12 cursor-pointer px-3 py-3 font-semibold text-brand-action focus-visible:outline-2 focus-visible:outline-brand-action">Ver horarios de atención</summary>
           <ul className="space-y-2 px-3 pb-3 text-sm text-brand-muted">{periods.map((period) => <li key={`${period.day}-${period.opensAt}`}>

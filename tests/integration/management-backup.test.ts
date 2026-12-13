@@ -42,7 +42,10 @@ describe("H7 restauración SQL aislada", () => {
     expect((await restored.query("select count(*)::int count from auth.users where id=$1", [manager.userId])).rows[0].count).toBe(1);
     expect((await restored.query("select has_function_privilege('anon','public.reinstate_reward(uuid,integer,boolean,text,uuid)','execute') allowed")).rows[0].allowed).toBe(false);
     const integrity = (await restored.query(readFileSync("supabase/checks/h7-readonly.sql", "utf8"))).rows[0];
-    expect(integrity.application_tables).toBe("18");
+    expect(integrity.application_tables).toBe("22");
+    for (const table of ["card_pin_credentials", "card_pin_sessions", "daily_cart_additions", "daily_whatsapp_attempts"]) {
+      expect((await restored.query("select to_regclass($1) as restored", ["app_private." + table])).rows[0].restored).toBeTruthy();
+    }
     for (const key of ["balance_mismatches", "invalid_available_ordinals", "active_partial_invitations", "hidden_open_incidents", "hidden_protected_rewards"]) expect(integrity[key]).toBe("0");
     await restored.query("update public.business_settings set loyalty_enabled=false where id=1");
     const sql = "select public.redeem_reward($1,$2,$3,true,true) data";

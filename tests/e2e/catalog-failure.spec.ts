@@ -45,7 +45,7 @@ test("fallo real de RPC y reintento real de carta/detalle sin dobles consultas",
   finally { await pool.query("grant execute on function public.read_catalog() to anon"); }
   await page.getByRole("button", { name: "Volver a intentar" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gran Promoción");
-  await expect(page.getByRole("link", { name: "Volver a la carta" })).toHaveAttribute("href", "/?categoria=promociones#carta");
+  await expect(page.getByRole("link", { name: "Volver a la carta" })).toHaveAttribute("href", "/?categoria=promociones#plato-gran-promocion");
 });
 
 test("catálogo vacío real no presenta categorías ni productos inventados", async ({ page }) => {

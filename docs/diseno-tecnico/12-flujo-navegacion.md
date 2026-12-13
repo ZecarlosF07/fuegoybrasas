@@ -1,5 +1,7 @@
 # 12. Flujo de navegación, páginas y rutas
 
+**12/12/2026.** El [estado vigente](25-estado-vigente-y-operacion.md) actualiza las descripciones anteriores de tarjeta, WhatsApp, medición, navegación y recuperación. Las comprobaciones históricas conservan su fecha.
+
 **Actualización 22/10 — DC-27:** [pedido solo de platos](22-catalogo-y-pedido-solo-platos.md) simplifica la navegación a `/pedido` → `/pedido/continuar`. `/pedido/datos` redirige a `/pedido`; los diagramas anteriores de formulario no añaden una pantalla al flujo vigente.
 
 **Actualización DC-22, 13/10/2026:** [personal sin MFA](19-acceso-del-personal-sin-mfa.md) sustituye los requisitos de segundo factor, enrolamiento y AAL2 de este documento. Acceso con correo/contraseña, cuenta activa y rol vigente; cliente sin SMS. Evidencia histórica conserva las reglas comprobadas en su fecha.

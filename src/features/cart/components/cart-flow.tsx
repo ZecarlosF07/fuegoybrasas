@@ -9,6 +9,7 @@ import { useCart } from "./cart-provider";
 import { CartRecovery } from "./cart-recovery";
 import { CartReview } from "./cart-review";
 import { CheckoutFields } from "./checkout-fields";
+import { CopyOrder } from "./copy-order";
 import { PaymentPreference } from "./payment-preference";
 import { sendOrderActivity } from "../services/activity";
 import { provisionalSubtotal } from "../services/draft";
@@ -17,7 +18,7 @@ import type { CartPageProps, LongOrder } from "../types/cart";
 import { buttonClasses } from "@/components/ui/button-classes";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { businessStatus } from "@/features/catalog/services/business-status";
+import { useBusinessHours } from "@/features/catalog/hooks/use-business-hours";
 import { formatPen } from "@/lib/money/utils";
 
 export function CartFlow({ catalog }: CartPageProps) {
@@ -29,7 +30,9 @@ export function CartFlow({ catalog }: CartPageProps) {
   const unavailable = !cart.ready || cart.blocked || cart.external;
   const fallback = longOrder?.revision === cart.draft.revision ? longOrder : null;
   const subtotal = formatPen(provisionalSubtotal(cart.draft.lines));
-  const closed = businessStatus(catalog.configuration, catalog.serverNow) === "closed";
+  const { status, opening } = useBusinessHours(catalog);
+  const closed = status === "closed";
+  const paused = !catalog.configuration.orderingEnabled;
   useEffect(() => { if (cart.error) feedback.current?.focus(); }, [cart.error]);
   useEffect(() => { if (fallback) longMessage.current?.focus(); }, [fallback]);
 
@@ -43,7 +46,7 @@ export function CartFlow({ catalog }: CartPageProps) {
   }
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (unavailable || cart.validating || !catalog.configuration.orderingEnabled) return;
+    if (unavailable || cart.validating || paused || closed) return;
     setLongOrder(null);
     const order = await cart.validate();
     if (!order) return;
@@ -60,7 +63,7 @@ export function CartFlow({ catalog }: CartPageProps) {
     }
   }
   const hasItems = !unavailable && cart.draft.lines.length > 0;
-  return <main id="contenido" tabIndex={-1} onFocusCapture={revealFocusedControl} className={`mx-auto max-w-content space-y-4 px-4 py-5 focus:outline-none md:px-6 md:py-6 lg:px-8 ${hasItems ? "max-lg:pb-[calc(8rem+env(safe-area-inset-bottom))]" : ""}`}>
+  return <main id="contenido" tabIndex={-1} onFocusCapture={revealFocusedControl} className={`mx-auto max-w-content space-y-4 px-4 py-5 focus:outline-none md:px-6 md:py-6 lg:px-8 ${hasItems ? "max-lg:pb-[calc(11rem+env(safe-area-inset-bottom))]" : ""}`}>
     <h1 className="font-brand text-brand-mobile font-bold">Tu pedido</h1>
     <CartRecovery />
     {cart.error && <div ref={feedback} tabIndex={-1}><FormFeedback error={cart.error} /></div>}
@@ -79,15 +82,17 @@ export function CartFlow({ catalog }: CartPageProps) {
           <PaymentPreference />
           <div className="border-t border-brand-border py-3"><CheckoutFields /></div>
           <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-brand-border py-3 lg:flex"><span>Subtotal de productos</span><strong key={subtotal} className="origin-right text-xl tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></div>
-          <div ref={action} data-order-action className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] max-lg:items-center max-lg:gap-3 max-lg:border-t max-lg:border-brand-border max-lg:bg-brand-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] motion-safe:max-lg:animate-panel-enter">
-            <p className="text-sm lg:hidden">Subtotal <strong key={subtotal} className="block origin-left text-lg tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></p>
-            <SubmitButton pending={cart.validating} label="Pedir ya" pendingLabel="Revisando pedido…" disabled={!catalog.configuration.orderingEnabled} />
+          <div ref={action} data-order-action className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-1 max-lg:border-t max-lg:border-brand-border max-lg:bg-brand-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-sm">
+            <p className="text-sm lg:hidden">Subtotal de productos <strong key={subtotal} className="block origin-left text-lg tabular-nums text-brand-action motion-safe:animate-value-change">{subtotal}</strong></p>
+            <SubmitButton pending={cart.validating} label={paused ? "Pedidos pausados" : closed ? "Local cerrado" : "Continuar por WhatsApp"} pendingLabel="Revisando pedido…" disabled={paused || closed} />
+            <p className="col-span-full text-sm text-brand-muted lg:mt-2">{paused ? "Conservamos tu pedido." : closed ? opening ?? "Consulta el horario del local." : "El envío se coordina y cotiza en el chat."}</p>
           </div>
-          <p className="text-sm text-brand-muted">Confirma tu pedido y pago por WhatsApp.</p>
-          {fallback && <div ref={longMessage} tabIndex={-1} className="space-y-2 rounded-field border border-brand-border p-3">
+          <p className="text-sm text-brand-muted">Envía el mensaje en el chat para coordinar la entrega y el pago.</p>
+          {fallback && !closed && !paused && <div ref={longMessage} tabIndex={-1} className="space-y-2 rounded-field border border-brand-border p-3">
             <p role="status">Por el tamaño del pedido, copia el texto y pégalo en el chat.</p>
             <label htmlFor="pedido-largo" className="block font-semibold">Texto del pedido</label>
             <textarea id="pedido-largo" value={fallback.message.message} readOnly rows={5} className="w-full rounded-field border border-brand-control-border p-2" />
+            <CopyOrder {...fallback} />
             <a href={fallback.message.url} className={buttonClasses("secondary")} onClick={(event) => {
               if (performance.now() < fallback.deadline) {
                 sendOrderActivity({ event: "whatsapp_attempt" });
@@ -95,7 +100,7 @@ export function CartFlow({ catalog }: CartPageProps) {
               }
               event.preventDefault();
               setLongOrder(null);
-              cart.setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Pulsa Pedir ya para actualizar el pedido." });
+              cart.setError({ code: "CATALOG_CHANGED", message: "La revisión expiró. Pulsa Continuar por WhatsApp para actualizar el pedido." });
             }}>Abrir el chat</a>
           </div>}
         </form>

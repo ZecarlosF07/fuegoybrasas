@@ -28,7 +28,8 @@ test("carta, categorías y vuelta conservan contexto sin sesión", async ({ page
   await expect(page.getByRole("heading", { name: "Precio según modalidad" })).toHaveCount(0);
   await expect(page.getByLabel("Modalidad", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Volver a la carta" }).click();
-  await expect(page).toHaveURL(new RegExp(`categoria=${E2E_CATEGORY_SLUG}#carta$`));
+  await expect(page).toHaveURL(new RegExp(`categoria=${E2E_CATEGORY_SLUG}#plato-${E2E_SLUG}$`));
+  await expect(page.locator(`#plato-${E2E_SLUG}`)).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(new RegExp(`/productos/${E2E_SLUG}`));
 });
@@ -112,7 +113,9 @@ test("la barra fija de escritorio ocupa todo el ancho y centra las categorías",
 
   await expect.poll(() => filters.evaluate((nav) => nav.getBoundingClientRect().top)).toBeCloseTo(0, 0);
   await expect(filters).toHaveCSS("border-top-left-radius", "0px");
-  await expect(filters).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const surface = await page.locator("#resultados-carta article").first().evaluate((card) => getComputedStyle(card).backgroundColor);
+  await expect(filters).toHaveClass(/\bbg-brand-surface\b/);
+  await expect(filters).toHaveCSS("background-color", surface);
   const offset = await filters.evaluate((nav) => {
     const { left, right } = nav.getBoundingClientRect();
     if (left !== 0 || right !== document.documentElement.clientWidth) return Infinity;

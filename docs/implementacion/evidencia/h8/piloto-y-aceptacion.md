@@ -1,6 +1,6 @@
 # Piloto pendiente de ejecución
 
-**Actualización 22/10:** revisión técnica delegada ejecutada y aprobación de textos/activación recibida ([DC-26](../../../diseno-tecnico/21-aprobacion-y-activacion-tarjeta.md)); la [evidencia técnica](whatsapp-sin-pago-2026-10-21/README.md) se registra aparte. Las casillas humanas siguientes no se marcan por automatización. Pagos no se solicitan y costo interno es opcional.
+**Actualización 22/10:** revisión técnica delegada ejecutada y aprobación de textos/activación recibida ([DC-26](../../../diseno-tecnico/21-aprobacion-y-activacion-tarjeta.md)); la [evidencia técnica](whatsapp-sin-pago-2026-10-21/README.md) se registra aparte. Las casillas humanas siguientes no se marcan por automatización. En diciembre se ofrece una preferencia de pago opcional sin cobro web. Véase el [estado vigente](../../../diseno-tecnico/25-estado-vigente-y-operacion.md).
 
 **Actualización DC-22:** [personal sin MFA](personal-sin-mfa/README.md) sustituye la exigencia de segundo factor. Evidencia previa conserva su fecha; el preflight actual ya no exige ADMINISTRATOR_MFA.
 
@@ -14,10 +14,10 @@ Metas propuestas: encontrar/agregar producto en 30 s y preparar pedido simple en
 
 ## Recorridos a aprobar
 
-- [ ] Cliente sin registro encuentra promoción, porción/inclusiones/precio; verifica modalidades y P05 sin recojo.
+- [ ] Cliente sin registro busca «1/4», compara el Mostrito de ⅛ con la promoción y vuelve a su plato. Verifica P05 y la coordinación de entrega por chat.
 - [ ] Pedido individual/familiar: agregar/modificar cantidades/indicaciones, recargar, volver y conservar borrador. Cambiar precio/disponibilidad requiere revisión expresa.
 - [ ] Preparar solicitud, abrir/copiar WhatsApp; Roberto confirma **recepción real** del mensaje correcto. Volver a navegador y conservar borrador. No inferir venta desde apertura.
-- [ ] Crear tarjeta sin SMS, guardar enlace/QR y abrir en **otro dispositivo real**. Teléfono no abre tarjeta ajena; error de clave no reemplaza acceso válido.
+- [ ] Crear tarjeta con celular y PIN sin SMS. Abrir en **otro dispositivo real**, comprobar rechazo del PIN incorrecto y distinguir la ayuda de migración de la recuperación presencial.
 - [ ] Atención comprende pagado/entregado; registra visita y recibe resultado. Décimo sello muestra premio separado de 0/10; canje posterior sin compra.
 - [ ] Simular pérdida de respuesta en local: usar mismo UUID para consultar/reintentar, nunca duplicar sello/canje.
 - [ ] Administrador consulta próximos a premio/pendientes, corrige con motivo y revisa incidente. Confirmar premio no entregado, restituir mismo premio y conservar historial.
@@ -31,7 +31,7 @@ Usar Android/iOS físicos y navegador integrado previsto; registrar cuáles efec
 
 - [ ] Recorrer con teclado: salto al contenido, orden de foco, etiquetas, errores, diálogo, carrito/dock, acceso, tarjeta y panel. Foco completamente visible.
 - [ ] Zoom **real del navegador** 200 % y 400 %; acciones alcanzables sin pérdida de texto. Capturas de reflujo a 320 px son complementarias.
-- [ ] Narrador u otro lector: anunciar etiqueta/ayuda/error/resumen, carga y resultado autorizado; conteo y premio independientes. QR no es la única forma de acceder.
+- [ ] Narrador u otro lector: anunciar etiqueta/ayuda/error/resumen, carga y resultado autorizado; conteo y premio independientes. Comprobar el acceso con celular y PIN.
 - [ ] Revisar contraste renderizado, movimiento reducido, objetivos táctiles y lectura clara. Originales de logo/fotos pendientes usan fallback textual.
 
 La revisión automática usa UI/UX Pro Max y sistema canónico; los resultados de axe no certifican WCAG ni sustituyen estas tareas. Conservar la [guía H6](../h6/acceso-sin-sms/revision-manual.md) para su cierre humano.

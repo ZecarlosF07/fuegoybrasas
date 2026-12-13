@@ -16,7 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Para escribir o revisar código, aplicar también [Reglas de código](.agents/rules/codigo.md), incluidas las decisiones del propietario sobre Yarn, Tailwind, tipos separados y Proxy.
 - Para diseñar, construir o revisar interfaces, componentes, navegación o documentación que defina su apariencia/interacción, leer también [Reglas UX/UI](.agents/rules/ux-ui.md) y [Sistema visual canónico](.agents/brand/sistema-visual.md).
 - En ese trabajo visual, usar la skill `ui-ux-pro-max`: localizar y leer su `SKILL.md` mediante el catálogo del entorno. El nombre de la skill es la dependencia; no asumir una ruta personal para otros desarrolladores. Para trabajo exclusivamente de backend/infraestructura no se requiere una búsqueda visual.
-- El [MASTER](design-system/fuego-y-brasas/MASTER.md) remite al sistema canónico. Colores, fuentes, medidas y patrones se definen una sola vez en `.agents/brand/sistema-visual.md`, sin otra paleta en documentos o componentes.
+- Toda modificación de interfaz pública o privada, incluso de mantenimiento, debe respetar la identidad oficial 07 «Rótulo de pollería». El [sistema visual](.agents/brand/sistema-visual.md) define los patrones y el [tema compartido](tailwind.config.ts) centraliza sus valores. Reutilizar componentes existentes. El [MASTER](design-system/fuego-y-brasas/MASTER.md) remite a estas fuentes.
 - Las recomendaciones de búsquedas se comprueban contra el producto y las guías del Next.js instalado antes de aplicarse. Las instrucciones actuales del propietario prevalecen sobre imágenes, sitios y antecedentes.
 
 ## Documentación y comprobación

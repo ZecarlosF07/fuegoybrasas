@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof BodyError) return new Response(null, { status: error.status, headers });
     if (error instanceof SyntaxError) return new Response(null, { status: 400, headers });
-    console.error("No se pudo guardar la actividad agregada de la carta.");
+    console.error(JSON.stringify({ event: "cart_activity_write_failed", status: 503 }));
     return new Response(null, { status: 503, headers });
   }
 }

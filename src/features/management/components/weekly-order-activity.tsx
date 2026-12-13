@@ -20,14 +20,15 @@ export function WeeklyOrderActivity({ activity, openIncidents }: WeeklyOrderActi
         <p className="text-sm text-brand-muted">La venta se confirma por separado en el chat.</p>
       </div>}
       <div className="rounded-field bg-brand-subtle p-3">
-        <p className="text-sm text-brand-muted">Incidencias por resolver</p>
-        <p className="text-2xl font-bold tabular-nums text-brand-action">{unitsFormat.format(openIncidents)}</p>
+        <p className="text-sm text-brand-muted">Incidencias por resolver · actuales</p>
+        <p className="text-2xl font-bold tabular-nums text-brand-action">{openIncidents === null ? "Sin datos disponibles" : unitsFormat.format(openIncidents)}</p>
         <Link href="/administracion/incidencias" className="inline-flex min-h-12 items-center font-semibold text-brand-action underline">Revisar incidencias</Link>
       </div>
     </div>
     {!activity ? <p role="status" className="text-sm text-brand-muted">La actividad de pedidos no está disponible de momento. Actualiza la página para volver a consultar.</p>
       : <div className="space-y-2">
-        <h3 className="font-semibold">Platos más agregados</h3>
+        <h3 className="font-semibold">Unidades al pulsar «Agregar»</h3>
+        <p className="text-sm text-brand-muted">Hasta cinco platos. Se cuentan las unidades iniciales, sin ajustes posteriores del carrito. Las cifras pueden quedar incompletas si falla la conexión.</p>
         {activity.topItems.length === 0
           ? <p className="text-sm text-brand-muted">Aún no hay platos registrados en este periodo.</p>
           : <ol className="divide-y divide-brand-border">{activity.topItems.map((item) => (

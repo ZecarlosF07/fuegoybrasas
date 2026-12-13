@@ -13,13 +13,13 @@ Los referentes comparten accesos claros a comida y pedido, pero no una estructur
 
 ## Identidad y componentes compartidos
 
-La fuente de colores, tipografía y medidas es el [sistema visual canónico](../../.agents/brand/sistema-visual.md). La [propuesta 06](../marca/manual-propuesto-06-rojo-profundo.md) queda como historial aprobado. Header rojo con texto blanco, botones principales amarillos con texto carbón, precios/enlaces/foco rojos y cuerpo blanco. Separar el token de botón primario del de enlace/foco: un reemplazo global a amarillo perdería legibilidad.
+La [identidad oficial 07](../../.agents/brand/sistema-visual.md) sustituye la dirección visual de octubre. Mantener separados los roles de acción principal, enlace y foco.
 
 Se reutilizan marca, navegación y variantes de botón. La presentación circular del sello preserva los píxeles originales y oculta el anuncio alrededor, sin recolorear ni reconstruir el logotipo. Se conserva el raster recibido; el original de mayor resolución sigue pendiente. Fotos propias de Storage tienen prioridad sobre los recursos referenciales existentes; no se descargan fotos de competidores.
 
 ## Recorridos revisados
 
-- **Carta/detalle:** fotos con caja reservada y fallo explícito, porción/inclusiones, precio rojo, promoción auténtica y acción amarilla. Agregado directo solo sin opciones obligatorias; feedback/error contextual al producto que lo inicia. Navegación activa visible y accesible.
+- **Carta/detalle:** fotos con caja reservada y fallo explícito, porción/inclusiones, precio destacado, promoción auténtica y acción principal. Agregado directo solo sin opciones obligatorias; feedback/error contextual al producto que lo inicia. Navegación activa visible y accesible.
 - **Pedido:** mantiene DC-27, dos pasos, productos e indicaciones opcionales; subtotal sin envío. Conservar recuperación, cambios de precio, expiración y apertura/copia de WhatsApp sin venta confirmada.
 - **Cliente:** diez sellos adaptables en dos filas y premios separados; mismos campos y acceso privado. Corregir salto al contenido y mantener pausas/incidencias legibles.
 - **Personal/administración:** header común, rol visible, navegación lateral en escritorio y menú desplegable explícito en móvil, ruta actual identificada. El menú admite Escape y devuelve foco al botón. Indicadores en cuadrícula compacta sin inventar nuevos datos; conservar formularios, permisos y acciones de revisión/confirmación.

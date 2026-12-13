@@ -29,9 +29,10 @@ export function CatalogHeroScene() {
           alt={IMAGE_ALT}
           ref={markCachedImage}
           onLoad={() => setImageLoaded(true)}
-          className="size-full object-cover object-center"
+          className="size-full object-cover object-[center_18%] md:object-center"
         />
       </picture>
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-brand-action-hover/85 via-brand-ink/35 to-transparent md:bg-radial-[ellipse_at_center] md:from-brand-ink/55 md:via-brand-ink/30 md:to-transparent" />
     </figure>
   );
 }

@@ -22,8 +22,12 @@ describe("Catálogo real: proyección, publicación y privilegios", () => {
   it("anon obtiene DTO válido, tiempo y configuración sin datos privados", async () => {
     const data = await snapshot();
     expect(data.items.find((item) => item.id === ITEM)?.prices[0].priceCents).toBe(1490);
-    expect(data.configuration).toMatchObject({ orderingEnabled: false, loyaltyEnabled: false, locationVerified: true, scheduleConfirmed: false });
-    expect(data.configuration.openingPeriods).toEqual([]); // Los estimados quedan exclusivamente en administración.
+    expect(data.configuration).toMatchObject({ orderingEnabled: false, loyaltyEnabled: false, locationVerified: true, scheduleConfirmed: true });
+    expect(data.configuration.openingPeriods).toEqual(Array.from({ length: 7 }, (_, index) => ({
+      day: index + 1, opensAt: "12:00", closesAt: "23:00", closesNextDay: false,
+    })));
+    await catalogPool.query("update public.business_settings set schedule_confirmed=false where id=1");
+    expect((await snapshot()).configuration.openingPeriods).toEqual([]);
     expect(JSON.stringify(data)).not.toMatch(/source_ref|source_price|deleted_by|delete_reason|actor_user/);
     expect(new Date(data.serverNow).getTime()).toBeGreaterThan(Date.now() - 10_000);
   });

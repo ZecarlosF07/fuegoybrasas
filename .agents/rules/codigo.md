@@ -26,6 +26,6 @@
 - Migraciones SQL exclusivamente en `supabase/migrations/`, ejecutadas mediante Supabase CLI. No aplicar cambios manuales como sustituto del historial.
 - Usar `src/proxy.ts` cuando se necesite el punto de entrada de Next.js; **no crear middleware**. Proxy no sustituye autorización en el servidor.
 - Todo estilo de interfaz usa **Tailwind**; no escribir selectores CSS, CSS Modules, estilos inline, `@apply` ni hojas de estilos personalizadas. El archivo de entrada de Tailwind solo conserva sus directivas de importación/configuración requeridas por el compilador. Definir el tema mediante configuración del framework, siguiendo el [sistema visual canónico](../brand/sistema-visual.md).
-- UI minimalista: limitar acentos a los definidos en el sistema visual. Leer también [UX/UI](ux-ui.md), particularmente las reglas de acciones asíncronas.
+- Toda interfaz debe reutilizar componentes compartidos y tokens semánticos de [Tailwind](../../tailwind.config.ts) conforme al [sistema visual](../brand/sistema-visual.md). Evitar valores literales, alternativas predeterminadas y redefiniciones por pantalla. Ejecutar `yarn test src/components/brand/identity.test.ts` al modificar la interfaz o el tema. Leer también [UX/UI](ux-ui.md), particularmente las reglas de acciones asíncronas.
 
 Las reglas se comprueban sobre código propio. Los archivos generados y dependencias conservan el formato del generador; no refactorizarlos como código de aplicación.

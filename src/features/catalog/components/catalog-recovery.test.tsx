@@ -33,7 +33,7 @@ it("error explícito conserva reintento y recuperación de detalle mantiene su p
   expect(screen.getByRole("button", { name: "Volver a intentar" })).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "Volver a intentar" }));
   await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Gran Promoción"));
-  expect(screen.getByRole("link", { name: "Volver a la carta" })).toHaveAttribute("href", "/?categoria=promociones#carta");
+  expect(screen.getByRole("link", { name: "Volver a la carta" })).toHaveAttribute("href", "/?categoria=promociones#plato-gran-promocion");
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 

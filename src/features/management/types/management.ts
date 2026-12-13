@@ -8,7 +8,7 @@ import type { StaffConflict } from "@/features/staff/types/staff";
 
 export type Dashboard = z.infer<typeof dashboardSchema>;
 export type WeeklyOrderActivityProps = {
-  activity: z.infer<typeof weeklyOrderActivitySchema> | null; openIncidents: number;
+  activity: z.infer<typeof weeklyOrderActivitySchema> | null; openIncidents: number | null;
 };
 export type Customers = z.infer<typeof customerListSchema>;
 export type History = z.infer<typeof historySchema>;
@@ -28,7 +28,7 @@ export type ManagementController = {
   recoveryLink: PrivateCardLink | null;
   run: (kind: ManagementKind, input: ManagementInput) => Promise<void>; check: () => Promise<void>; refresh: () => Promise<void>;
 };
-export type DashboardProps = { initial: Dashboard; customers: Customers };
+export type DashboardProps = { initial: Dashboard | null; customers: Customers | null };
 export type CustomerFilter = z.infer<typeof customersQuerySchema>["filter"];
 export type DashboardMetricsProps = { metrics: { label: string; value: number; action?: { label: string; pending: boolean; disabled: boolean; run: () => void } }[] };
 export type CustomerManagementProps = { card: StaffCard; history: History; actorUserId: string };

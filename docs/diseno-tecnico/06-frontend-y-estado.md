@@ -1,5 +1,7 @@
 # 06. Frontend, rutas y estado
 
+**12/12/2026.** El [estado vigente](25-estado-vigente-y-operacion.md) actualiza las descripciones anteriores de tarjeta, WhatsApp, medición, navegación y recuperación. Las comprobaciones históricas conservan su fecha.
+
 **Actualización 22/10 — DC-27:** [pedido solo de platos](22-catalogo-y-pedido-solo-platos.md) sustituye el formulario logístico anterior. El flujo es `/pedido` → `/pedido/continuar`; `/pedido/datos` redirige a `/pedido`. No hay modalidad ni datos logísticos; se conservan líneas e indicaciones opcionales. Los borradores antiguos descartan esos campos al recuperarse.
 
 **Actualización 21/10/2026 — DC-23–25:** [pedido por WhatsApp sin pago y costo de premio opcional](20-pedido-whatsapp-y-costo-opcional.md) sustituye los campos/requisitos de pago y la obligatoriedad del costo de las definiciones anteriores.
@@ -125,7 +127,7 @@ El cambio de número muestra «pendiente de verificar» hasta completar Auth y r
 
 ## 7. Accesibilidad e interacción
 
-Objetivo de construcción: WCAG 2.2 AA, con comprobación automática y manual; no se afirma certificación. Controles táctiles conforme al [Sistema visual canónico](../../.agents/brand/sistema-visual.md), que amplía el mínimo previo de esta especificación; etiquetas visibles y teclado completo. Contraste 4,5:1 para texto normal y estados que no dependan solo de color. Cuerpo y medidas de lectura según ese sistema, zoom habilitado y diseño desde 320 px sin desbordamiento horizontal involuntario.
+Objetivo de construcción: WCAG 2.2 AA, con comprobación automática y manual; no se afirma certificación. Controles táctiles conforme al [Sistema visual canónico](../../.agents/brand/sistema-visual.md), que amplía el mínimo previo de esta especificación; etiquetas visibles y teclado completo. Contraste 4,5:1 para texto normal y estados con texto e indicadores visibles. Cuerpo y medidas de lectura según ese sistema, zoom habilitado y diseño desde 320 px sin desbordamiento horizontal involuntario.
 
 Diálogo de opciones devuelve foco al disparador, limita foco mientras está abierto y permite Escape; errores se asocian con `aria-describedby`. Al enviar, enfocar el resumen enlazado si existen varios errores y, sin resumen, el primer campo inválido; no mover foco por blur. Feedback breve de agregado y operaciones en región `aria-live`, sin anunciar todo el carrito repetidamente. Permitir autocompletar nombre/contacto y copiar el enlace privado; no exigir transcripción imposible ni bloquear gestores de contraseña del personal.
 
@@ -133,7 +135,7 @@ Diálogo de opciones devuelve foco al disparador, limita foco mientras está abi
 
 Fotos con dimensiones/aspect-ratio, alt pertinente, fallback neutro y carga diferida; imagen principal priorizada. Respetar `prefers-reduced-motion`; animaciones breves solo para feedback, sin retrasar acciones. Iconos consistentes con etiquetas; emojis no sustituyen botones esenciales.
 
-Dirección visual: crema, carbón y acentos de fuego, conforme al análisis. Tokens, fuentes y patrones de interfaz quedan especificados en el [Sistema visual canónico](../../.agents/brand/sistema-visual.md); explicación y alcance en [Identidad visual](14-identidad-visual-y-sistema-ui.md), evidencia en [Investigación](15-investigacion-ux-y-referentes.md). Usar [Reglas UX/UI](../../.agents/rules/ux-ui.md) y `ui-ux-pro-max` al construir o revisar. Originales de marca/fotos siguen pendientes en PT-09; la propuesta de interfaz no equivale a manual gráfico oficial ni a pantallas probadas.
+Tokens, fuentes y patrones de interfaz quedan especificados en el [Sistema visual canónico](../../.agents/brand/sistema-visual.md); explicación y alcance en [Identidad visual](14-identidad-visual-y-sistema-ui.md), evidencia en [Investigación](15-investigacion-ux-y-referentes.md). Usar [Reglas UX/UI](../../.agents/rules/ux-ui.md) y `ui-ux-pro-max` al construir o revisar. Originales de marca/fotos siguen pendientes en PT-09; la aprobación de la identidad 07 se registra por separado.
 
 ## 8. SEO, caché y medición
 

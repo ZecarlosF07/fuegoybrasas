@@ -161,7 +161,10 @@ test("recuperación presencial invalida acceso antiguo y conserva identidad", as
 });
 test("conciliación conserva fecha real, evita referencia duplicada y puede revisarse", async ({ page, context }) => {
   await context.addCookies(cookies); await page.goto("/administracion/clientes/" + near.customerId);
-  const peru = new Date(Date.now() - 10_000 - 5 * 60 * 60 * 1000).toISOString().slice(0, 16);
+  // Truncar al minuto puede situar la visita antes del alta de la tarjeta de prueba.
+  const peru = (await staffPool.query<{ local: string }>(
+    `select to_char(statement_timestamp() at time zone 'America/Lima', 'YYYY-MM-DD"T"HH24:MI:SS') as local`,
+  )).rows[0].local;
   await page.getByLabel("Fecha y hora real de entrega (Perú)").fill(peru);
   await page.getByLabel("Referencia única del registro de contingencia").fill("H7-CAIDA-UNICA");
   await page.getByLabel("Motivo de conciliación").fill("Compra entregada y pagada durante una caída");
@@ -171,6 +174,7 @@ test("conciliación conserva fecha real, evita referencia duplicada y puede revi
   await page.getByRole("button", { name: "Acreditar visita conciliada" }).click();
   await expect(page.getByText("Esta referencia ya tiene un sello. Revisa el último movimiento.", { exact: true })).toBeVisible();
   const event = (await staffPool.query("select occurred_at,recorded_at from app_private.loyalty_events where card_id=$1 and visit_reference='H7-CAIDA-UNICA'", [near.cardId])).rows[0];
+  expect(new Date(event.occurred_at).getTime()).toBe(Date.parse(peru + "-05:00"));
   expect(new Date(event.occurred_at).getTime()).toBeLessThan(new Date(event.recorded_at).getTime());
 });
 test("respuesta perdida se concilia tras recarga con un único efecto", async ({ page, context }) => {

@@ -1,5 +1,7 @@
 # Fuego y Brasas — Hitos de implementación
 
+**12/12/2026.** Consultar el [estado vigente](../diseno-tecnico/25-estado-vigente-y-operacion.md) y la [revisión de las mejoras](evidencia/h8/mejoras-2026-12-12/README.md). El piloto humano sigue abierto.
+
 **Actualización DC-28, 24/10:** la [revisión integral UX/UI](../diseno-tecnico/23-renovacion-ux-ui-y-marca.md) aplica la identidad aprobada a todos los hitos con interfaces, con comprobaciones y evidencia propias. No altera acuerdos comerciales ni permisos.
 
 **Actualización DC-26, 22/10:** [aprobación y activación de tarjeta](../diseno-tecnico/21-aprobacion-y-activacion-tarjeta.md).

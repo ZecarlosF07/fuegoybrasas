@@ -8,7 +8,7 @@ import type { ProductCardActionProps } from "../types/cart";
 import { Button } from "@/components/ui/button";
 import { buttonClasses } from "@/components/ui/button-classes";
 
-export function ProductCardAction({ item, orderingEnabled, detailHref }: ProductCardActionProps) {
+export function ProductCardAction({ item, orderingEnabled, detailHref, featured }: ProductCardActionProps) {
   const order = useProductOrder(item);
   const [addedCount, setAddedCount] = useState(0);
   if (!orderingEnabled || item.availability !== "available") return null;
@@ -18,7 +18,7 @@ export function ProductCardAction({ item, orderingEnabled, detailHref }: Product
     form.set("quantity", "1");
     if (order.add(form)) setAddedCount((previous) => previous + 1);
   }
-  const label = order.notice ? "Agregar otro" : "Agregar al pedido";
+  const label = order.notice ? "Agregar otro" : featured ? "Agregar promoción" : "Agregar al pedido";
   const productName = item.name + (item.portionLabel ? ", " + item.portionLabel : "");
   return <div className="space-y-2">
     <Button onClick={add} disabled={order.disabled} className="w-full" aria-label={`${label}: ${productName}`}>{label} <span key={addedCount} aria-hidden="true" className={order.notice ? "motion-safe:animate-value-change" : ""}>{order.notice ? "✓" : "+"}</span></Button>

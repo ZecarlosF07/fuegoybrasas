@@ -217,7 +217,7 @@ test("la nota del pedido es manual y no consulta las preferencias de la tarjeta"
   await page.reload();
   await expect(note).toHaveValue("Nota manual de prueba");
   await page.route("https://wa.me/**", route => route.fulfill({ status: 200, body: "Chat sintético" }));
-  await page.getByRole("button", { name: "Pedir ya", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar por WhatsApp", exact: true }).click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\//);
   const message = new URL(page.url()).searchParams.get("text");
   expect(message).toContain("Nota manual de prueba");
