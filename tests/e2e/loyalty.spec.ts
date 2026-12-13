@@ -57,6 +57,7 @@ async function checkLayout(page: Page, name: string) {
 test("administrador conserva el costo del premio desconocido sin bloquear la tarjeta", async ({ page, context }) => {
   await context.addCookies(staffCookies);
   await page.goto("/administracion/configuracion");
+  await page.getByRole("button",{name:"Tarjeta",exact:true}).click();
   const cost = page.getByLabel("Costo de referencia del premio (soles, opcional)");
   await cost.fill("");
   await page.getByRole("button", { name: "Guardar costo de referencia", exact: true }).click();
@@ -269,15 +270,16 @@ test("cambiar el celular conserva la tarjeta y el PIN permite iniciar sesión en
 });
 test("configuración privada pausa y reanuda conservando derechos; revisión accesible", async ({ page, context }) => {
   await context.addCookies(staffCookies); await page.goto("/administracion/configuracion");
+  await page.getByRole("button",{name:"Tarjeta",exact:true}).click();
   await checkLayout(page, "programa");
   await page.getByRole("checkbox", { name: /^Habilitar tarjeta de fidelización/ }).uncheck();
   await page.getByRole("button", { name: "Guardar configuración", exact: true }).click();
   await expect(page.getByText("Configuración guardada.")).toBeVisible();
-  await page.reload(); await expect(page.getByText("Programa pausado. Se conservan las tarjetas y sus premios.")).toBeVisible();
+  await page.reload(); await page.getByRole("button",{name:"Tarjeta",exact:true}).click(); await expect(page.getByText("Programa pausado. Se conservan las tarjetas y sus premios.")).toBeVisible();
   await page.getByRole("checkbox", { name: /^Habilitar tarjeta de fidelización/ }).check();
   await page.getByRole("button", { name: "Guardar configuración", exact: true }).click();
   await expect(page.getByText("Configuración guardada.")).toBeVisible();
-  await page.reload(); await expect(page.getByRole("checkbox", { name: /^Habilitar tarjeta de fidelización/ })).toBeChecked();
+  await page.reload(); await page.getByRole("button",{name:"Tarjeta",exact:true}).click(); await expect(page.getByRole("checkbox", { name: /^Habilitar tarjeta de fidelización/ })).toBeChecked();
   expect((await staffPool.query("select net_stamps from app_private.loyalty_cards where id=$1", [cardId])).rows[0].net_stamps).toBe(11);
 });
 test("agotamiento, pausa y suspensión muestran derechos conservados y controles bloqueados", async ({ page, context }) => {

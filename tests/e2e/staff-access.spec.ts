@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { E2E_ORIGIN } from "./environment";
 import { evidenceDirectory } from "./evidence";
+import { signInStaffBrowser } from "./staff-browser";
 import { actorQuery, cleanupStaffFixtures, createInvitationFixture, createStaffFixture, staffAdmin, staffPool } from "../integration/staff-fixture";
 import type { StaffFixture } from "../integration/types/staff-fixture";
 
@@ -23,6 +24,32 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await staffPool.query("update public.business_settings set display_name=$1,revision=$2 where id=1", [originalName, originalRevision]);
   await cleanupStaffFixtures(identities); await staffPool.end();
+});
+
+test("horario visual detecta cruces y añade en bloque", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await signInStaffBrowser(page,manager);
+  await page.goto("/administracion/configuracion");
+  await page.getByRole("button",{name:"Horarios",exact:true}).click();
+  await expect(page.getByText(/7\/28 turnos/)).toBeVisible();
+  await page.screenshot({path:screenshots+"/semana.png",fullPage:true});
+  await page.getByRole("button",{name:"Agregar turno el Lunes"}).click();
+  const modal=page.getByRole("dialog");
+  await expect(modal.getByText(/Sin cruces/)).toBeVisible();
+  await modal.locator("#abre").fill("13:00");
+  await modal.locator("#cierra").fill("22:00");
+  await expect(modal.getByRole("alert")).toContainText("se cruza");
+  const apply=modal.getByRole("button",{name:"Aplicar turno"});
+  await expect(apply).toBeDisabled();
+  await page.screenshot({path:screenshots+"/cruce.png"});
+  await modal.locator("#abre").fill("08:00");
+  await modal.locator("#cierra").fill("10:00");
+  await modal.getByText("Todos",{exact:true}).click();
+  await apply.click();
+  await expect(page.getByText(/14\/28 turnos/)).toBeVisible();
+  await expect(page.getByRole("button",{name:/Editar .*08:00/})).toHaveCount(7);
+  await page.setViewportSize({width:320,height:700});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("sin JavaScript el acceso no envía credenciales mediante navegación GET", async ({ browser }) => {

@@ -15,6 +15,8 @@ test.use({ trace: "off" });
 const root = E2E_ORIGIN;
 const screenshots = evidenceDirectory("h4/capturas");
 const category = randomUUID(), item = randomUUID();
+const comboName="Combo "+randomUUID();
+const extraCategory=randomUUID(),drink=randomUUID();
 const paths: string[] = [];
 let manager: StaffFixture;
 let cookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
@@ -34,13 +36,65 @@ test.afterAll(async () => {
   try {
     await connection.query("begin");
     for (const table of ["catalog_prices", "catalog_items", "categories"]) await connection.query(`alter table public.${table} disable trigger catalog_no_delete`);
-    await connection.query("delete from public.catalog_prices where item_id=$1", [item]);
-    await connection.query("delete from public.catalog_items where id=$1", [item]); await connection.query("delete from public.categories where id=$1", [category]);
+    await connection.query("delete from public.catalog_prices where item_id in ($1,$2)", [item,drink]);
+    await connection.query("delete from public.catalog_items where name=$1 and kind='promotion'",[comboName]);
+    await connection.query("delete from public.catalog_items where id in ($1,$2)", [item,drink]); await connection.query("delete from public.categories where id in ($1,$2)", [category,extraCategory]);
     for (const table of ["catalog_prices", "catalog_items", "categories"]) await connection.query(`alter table public.${table} enable trigger catalog_no_delete`);
     await connection.query("commit");
   } catch (error) { await connection.query("rollback"); throw error; } finally { connection.release(); }
   if (paths.length) expect((await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", process.env.SUPABASE_SECRET_KEY ?? "").storage.from("catalog-media").remove(paths)).error).toBeNull();
   if (manager) await cleanupStaffFixtures([manager]); await staffPool.end();
+});
+
+test("Foto muestra la referencia actual antes de reemplazarla",async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.getByLabel("Buscar producto",{exact:true}).fill("Lomo saltado");
+  await page.getByRole("button",{name:"Editar Lomo saltado",exact:true}).click();
+  await page.getByRole("button",{name:"Foto",exact:true}).click();
+  const image=page.getByRole("img",{name:"Imagen referencial actual"});
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate(el=>el instanceof HTMLImageElement && el.naturalWidth>0)).toBe(true);
+  await expect(image).toHaveAttribute("src",/lomo-saltado/);
+  await page.getByRole("heading",{name:"Fotografía"}).evaluate(el=>el.scrollIntoView());
+  await page.screenshot({path:screenshots+"/foto-referencia.png"});
+});
+
+test("armar promoción con plato y adicional sin mezclar secciones",async ({page})=>{
+  await staffPool.query("insert into public.categories(id,slug,name,active) values($1,'adicionales','Adicionales',true)",[extraCategory]);
+  await staffPool.query("insert into public.catalog_items(id,category_id,slug,name,kind,portion_label) values($1,$2,'bebida-h4','Gaseosa','regular','500 ml')",[drink,extraCategory]);
+  await staffPool.query("insert into public.catalog_prices(item_id,mode,price_cents,verified) values($1,'delivery',500,true),($1,'pickup',500,true)",[drink]);
+  await staffPool.query("update public.catalog_items set publication_status='published',online_enabled=true,content_verified=true,availability='available' where id=$1",[drink]);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/administracion/carta?ver=adicionales");
+  await expect(page.getByRole("button",{name:"Editar Gaseosa"})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Editar Mostrito/})).toHaveCount(0);
+  await page.screenshot({path:screenshots+"/extras.png",fullPage:true});
+  await page.getByRole("button",{name:"Nuevo adicional"}).click();
+  await expect(page.getByRole("heading",{name:"Crear adicional"})).toBeVisible();
+  await expect(page.locator('select[name="category_id"]')).toHaveValue(extraCategory);
+  await page.goto("/administracion/carta?ver=promociones");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Nueva promoción");
+  await click("Adicionales");
+  await page.getByRole("button",{name:/Añadir Gaseosa/}).click();
+  await click("Continuar con los datos");
+  await expect(page.getByText(/Elige al menos un plato disponible/)).toBeVisible();
+  await click("Platos");
+  await page.getByRole("button",{name:/Añadir /}).first().click();
+  await page.getByRole("button",{name:/Sumar una unidad de Gaseosa/}).click();
+  await expect(page.getByText(/Por separado: S/)).toBeVisible();
+  await expect(page.getByText(/Elige al menos un plato disponible/)).toHaveCount(0);
+  await page.getByRole("group",{name:"Arma tu promoción"}).evaluate(el=>el.scrollIntoView());
+  await page.screenshot({path:screenshots+"/combo.png"});
+  await click("Continuar con los datos");
+  await expect(page.locator('textarea[name="inclusions"]')).toHaveValue(/2 × Gaseosa/);
+  await page.locator('input[name="name"]').fill(comboName);
+  await page.locator('input[name="portion_label"]').fill("Dúo");
+  const categoryField=page.locator('select[name="category_id"]');
+  if (!(await categoryField.inputValue())) await categoryField.selectOption(category);
+  await click("Guardar cambios");
+  await expect.poll(async()=> (await staffPool.query("select inclusions from public.catalog_items where name=$1 and kind='promotion' and publication_status='draft'",[comboName])).rows[0]?.inclusions?.[0]).toContain("2 × Gaseosa");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test("editor móvil y teclado; publicación denegada, precio confirmado y carta actualizada", async ({ page }) => {

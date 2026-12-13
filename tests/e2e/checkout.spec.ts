@@ -298,6 +298,7 @@ test("un límite del pedido muestra error solo en el plato que intentó agregars
 });
 test("configuración privada conserva zonas sin exigir pagos", async ({ page, context }) => {
   await context.addCookies(cookies); await page.goto("/administracion/configuracion");
+  await page.getByRole("button",{name:"Pedidos",exact:true}).click();
   await expect(page.getByRole("button", { name: "Crear medio de pago", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Crear zona", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor de condiciones" });

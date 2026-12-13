@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import type { OperationError } from "@/contracts/types/result";
+import { CATALOG_REFERENCE_IMAGES } from "@/features/catalog/media";
 import { clearMediaJournal, checkImage, prepareImageJournal, readMediaJournal, removeImage, uploadImage, writeMediaJournal } from "@/features/catalog-admin/services/media";
 import type { ImageEditorProps } from "@/features/catalog-admin/types/catalog-admin";
 import type { MediaJournal } from "@/features/catalog-admin/types/media";
 import { getPublicEnvironment } from "@/lib/env/public";
 
-export function ImageEditor({ itemId, actorUserId, currentPath, disabled, onAssociate, onBusyChange }: ImageEditorProps) {
+export function ImageEditor({ slug, itemId, actorUserId, currentPath, disabled, onAssociate, onBusyChange }: ImageEditorProps) {
   const [reference, setReference] = useState<MediaJournal | null>(null);
   const [exists, setExists] = useState(false);
   const [ready, setReady] = useState(false);
@@ -67,10 +68,16 @@ export function ImageEditor({ itemId, actorUserId, currentPath, disabled, onAsso
   }
   const isBusy = disabled || Boolean(pending) || !ready;
   const previewPath = reference?.itemId === itemId && exists ? reference.imagePath : currentPath;
+  const fallback = Object.hasOwn(CATALOG_REFERENCE_IMAGES, slug) ? CATALOG_REFERENCE_IMAGES[slug] : null;
   const imageUrl = previewPath ? `${getPublicEnvironment().NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/catalog-media/${previewPath}` : null;
   return <section className="space-y-4 border-t border-brand-border pt-6" aria-label="Fotografía del producto">
     <h3 className="text-xl font-bold">Fotografía</h3><p className="text-brand-muted">JPEG, PNG o WebP, hasta 3 MiB y 4096 × 4096 píxeles. Puedes publicarla en la ficha o subirla para revisarla primero.</p>
     <FormFeedback error={error} message={message} />
+    {!imageUrl && fallback && <figure className="space-y-2">
+      <Image src={"/images/menu/"+fallback+".webp"} alt="Imagen referencial actual" width={640} height={480} className="aspect-4/3 w-full rounded-card object-contain" />
+      <figcaption className="text-sm text-brand-muted">La carta muestra esta imagen referencial. Sube una foto propia para reemplazarla.</figcaption>
+    </figure>}
+    {currentPath && fallback && <p className="text-sm text-brand-muted">Si quitas la foto propia, volverá a mostrarse la imagen referencial.</p>}
     {imageUrl && <Image src={imageUrl} alt="Fotografía del producto en revisión" width={640} height={480} className="aspect-4/3 h-auto w-full rounded-card object-contain" />}
     <label htmlFor="product-photo" className="block font-semibold">Seleccionar fotografía</label><input ref={fileInput} id="product-photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={isBusy} className="min-h-12 w-full rounded-field border border-brand-control-border p-3 text-base focus-visible:outline-2 focus-visible:outline-brand-action" />
     <CheckboxField ref={approved} id="photo-approved" label="La fotografía corresponde al producto y su uso está autorizado" disabled={isBusy} />

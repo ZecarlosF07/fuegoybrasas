@@ -16,9 +16,25 @@ export function needsReview(catalog: AdminCatalog, item: Product) {
     || (item.kind === "promotion" && !catalog.promotions.some(p => p.item_id === item.id && p.enabled && !p.deleted_at)));
 }
 
+export function extraCategory(catalog:AdminCatalog) {
+  return catalog.categories.find(category=>category.slug==="adicionales");
+}
+
+export function isExtra(catalog:AdminCatalog, item:Pick<Product,'category_id'> | Record<string,unknown>) {
+  return catalog.categories.some(c=>c.id===item.category_id && ["adicionales","bebidas","guarniciones","gaseosas","extras"].includes(c.slug));
+}
+
+export function draftKey(actor:string,selection:import("../types/catalog-admin").EntitySelection) {
+  const {row,entityId,creating}=selection;
+  const id=creating ? "new."+String(row.slug || row.kind)+"."+String(row.category_id ?? "") : entityId+"."+row.revision;
+  return "fyb.item."+actor+"."+id;
+}
+
 export function filtered(catalog: AdminCatalog, section: string, deleted = false) {
   return catalog.items.filter(item => {
-    if (item.deleted_at) return deleted;
+    if (item.deleted_at && !deleted) return false;
+    if (section==="adicionales") return item.kind==="regular" && isExtra(catalog,item);
+    if (section==="productos") return item.kind==="regular" && !isExtra(catalog,item);
     switch (section) {
       case "promociones": return item.kind === "promotion";
       case "publicados": return item.publication_status === "published";

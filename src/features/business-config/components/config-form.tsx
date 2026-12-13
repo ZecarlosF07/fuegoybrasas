@@ -17,7 +17,10 @@ import type { ConfigJournal, StaffMutation, StaffOperation } from "@/features/bu
 import { configChangeSchema } from "@/features/business-config/validation/schemas";
 import { getOperationAction } from "@/features/staff/server/actions";
 
-export function ConfigForm({ initial, actorUserId }: ConfigFormProps) {
+export function ConfigForm({ initial, actorUserId, checkout, program }: ConfigFormProps) {
+  const [section,select] = useState("Local");
+  const [resetCount,reset]=useState(0);
+  const [changed,setChanged] = useState(false);
   const [config, setConfig] = useState(initial);
   const [periods, setPeriods] = useState(initial.openingPeriods);
   const [journal, setJournal] = useState<ConfigJournal | null>(null);
@@ -43,7 +46,7 @@ export function ConfigForm({ initial, actorUserId }: ConfigFormProps) {
     const result = await loading.execute(getAdminConfigAction);
     if (!result?.ok) return false;
     saving.setError(null); checking.setError(null);
-    setConfig(result.data); setPeriods(result.data.openingPeriods);
+    reset(n=>n+1); setChanged(false); setConfig(result.data); setPeriods(result.data.openingPeriods);
     setMessage("Se cargó la versión actual. Revisa los datos antes de guardar.");
     return true;
   }
@@ -55,7 +58,14 @@ export function ConfigForm({ initial, actorUserId }: ConfigFormProps) {
     const operationId = journal?.operationId ?? crypto.randomUUID();
     const expectedRevision = journal?.expectedRevision ?? config.revision;
     const parsed = configChangeSchema.safeParse({ patch, expectedRevision, operationId });
-    if (!parsed.success) { preparing.current = false; saving.setError({ code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Revisa los datos." }); return; }
+    if (!parsed.success) {
+      preparing.current=false;
+      const issue=parsed.error.issues[0];
+      const field=issue?.path[1];
+      select(field==="openingPeriods"?"Horarios":field==="pickupExtraCents"?"Pedidos":"Local");
+      saving.setError({code:"VALIDATION_ERROR",message:issue?.message ?? "Revisa los datos."});
+      return;
+    }
     setPreparingSave(true);
     try {
       const fingerprint = await configFingerprint({ expectedRevision, patch: parsed.data.patch });
@@ -64,7 +74,7 @@ export function ConfigForm({ initial, actorUserId }: ConfigFormProps) {
       writeConfigJournal(record); setJournal(record); setMessage(null);
       const result = await saving.execute(() => updateBusinessConfigAction(parsed.data));
       if (!result) return;
-      if (result.ok) { clearConfigJournal(); setJournal(null); setConfig({ ...config, ...parsed.data.patch, revision: result.data.revision }); setMessage("Configuración guardada."); return; }
+      if (result.ok) { setChanged(false); clearConfigJournal(); setJournal(null); setConfig({ ...config, ...parsed.data.patch, revision: result.data.revision }); setMessage("Configuración guardada."); return; }
       if (result.error.code !== "OPERATION_UNCERTAIN") { clearConfigJournal(); setJournal(null); }
     } catch { saving.setError({ code: "OPERATION_UNCERTAIN", message: "No pudimos comprobar el guardado o registrar su resultado. Conserva esta pantalla y consulta la operación." }); }
     finally { preparing.current = false; setPreparingSave(false); }
@@ -80,19 +90,25 @@ export function ConfigForm({ initial, actorUserId }: ConfigFormProps) {
     }
     catch { checking.setError({ code: "SERVICE_UNAVAILABLE", message: "El resultado está registrado, pero no pudimos limpiar el registro local. Consulta al responsable." }); }
   }
-  return <div className="max-w-3xl space-y-6">
-    <h2 className="font-brand text-2xl font-bold">Datos y horarios</h2>
-    <p className="text-brand-muted">Versión {config.revision}. Los cambios se registran con tu cuenta.</p>
+  return <div className="max-w-3xl space-y-3">
+    <nav aria-label="Secciones de configuración" className="grid grid-cols-4 gap-1 rounded-card bg-brand-subtle p-1">
+      {["Local","Horarios","Pedidos","Tarjeta"].map(label=><button key={label} type="button" aria-pressed={label===section}
+        className="min-h-12 rounded-button text-xs min-[370px]:text-sm sm:text-base font-bold aria-pressed:bg-brand-action aria-pressed:text-brand-surface" disabled={pending}
+        onClick={()=>{select(label);setMessage(null);}}>{label}</button>)}
+    </nav>
+    {changed && <p className="text-sm font-bold text-brand-action">Cambios sin guardar. Guardar aplica todas las secciones editadas.</p>}
     <FormFeedback error={saving.error ?? checking.error ?? loading.error} message={message} />
     {journal && <div className="space-y-4 rounded-card border border-brand-control-border bg-brand-surface p-4">
       <p>Hay un guardado pendiente de comprobación. Referencia <span className="break-all">{journal.operationId}</span>.</p>
       <Button disabled={pending} aria-busy={checking.pending} onClick={check}>{checking.pending ? "Comprobando resultado…" : "Comprobar resultado"}</Button>
     </div>}
-    <form method="post" onSubmit={submit} noValidate className="space-y-8 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-      <ConfigFields key={config.revision} config={config} disabled={pending} errors={saving.error?.fieldErrors} />
-      <ScheduleEditor periods={periods} disabled={pending} onChange={setPeriods} />
+    <form method="post" onSubmit={submit} noValidate onChange={e=>{if(e.target instanceof Element && e.target.closest('dialog')) return;setChanged(true);setMessage(null);}} className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-3 md:p-5">
+      <div hidden={section!=="Horarios"}><ScheduleEditor periods={periods} disabled={pending} onChange={next=>{setPeriods(next);setChanged(true);setMessage(null);}} /></div>
+      <ConfigFields section={section} key={config.revision+"-"+resetCount} config={config} disabled={pending} errors={saving.error?.fieldErrors} />
       <SubmitButton pending={saving.pending || preparingSave} label={journal ? "Reintentar el mismo guardado" : "Guardar configuración"} pendingLabel="Guardando configuración…" disabled={pending || !journalReady} />
     </form>
+    <div hidden={section!=="Pedidos"}>{checkout}</div>
+    <div hidden={section!=="Tarjeta"}>{program}</div>
     <Button variant="secondary" onClick={reload} disabled={pending || journal !== null} aria-busy={loading.pending}>{loading.pending ? "Cargando versión actual…" : "Descartar cambios y cargar versión actual"}</Button>
   </div>;
 }

@@ -22,7 +22,7 @@ export function CatalogList({ catalog, items, showHistory, section, compact, dis
     normalizeSearch([entry.name,entry.portion_label,entry.source_ref].join(" ")).includes(search));
   const editable = results.filter(item=>!item.deleted_at && item.source_ref !== "C01");
   const categoryOnly = section === "categorias";
-  const sortable = section === "productos" && !search && categoryId && !showDeleted && results.length > 1;
+  const sortable = ["productos","adicionales","promociones"].includes(section) && !search && categoryId && !showDeleted && results.length > 1;
   return <section className="min-w-0 space-y-4" aria-label="Registros de la carta">
     {categoryOnly && <details open><summary className="min-h-12 cursor-pointer py-3 font-semibold">Editar categorías</summary>
       <ul className="flex flex-wrap gap-3">{categories.map(entry=><li key={entry.id}>
@@ -34,7 +34,7 @@ export function CatalogList({ catalog, items, showHistory, section, compact, dis
       <div className={compact ? "space-y-2" : "grid grid-cols-2 gap-2"}>
         <TextField id="catalog-search" label="Buscar producto" placeholder="Nombre, porción o código" value={query} onChange={event=>setQuery(event.target.value)} />
         <SelectField id="category-filter" label="Categoría" aria-label="Filtrar por categoría" value={categoryId} onChange={event=>setCategoryId(event.target.value)}>
-          <option value="">Todas</option>{categories.map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          <option value="">Todas</option>{categories.filter(c=>items.some(item=>item.category_id===c.id)).map(entry=><option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </SelectField>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -67,7 +67,7 @@ export function CatalogList({ catalog, items, showHistory, section, compact, dis
           </div>
         </li>;
       })}</ul>
-      {!results.length && <p>No hay productos con estos filtros.</p>}
+      {!results.length && <p>{section==="adicionales"?"Sin adicionales en esta selección.":"No hay productos con estos filtros."}</p>}
     </>}
     <CheckboxField id="show-deleted" label="Mostrar registros retirados" checked={showDeleted} onChange={event=>showHistory(event.target.checked)} />
   </section>;

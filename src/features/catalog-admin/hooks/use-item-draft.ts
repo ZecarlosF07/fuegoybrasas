@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { slugFor } from "../services/workspace";
+import { draftKey, slugFor } from "../services/workspace";
 import type { EntityEditorProps } from "../types/catalog-admin";
 
 function restore(form: HTMLFormElement, data: Record<string,string>) {
@@ -12,12 +12,11 @@ function restore(form: HTMLFormElement, data: Record<string,string>) {
 }
 
 export function useItemDraft({actorUserId,selection,catalog,dirty}: EntityEditorProps) {
-  const {entityType,entityId,creating,row}=selection;
+  const {entityType,creating,row}=selection;
   const form=useRef<HTMLFormElement>(null);
   const slugEdited=useRef(false);
   const [notice,setNotice]=useState("");
-  const prefix="fyb.item."+actorUserId+".";
-  const key=prefix+(creating ? "new."+String(row.slug || row.kind) : entityId+"."+row.revision);
+  const key=draftKey(actorUserId,selection);
   const [draft,setDraft]=useState(row);
   useEffect(()=>{
     if (entityType!=="catalog_item" || !form.current) return;
