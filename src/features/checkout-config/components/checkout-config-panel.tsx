@@ -3,33 +3,59 @@
 import { useState } from "react";
 
 import { CheckoutConfigEditor } from "./checkout-config-editor";
+import { saveCheckoutConfigAction } from "../server/actions";
 import type { CheckoutPanelProps, CheckoutSelection } from "../types/config";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FormFeedback } from "@/components/ui/form-feedback";
-import { useServerWork } from "@/components/ui/hooks/use-server-work";
-import { getAdminConfigAction } from "@/features/business-config/server/actions";
-import type { BusinessConfig } from "@/features/business-config/types/config";
+import { useCatalogOperation } from "@/features/catalog-admin/hooks/use-catalog-operation";
+import { formatPen } from "@/lib/money/utils";
 
-export function CheckoutConfigPanel({ initial, actorUserId }: CheckoutPanelProps) {
-  const [config, setConfig] = useState(initial);
-  const [selection, setSelection] = useState<CheckoutSelection | null>(null);
+export function CheckoutConfigPanel({ config, actorUserId, locked, onOpen, onReload }: CheckoutPanelProps) {
+  const [selection, select] = useState<CheckoutSelection | null>(null);
   const [showDeleted, setShowDeleted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const loading = useServerWork<BusinessConfig>();
-  async function reload() {
-    const result = await loading.execute(getAdminConfigAction);
-    if (!result?.ok) throw new Error("No pudimos cargar la configuración actual.");
-    setConfig(result.data); setSelection(null);
+  function choose(value:CheckoutSelection|null) {
+    select(value); onOpen(!!value);
   }
-  async function refresh() { try { await reload(); } catch { loading.setError({ code: "SERVICE_UNAVAILABLE", message: "No pudimos actualizar la lista. Conserva la operación y vuelve a consultar." }); } }
-  const disabled = busy || loading.pending;
-  return <section aria-label="Zonas del pedido" className="mt-10 max-w-3xl space-y-6 border-t border-brand-border pt-8">
-    <h2 className="font-brand text-2xl font-bold">Condiciones del pedido</h2><p>Versión {config.revision}. La web prepara el carrito para WhatsApp sin solicitar medio de pago. Puedes definir zonas y cargos conocidos; los datos pendientes se coordinan por el chat.</p>
-    <FormFeedback error={loading.error} />
-    <CheckboxField id="checkout-deleted" label="Mostrar condiciones retiradas" checked={showDeleted} disabled={disabled} onChange={(event) => setShowDeleted(event.target.checked)} />
-    <div className="flex flex-wrap gap-3"><Button variant="secondary" disabled={disabled} onClick={() => setSelection({ entityType: "delivery_zone", entityId: crypto.randomUUID(), creating: true, row: {} })}>Crear zona</Button><Button variant="secondary" disabled={disabled} aria-busy={loading.pending} onClick={refresh}>{loading.pending ? "Cargando condiciones…" : "Cargar condiciones actuales"}</Button></div>
-    <section><h3 className="mb-3 font-semibold">Zonas</h3>{config.deliveryZones.length === 0 && <p>La cobertura y cargos permanecen pendientes.</p>}<ul className="space-y-2">{config.deliveryZones.filter((row) => showDeleted || !row.deleted_at).map((row) => <li key={row.id}><Button variant="secondary" disabled={disabled} onClick={() => setSelection({ entityType: "delivery_zone", entityId: row.id, row, creating: false })}>{row.name} · {row.deleted_at ? "retirada" : row.enabled && row.verified ? row.coverage === "excluded" ? "no atendida" : "confirmada" : "pendiente"}</Button></li>)}</ul></section>
-    {selection && <CheckoutConfigEditor key={`${selection.entityId}-${selection.row.revision ?? 0}`} selection={selection} configRevision={config.revision} actorUserId={actorUserId} onSaved={reload} onBusyChange={setBusy} />}
+  async function reload() {
+    await onReload(); choose(null);
+  }
+  const work=useCatalogOperation(actorUserId,reload,value=>{setBusy(value);onOpen(value);},saveCheckoutConfigAction);
+  const disabled=locked || busy || !work.ready;
+  const zones=config.deliveryZones.filter(row=>showDeleted || !row.deleted_at);
+  async function toggle(row:typeof zones[number]) {
+    if(!window.confirm((row.enabled?"¿Pausar":"¿Activar")+" la zona "+row.name+" en los pedidos?")) return;
+    const {name,coverage,fee_cents,minimum_subtotal_cents,verified}=row;
+    await work.run("save",{entityType:"delivery_zone",entityId:row.id,expectedRevision:row.revision,
+      configRevision:config.revision,operationId:crypto.randomUUID(),
+      patch:{name,coverage,fee_cents,minimum_subtotal_cents,verified,enabled:!row.enabled}});
+  }
+  return <section aria-label="Zonas del pedido" className="space-y-3">
+    {selection ? <CheckoutConfigEditor selection={selection} configRevision={config.revision} actorUserId={actorUserId}
+      onSaved={reload} onBusyChange={setBusy} onClose={()=>choose(null)}/> : <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-brand text-2xl text-brand-action">Zonas de delivery</h2>
+        <Button disabled={disabled} onClick={()=>choose({entityType:"delivery_zone",entityId:crypto.randomUUID(),creating:true,row:{}})}>Crear zona</Button>
+      </div>
+      <FormFeedback error={work.error} message={work.message}/>
+      {work.journal && <Button disabled={disabled} onClick={work.check}>Comprobar resultado</Button>}
+      {!zones.length && <p>Sin zonas visibles. Coordina la cobertura y el envío por WhatsApp.</p>}
+      <ul className="space-y-2">{zones.map(row=>{
+        const state=row.deleted_at?"retirada":!row.verified?"pendiente":!row.enabled?"pausada":row.coverage==="excluded"?"no atendida":"confirmada";
+        return <li key={row.id} className="rounded-card border border-brand-border bg-brand-surface p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong className="wrap-anywhere">{row.name}</strong>
+            <span className="rounded-field bg-brand-subtle px-2 py-1 text-sm font-semibold capitalize">{state}</span>
+          </div>
+          {row.coverage==="allowed" && <p className="my-2 text-sm">Envío {row.fee_cents===null?"por confirmar":formatPen(row.fee_cents)} · Mínimo {row.minimum_subtotal_cents===null?"por confirmar":formatPen(row.minimum_subtotal_cents)}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button className="grow" aria-label={(row.deleted_at?"Revisar ":"Editar ")+row.name+" · "+state} disabled={disabled} onClick={()=>choose({entityType:"delivery_zone",entityId:row.id,row,creating:false})}>{row.deleted_at?"Revisar":"Editar"}</Button>
+            {!row.deleted_at && row.verified && row.coverage==="allowed" && <Button className="grow" variant="secondary" disabled={disabled} onClick={()=>toggle(row)}>{row.enabled?"Pausar":"Activar"}</Button>}
+          </div>
+        </li>;
+      })}</ul>
+      <CheckboxField id="checkout-deleted" label="Mostrar condiciones retiradas" checked={showDeleted} disabled={disabled} onChange={e=>setShowDeleted(e.target.checked)}/>
+    </>}
   </section>;
 }

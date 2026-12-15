@@ -15,7 +15,7 @@ export function ConfigFields({ config, disabled, errors, section }: ConfigFields
     <CheckboxField id="locationVerified" name="locationVerified" label="Ubicación comprobada" defaultChecked={config.locationVerified} />
     </div>
     <div hidden={section!=="Pedidos"} className="space-y-3">
-    <TextField id="pickupExtraCents" name="pickupExtraCents" label="Cargo adicional para recoger, en céntimos" inputMode="numeric" type="number" min={0} max={100000} step={1} defaultValue={config.pickupExtraCents ?? ""} help="Un importe pendiente se deja vacío. Cero significa un cargo confirmado de S/ 0.00." error={errors?.["patch.pickupExtraCents"]?.[0]} />
+    <TextField id="pickupExtraCents" name="pickupExtraCents" label="Cargo por recojo en soles" inputMode="decimal" defaultValue={config.pickupExtraCents===null?"":(config.pickupExtraCents/100).toFixed(2)} help="Un importe pendiente se deja vacío. Cero significa un cargo confirmado de S/ 0.00." error={errors?.["patch.pickupExtraCents"]?.[0]} />
     <CheckboxField id="pickupChargesVerified" name="pickupChargesVerified" label="Cargo para recoger confirmado" defaultChecked={config.pickupChargesVerified} />
     <CheckboxField id="orderingEnabled" name="orderingEnabled" label="Habilitar pedidos por WhatsApp" defaultChecked={config.orderingEnabled} help="Prepara el carrito para coordinarlo por WhatsApp. Habilitar después de revisar precios y atención; no requiere configurar pagos." />
     </div>

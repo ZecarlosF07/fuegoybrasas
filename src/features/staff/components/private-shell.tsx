@@ -11,7 +11,7 @@ export function PrivateShell({ access, children }: PrivateShellProps) {
     </div>
     </header>
     <div className="mx-auto grid max-w-content items-start gap-3 px-3 py-3 md:py-6 md:px-6 lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-8 lg:px-8">
-      <div className="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"><StaffNavigation manager={access.role === "manager"} /></div>
+      <div className="sticky top-0 z-20 min-w-0 max-h-[80dvh] overflow-y-auto bg-brand-surface lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto"><StaffNavigation manager={access.role === "manager"} /></div>
       <main id="contenido" tabIndex={-1} className="min-w-0 focus:outline-none">{children}</main>
     </div>
   </div>;

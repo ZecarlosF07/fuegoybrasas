@@ -19,11 +19,11 @@ export function CreditForm({ card, operation }: StaffFormProps) {
     await operation.run("credit", parsed.data);
   }
   return <form method="post" onSubmit={submit} noValidate className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-    <h2 id="acreditar-visita" tabIndex={-1} className="scroll-mt-6 text-xl font-bold">Acreditar una visita</h2><p>Un sello por esta visita presencial. Confirma la compra de {card.displayName} después de entregar el pedido.</p>
+    <h2 id="acreditar-visita" tabIndex={-1} className="scroll-mt-6 text-xl font-bold">Acreditar una visita</h2><p>Un sello por visita presencial.</p>
     <fieldset disabled={disabled} className="space-y-4">
       <CheckboxField id="paidConfirmed" name="paidConfirmed" label="La compra presencial está pagada" />
       <CheckboxField id="deliveredConfirmed" name="deliveredConfirmed" label="El pedido ya fue entregado al cliente" />
-      <TextField id="visitReference" name="visitReference" label="Referencia de visita o comprobante (opcional)" maxLength={80} help="Usa una referencia mínima; no incluyas teléfono, platos ni montos. La misma referencia no puede acreditar dos visitas." />
+      <TextField id="visitReference" name="visitReference" label="Referencia de visita o comprobante (opcional)" maxLength={80} help="Usa un código único sin datos personales ni montos." />
     </fieldset>
     <SubmitButton pending={operation.pending && operation.journal?.kind === "credit"} label={operation.journal?.kind === "credit" ? "Reintentar esta acreditación" : "Registrar un sello"} pendingLabel="Registrando sello…" disabled={disabled} />
   </form>;

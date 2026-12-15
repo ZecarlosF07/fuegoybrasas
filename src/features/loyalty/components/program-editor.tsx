@@ -33,8 +33,12 @@ export function ProgramEditor({ program, operation, launchReady }: ProgramEditor
     await operation.run("availability", parsed.data);
   }
   return <article className="space-y-6 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-    <h3 className="text-xl font-bold">{program.rewardName} · diez sellos</h3><p>{program.rewardContents.join(" · ")}</p>
-    <p>Estado: {program.status === "draft" ? "borrador" : program.status === "active" ? "activo" : "retirado con derechos conservados"}. Revisión {program.revision}.</p>
+    <h3 className="font-brand text-2xl text-brand-action">{program.rewardName}</h3>
+    <div className="rounded-field bg-brand-subtle p-3"><p className="font-semibold">10 sellos = 1 premio</p>
+      <div aria-hidden="true" className="my-2 flex gap-1">{Array.from({length:10},(_,i)=><span key={i} className="grid aspect-square max-w-9 flex-1 place-items-center rounded-full bg-brand-primary text-xs font-bold text-brand-on-primary">{i+1}</span>)}</div>
+      <p>{program.available?"Disponible en cocina":"Agotado en cocina"}</p>
+    </div><p>{program.rewardContents.join(" · ")}</p>
+    <p>Estado: {program.status === "draft" ? "borrador" : program.status === "active" ? "activo" : "retirado con derechos conservados"}.</p>
     <form method="post" onSubmit={costSubmit} noValidate className="space-y-4">
       <TextField id="costCents" name="costCents" label="Costo de referencia del premio (soles, opcional)" inputMode="decimal" defaultValue={program.costCents === null ? "" : (program.costCents / 100).toFixed(2)} disabled={disabled} help="Lo que cuesta prepararlo: ingredientes, acompañamientos y empaque. Puedes dejarlo vacío; no afecta los sellos ni los canjes. No es el precio de carta." />
       {kind === "activate" && <fieldset disabled={disabled} className="space-y-4"><legend className="mb-4 font-semibold">Confirmaciones antes de activar</legend>

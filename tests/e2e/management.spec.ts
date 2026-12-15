@@ -40,6 +40,8 @@ async function layout(page: Page, name: string) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    if (name === "resumen" && width === 390) await page.screenshot({ path: captures + "/inicio-movil.png" });
     await page.screenshot({ path: `${captures}/${name}-${width}.png`, fullPage: true });
   }
 }
@@ -57,6 +59,9 @@ test("resumen, filtros y menú móvil distinguen progreso y premio; accesible", 
   await page.getByRole("button", { name: "Ver clientes con premios" }).click();
   await expect(page.getByLabel("Mostrar clientes")).toHaveValue("available_reward");
   await expect(page.getByText("0 de 10 sellos · Premios pendientes: 1", { exact: true })).toBeVisible();
+  await page.getByLabel("Mostrar clientes").selectOption("all");
+  await expect(page.getByText("8 de 10 sellos · Premios pendientes: 0",{exact:true})).toBeVisible();
+  await page.getByText("Actividad por periodo",{exact:true}).click();
   await page.getByLabel("Desde", { exact: true }).fill("2026-10-11"); await page.getByLabel("Hasta (inclusive)").fill("2025-10-11");
   await page.getByRole("button", { name: "Consultar actividad", exact: true }).click();
   await expect(page.locator("main [role=alert]")).toBeFocused();
@@ -98,7 +103,7 @@ test("incidencia cerrada se retira/restaura sin cambio de saldo", async ({ page,
   await page.getByLabel("Nota de resolución (sin cambio de saldo)").fill("Consulta aclarada sin modificar el progreso");
   await page.getByRole("button", { name: "Cerrar incidencia sin cambiar saldo" }).click();
   await expect(page.getByText("No hay incidencias para este filtro.")).toBeVisible();
-  await page.getByLabel("Estado de las incidencias").selectOption("closed"); await page.getByRole("button", { name: "Consultar incidencias", exact: true }).click();
+  await page.getByLabel("Estado de las incidencias").selectOption("closed");
   await page.getByRole("button", { name: "Revisar incidencia", exact: true }).click();
   await page.getByLabel("Motivo de retiro o restauración").fill("Archivar consulta ya resuelta"); await page.getByRole("button", { name: "Retirar incidencia cerrada" }).click();
   await page.getByLabel("Motivo de retiro o restauración").fill("Restaurar consulta para revisión histórica"); await page.getByRole("button", { name: "Restaurar incidencia cerrada" }).click();
@@ -109,6 +114,7 @@ test("incidencia cerrada se retira/restaura sin cambio de saldo", async ({ page,
 });
 test("invita mediante Auth local y revoca/restaura acceso sin reactivar", async ({ page, context }) => {
   await context.addCookies(cookies); await page.goto("/administracion/personal");
+  await page.getByRole("button",{name:"Invitar personal"}).click();
   await page.getByLabel("Correo del empleado").fill(invitationEmail); await page.getByRole("button", { name: "Enviar invitación", exact: true }).click();
   await expect(page.getByText("Invitación enviada y acceso asignado. El empleado debe definir su contraseña.", { exact: true })).toBeVisible();
   const employee = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: invitationEmail, exact: true }) });

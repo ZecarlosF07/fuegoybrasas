@@ -13,7 +13,7 @@ export function WeeklyOrderActivity({ activity, openIncidents }: WeeklyOrderActi
         Últimos 7 días · {dateFormat.formatRange(new Date(activity.from), new Date(activity.until))} · hora de Perú
       </p>}
     </div>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-2">
       {activity && <div className="rounded-field bg-brand-subtle p-3">
         <p className="text-sm text-brand-muted">Intentos de abrir WhatsApp</p>
         <p className="text-2xl font-bold tabular-nums text-brand-action">{unitsFormat.format(activity.whatsappAttempts)}</p>
@@ -26,8 +26,8 @@ export function WeeklyOrderActivity({ activity, openIncidents }: WeeklyOrderActi
       </div>
     </div>
     {!activity ? <p role="status" className="text-sm text-brand-muted">La actividad de pedidos no está disponible de momento. Actualiza la página para volver a consultar.</p>
-      : <div className="space-y-2">
-        <h3 className="font-semibold">Unidades al pulsar «Agregar»</h3>
+      : <details className="space-y-2">
+        <summary className="min-h-12 cursor-pointer py-3 font-semibold">Platos más agregados al carrito</summary>
         <p className="text-sm text-brand-muted">Hasta cinco platos. Se cuentan las unidades iniciales, sin ajustes posteriores del carrito. Las cifras pueden quedar incompletas si falla la conexión.</p>
         {activity.topItems.length === 0
           ? <p className="text-sm text-brand-muted">Aún no hay platos registrados en este periodo.</p>
@@ -37,6 +37,6 @@ export function WeeklyOrderActivity({ activity, openIncidents }: WeeklyOrderActi
               <span className="shrink-0 text-sm tabular-nums">{unitsFormat.format(item.units)} {item.units === 1 ? "unidad" : "unidades"}</span>
             </li>
           ))}</ol>}
-      </div>}
+      </details>}
   </section>;
 }

@@ -14,7 +14,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { TextField } from "@/components/ui/text-field";
 import { useCatalogOperation } from "@/features/catalog-admin/hooks/use-catalog-operation";
 
-export function CheckoutConfigEditor({ selection, configRevision, actorUserId, onSaved, onBusyChange }: CheckoutEditorProps) {
+export function CheckoutConfigEditor({ onClose, selection, configRevision, actorUserId, onSaved, onBusyChange }: CheckoutEditorProps) {
   const work = useCatalogOperation(actorUserId, onSaved, onBusyChange, saveCheckoutConfigAction);
   const reason = useRef<HTMLInputElement>(null);
   const { entityType, entityId, row, creating } = selection;
@@ -35,10 +35,10 @@ export function CheckoutConfigEditor({ selection, configRevision, actorUserId, o
   }
   return <section aria-label="Editor de condiciones" className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
     <h3 className="text-xl font-semibold">{creating ? "Crear" : "Editar"} {entityType === "payment_method" ? "medio de pago" : "zona"}</h3>
-    <p>Versión del local {configRevision}; registro {row.revision ?? "nuevo"}.</p>
+    <Button variant="secondary" disabled={work.pending || Boolean(work.journal)} onClick={onClose}>Volver a zonas</Button>
     <FormFeedback error={work.error} message={work.message} />
     {work.journal && <div className="space-y-3"><p>Operación pendiente: <span className="break-all">{work.journal.operationId}</span>. Comprueba el resultado antes de otra acción.</p><Button disabled={work.pending} aria-busy={work.pending} onClick={work.check}>{work.pending ? "Comprobando resultado…" : "Comprobar resultado"}</Button></div>}
     {!row.deleted_at && <form method="post" onSubmit={save} onChange={invalidateCheckoutVerification} noValidate className="space-y-4"><CheckoutConfigFields selection={selection} disabled={work.pending} errors={work.error?.fieldErrors} /><SubmitButton pending={work.pending} label={work.journal ? "Reintentar el mismo guardado" : "Guardar condiciones"} pendingLabel="Guardando condiciones…" disabled={!work.ready} /></form>}
-    {!creating && <div className="space-y-3 border-t border-brand-border pt-4"><h4 className="font-semibold">{row.deleted_at ? "Restaurar" : "Retirar"} condiciones</h4><p>{row.deleted_at ? "Se restaurará deshabilitado y sin verificación." : "Se conservará el historial. Los pedidos preparados deberán revisar las condiciones actuales."}</p>{row.delete_reason && <p>Motivo anterior: {row.delete_reason}</p>}<TextField ref={reason} id="reason" label="Motivo (10–500 caracteres)" maxLength={500} disabled={work.pending} /><Button variant="secondary" onClick={conserve} disabled={work.pending || !work.ready} aria-busy={work.pending}>{work.pending ? "Aplicando acción…" : row.deleted_at ? "Confirmar restauración" : "Confirmar retiro"}</Button></div>}
+    {!creating && <details open={!!row.deleted_at} className="space-y-3 border-t border-brand-border pt-4"><summary className="min-h-12 cursor-pointer py-3 font-semibold">{row.deleted_at ? "Restaurar" : "Retirar"} condiciones</summary><p>{row.deleted_at ? "Se restaurará deshabilitado y sin verificación." : "Se conservará el historial. Los pedidos preparados deberán revisar las condiciones actuales."}</p>{row.delete_reason && <p>Motivo anterior: {row.delete_reason}</p>}<TextField ref={reason} id="reason" label="Motivo (10–500 caracteres)" maxLength={500} disabled={work.pending} /><Button variant="secondary" onClick={conserve} disabled={work.pending || !work.ready} aria-busy={work.pending}>{work.pending ? "Aplicando acción…" : row.deleted_at ? "Confirmar restauración" : "Confirmar retiro"}</Button></details>}
   </section>;
 }

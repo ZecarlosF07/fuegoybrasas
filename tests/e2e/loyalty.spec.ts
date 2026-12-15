@@ -51,6 +51,7 @@ async function checkLayout(page: Page, name: string) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: captures + "/" + name + "-" + width + ".png", fullPage: true });
   }
 }
@@ -114,8 +115,8 @@ test("personal autorizado: décimo sello, canje sin compra e incidencia sin rest
   await page.getByRole("button", { name: "Buscar tarjeta", exact: true }).click();
   await expect(page).toHaveURL(new RegExp("/personal/clientes/" + customerId + "$"));
   await expect(page.getByText("9 de 10 sellos", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Ir a registrar un sello" }).click();
-  await expect(page.getByRole("heading", { name: "Acreditar una visita" })).toBeFocused();
+  await expect(page.getByRole("button",{name:"Sumar sello"})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("heading", { name: "Acreditar una visita" })).toBeVisible();
   await page.screenshot({ path: captures + "/nueve-sellos.png", fullPage: true });
   await page.getByRole("button", { name: "Registrar un sello", exact: true }).click();
   await expect(page.getByText("Confirma que el pedido ya fue entregado.", { exact: false })).toBeVisible();
@@ -128,10 +129,13 @@ test("personal autorizado: décimo sello, canje sin compra e incidencia sin rest
   await expect(page.getByRole("heading", { name: "Premios disponibles · 1" })).toBeVisible();
   await expect(page.getByLabel("La compra presencial está pagada")).not.toBeChecked();
   await checkLayout(page, "premio-personal");
-  await page.getByRole("link", { name: "Ir a canjear un premio" }).click();
-  await expect(page.getByRole("heading", { name: "Canjear un premio" })).toBeFocused();
+  await page.getByRole("button",{name:"Canjear premio",exact:true}).click();
+  await expect(page.getByRole("heading", { name: "Canjear un premio" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: captures + "/canje-movil.png", fullPage: true });
   const rewardId = (await staffPool.query("select id from app_private.loyalty_rewards where card_id=$1", [cardId])).rows[0].id;
-  await page.getByLabel("Premio disponible", { exact: true }).selectOption(rewardId);
+  await expect(page.getByLabel("Premio disponible", { exact: true })).toHaveValue(rewardId);
   await page.getByLabel("Es otra visita posterior a la que generó el premio").check();
   await page.getByLabel("Cocina confirmó que el premio puede entregarse").check();
   let lostRedemptionResponse = false;
@@ -150,6 +154,7 @@ test("personal autorizado: décimo sello, canje sin compra e incidencia sin rest
   await expect(page.getByRole("heading", { name: "Premios disponibles · 0" })).toBeVisible();
   expect((await staffPool.query("select count(*)::int count from app_private.loyalty_events where reward_id=$1 and event_type='reward_redeemed'", [rewardId])).rows[0].count).toBe(1);
   expect((await staffPool.query("select net_stamps from app_private.loyalty_cards where id=$1", [cardId])).rows[0].net_stamps).toBe(10);
+  await page.getByRole("button",{name:"Reportar problema"}).click();
   await page.getByLabel("Tipo de incidencia").selectOption("reward_delivery_failed");
   await page.getByLabel("Premio canjeado relacionado").selectOption(rewardId);
   await page.getByLabel("Descripción de la incidencia").fill("No se pudo entregar el premio registrado de prueba.");
@@ -288,6 +293,7 @@ test("agotamiento, pausa y suspensión muestran derechos conservados y controles
   const revision = (await staffPool.query("select revision from app_private.loyalty_program_versions where id=$1", [testProgramId])).rows[0].revision;
   await actorQuery(manager, "select public.set_reward_availability($1,$2,false,$3)", [testProgramId, revision, randomUUID()]);
   await page.goto("/personal/clientes/" + customerId);
+  await page.getByRole("button",{name:"Canjear premio",exact:true}).click();
   await expect(page.getByRole("button", { name: "Registrar canje", exact: true })).toBeDisabled();
   await expect(page.getByRole("heading", { name: "Premios disponibles · 1" })).toBeVisible();
   await checkLayout(page, "premio-agotado");

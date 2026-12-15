@@ -1,6 +1,6 @@
 # Fuego y Brasas — Diseño técnico
 
-**13/12/2026.** [Panel del local y mantenimiento móvil de la carta](26-panel-y-mantenimiento.md). Actualiza el flujo de H4 y H7 y el contrato de edición por lotes.
+**13/12/2026.** [Panel del local y mantenimiento móvil de la carta](26-panel-y-mantenimiento.md). Incluye la gestión de la carta, las zonas de reparto, los importes en soles, la atención de tarjetas y las tareas de supervisión de H4 a H7.
 
 **Identidad oficial aprobada el 12/12/2026.** [Rótulo de pollería, identidad 07](../marca/manual-propuesto-07-rotulo.md) y [sistema visual 1.3](../../.agents/brand/sistema-visual.md). Sin cambios comerciales.
 

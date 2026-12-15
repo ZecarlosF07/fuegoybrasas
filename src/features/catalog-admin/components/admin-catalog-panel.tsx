@@ -5,13 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BulkEditor } from "./catalog-tools";
 import { draftKey, duplicateRow, extraCategory, filtered, sections } from "../services/workspace";
-import type { ItemTab, Product } from "../types/catalog-admin";
+import type { Product } from "../types/catalog-admin";
 import { Button } from "@/components/ui/button";
 import { FormFeedback } from "@/components/ui/form-feedback";
 import type { OperationError } from "@/contracts/types/result";
 import { CatalogList } from "@/features/catalog-admin/components/catalog-list";
 import { EntityEditor } from "@/features/catalog-admin/components/entity-editor";
-import { RelatedRecords } from "@/features/catalog-admin/components/related-records";
 import { getAdminCatalogAction } from "@/features/catalog-admin/server/actions";
 import { newEntityRow } from "@/features/catalog-admin/services/fields";
 import { readCatalogJournal } from "@/features/catalog-admin/services/journal";
@@ -34,7 +33,7 @@ export function AdminCatalogPanel({ initial, actorUserId, section = "productos" 
   const editor = useRef<HTMLElement>(null);
   const shouldFocusEditor = useRef(false);
   const [operating, setOperating] = useState(false);
-  const [tab, switchTab] = useState<ItemTab>("Datos");
+  const photoShortcut = useRef(false);
   const [batch,setBatch] = useState<{mode:string; rows:Product[]} | null>(null);
   const [epoch, reset] = useState(0);
   const dirty = useRef(false);
@@ -62,14 +61,16 @@ export function AdminCatalogPanel({ initial, actorUserId, section = "productos" 
     if (!shouldFocusEditor.current) return;
     shouldFocusEditor.current = false;
     editor.current?.focus();
+    if (photoShortcut.current) editor.current?.querySelector<HTMLElement>("#product-photo")?.focus();
+    else if (window.matchMedia("(max-width: 1279px)").matches) editor.current?.scrollIntoView({block:"start"});
   }, [selection,batch]);
-  function choose(value: EntitySelection) {
+  function choose(value: EntitySelection, photo=false) {
     if (busy.current || operationBusy.current) return;
     try {
       const journal = readCatalogJournal(actorUserId);
       if (journal && (journal.entityId !== value.entityId || journal.entityType !== value.entityType)) { setError({ code: "OPERATION_UNCERTAIN", message: "Resuelve la operación pendiente del editor actual antes de cambiar de registro." }); return; }
       if (!leave()) return;
-      switchTab(value.entityType==="catalog_item" && !value.row.deleted_at ? defaultTab : "Datos");
+      photoShortcut.current=photo;
       shouldFocusEditor.current = true;
       setSelection(value); setError(null); setMessage(null);
     } catch { setError({ code: "SERVICE_UNAVAILABLE", message: "No pudimos comprobar las operaciones pendientes. Habilita el almacenamiento de esta pestaña." }); }
@@ -110,39 +111,40 @@ export function AdminCatalogPanel({ initial, actorUserId, section = "productos" 
     catch { setError({ code: "SERVICE_UNAVAILABLE", message: "No pudimos leer las operaciones pendientes." }); return; }
     if (leave()) {
       if (selection?.entityType==="catalog_item") sessionStorage.removeItem(draftKey(actorUserId,selection));
-      switchTab("Datos"); await reload();
+      await reload();
     }
   }
-  const defaultTab = section==="promociones" ? "Composición" : "Datos";
   const disabled = pending || operating;
+  const quick = batch?.rows.length===1 && batch.mode!=="orden";
   const common = {catalog, actor:actorUserId, disabled, saved:reload, busy:setOperationBusy};
   function close() {
+    if (quick) {mark(false); setBatch(null); return;}
     if (!leave()) return;
     setBatch(null); setSelection(null); requestAnimationFrame(()=>records.current?.querySelector("input")?.focus({preventScroll:true}));
   }
   function tools(mode:string, rows:Product[]) {
-    shouldFocusEditor.current=true;
+    photoShortcut.current=false; shouldFocusEditor.current=rows.length!==1 || mode==="orden";
     if (selection && !leave()) return;
     setSelection(null);
     setMessage(null); setBatch({mode,rows});
   }
   const label = { publicados:"Publicados",agotados:"Agotados",fotos:"Sin foto propia",borradores:"Borradores",pendientes:"Por revisar" };
   return <div className="min-w-0 space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className={selection ? "max-xl:sr-only" : "flex flex-wrap items-center justify-between gap-3"}>
       <h1 className="font-brand text-2xl sm:text-3xl text-brand-action">Administrar carta</h1>
-      {!batch && !selection && <Button className="max-sm:px-3 max-sm:text-sm" disabled={disabled || Boolean(extras && extra?.deleted_at)} onClick={()=>create(section==="categorias" || setup?"category":"catalog_item")}>
+      {(!batch || quick) && !selection && <Button className="max-sm:px-3 max-sm:text-sm" disabled={disabled || Boolean(extras && extra?.deleted_at)} onClick={()=>create(section==="categorias" || setup?"category":"catalog_item")}>
         {setup?"Crear categoría de adicionales":extras?"Nuevo adicional":section==="categorias"?"Nueva categoría":section==="promociones"?"Nueva promoción":"Nuevo producto"}
       </Button>}
     </div>
-    {!selection && !batch && <nav aria-label="Secciones de la carta" className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-card bg-brand-subtle p-1">
+    {!selection && (!batch || quick) && <nav aria-label="Secciones de la carta" className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-card bg-brand-subtle p-1">
       {sections.map(([key,title])=><Link key={key} href={"/administracion/carta?ver="+key} aria-current={section===key?"page":undefined}
         className="grid min-h-12 flex-auto place-items-center rounded-button px-3 text-sm font-bold aria-[current=page]:bg-brand-action aria-[current=page]:text-brand-surface">{title}</Link>)}
     </nav>}
     {Object.entries(label).filter(([key])=>key===section).map(([key,title])=><h2 key={key} className="text-xl font-bold">{title}</h2>)}
-    {extras && !selection && !batch && <p className="rounded-card bg-brand-subtle p-3 text-sm">{setup?"Primero crea y guarda la categoría Adicionales. ":extra?.deleted_at || !extra?.active?"Reactiva la categoría desde Categorías. ":""}Registra gaseosas, papas o chaufa con su propia porción y precio. Para salsas y elecciones de un plato, usa Opciones en su ficha.</p>}
+    {extras && !selection && (!batch || quick) && <p className="rounded-card bg-brand-subtle p-3 text-sm">{setup?"Primero crea y guarda la categoría Adicionales. ":extra?.deleted_at || !extra?.active?"Reactiva la categoría desde Categorías. ":""}Registra gaseosas, papas o chaufa con su propia porción y precio. Para salsas y elecciones de un plato, usa Opciones en su ficha.</p>}
     <FormFeedback error={error} message={message} />
     <div className={selection ? "grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "space-y-4"}>
-      <div id="registros-carta" ref={records} hidden={Boolean(batch)} className={selection?"hidden min-w-0 xl:block":"min-w-0"}>
+      <div id="registros-carta" ref={records} hidden={Boolean(batch) && !quick} className={selection?"hidden min-w-0 xl:block":"min-w-0"}>
         <CatalogList key={section} {...common} showHistory={setShowDeleted} compact={Boolean(selection)} section={section} tools={tools} items={filtered(catalog,section,showDeleted)}
           duplicate={item=>choose({entityType:"catalog_item",entityId:crypto.randomUUID(),row:duplicateRow(item,catalog),creating:true})}
           showDeleted={showDeleted} onSelect={choose} />
@@ -151,9 +153,9 @@ export function AdminCatalogPanel({ initial, actorUserId, section = "productos" 
         {batch && <BulkEditor dirty={mark} {...common} items={batch.rows} mode={batch.mode} close={close} />}
         {selection && <>
           <a href="#registros-carta" onClick={event=>{event.preventDefault();close();}} className="inline-flex min-h-12 items-center font-semibold text-brand-action underline">Volver a la lista de productos</a>
-          <EntityEditor key={selection.entityId+selection.entityType+epoch} tab={tab} switchTab={switchTab} dirty={mark}
+          <EntityEditor key={selection.entityId+selection.entityType+epoch} dirty={mark}
+            related={itemId && (!selection.row.deleted_at || selection.entityType!=="catalog_item") ? {backOnly:selection.entityType!=="catalog_item",catalog,itemId,showDeleted,disabled,onSelect:choose,onCreate:create} : undefined}
             selection={selection} catalog={catalog} actorUserId={actorUserId} onSaved={reload} onBusyChange={setOperationBusy} />
-          {itemId && (tab!=="Datos" || selection.entityType!=="catalog_item") && <RelatedRecords web={product=>tools("precios",[product])} tab={tab} catalog={catalog} itemId={itemId} showDeleted={showDeleted} disabled={disabled} onSelect={choose} onCreate={create} />}
           <Button variant="secondary" disabled={disabled} onClick={discardAndReload}>Descartar cambios y cargar versión actual</Button>
         </>}
       </section>

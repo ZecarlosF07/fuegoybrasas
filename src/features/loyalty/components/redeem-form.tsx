@@ -22,11 +22,11 @@ export function RedeemForm({ card, operation }: StaffFormProps) {
     <h2 id="canjear-premio" tabIndex={-1} className="scroll-mt-6 text-xl font-bold">Canjear un premio</h2><p>Sin compra obligatoria. El canje no suma sellos ni reduce el progreso del ciclo.</p>
     {!card.rewardProductAvailable && <p>Producto agotado: conserva el premio disponible y consulta cocina antes de registrar.</p>}
     <fieldset disabled={disabled} className="space-y-4">
-      <SelectField id="rewardId" name="rewardId" label="Premio disponible" defaultValue={operation.journal?.rewardId ?? ""} required><option value="">Selecciona el premio</option>{card.availableRewards.map((reward) => <option key={reward.id} value={reward.id}>Premio {reward.ordinal} · {reward.name}</option>)}</SelectField>
+      <SelectField id="rewardId" name="rewardId" label="Premio disponible" defaultValue={operation.journal?.rewardId ?? (card.availableRewards.length===1?card.availableRewards[0].id:"")} required><option value="">Selecciona el premio</option>{card.availableRewards.map((reward) => <option key={reward.id} value={reward.id}>Premio {reward.ordinal} · {reward.name}</option>)}</SelectField>
       <CheckboxField id="laterVisitConfirmed" name="laterVisitConfirmed" label="Es otra visita posterior a la que generó el premio" />
       <CheckboxField id="productAvailableConfirmed" name="productAvailableConfirmed" label="Cocina confirmó que el premio puede entregarse" />
     </fieldset>
     <SubmitButton pending={operation.pending && operation.journal?.kind === "redeem"} label={operation.journal?.kind === "redeem" ? "Reintentar este canje" : "Registrar canje"} pendingLabel="Registrando canje…" disabled={disabled} />
-    <p className="text-sm text-brand-muted">Entrega el premio tras el resultado confirmado. Si un canje registrado no se entrega, registra la incidencia; no intentes canjear otro premio para corregirlo.</p>
+    <p className="text-sm text-brand-muted">Entrega el premio solo tras la confirmación. Si algo falla, pulsa Reportar problema.</p>
   </form>;
 }

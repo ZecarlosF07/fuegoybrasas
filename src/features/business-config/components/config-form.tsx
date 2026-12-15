@@ -15,10 +15,13 @@ import { clearConfigJournal, configFingerprint, readConfigJournal, writeConfigJo
 import type { BusinessConfig, ConfigFormProps } from "@/features/business-config/types/config";
 import type { ConfigJournal, StaffMutation, StaffOperation } from "@/features/business-config/types/journal";
 import { configChangeSchema } from "@/features/business-config/validation/schemas";
+import { CheckoutConfigPanel } from "@/features/checkout-config/components/checkout-config-panel";
+import { ProgramPanel } from "@/features/loyalty/components/program-panel";
 import { getOperationAction } from "@/features/staff/server/actions";
 
-export function ConfigForm({ initial, actorUserId, checkout, program }: ConfigFormProps) {
-  const [section,select] = useState("Local");
+export function ConfigForm({ initial, actorUserId, start, program }: ConfigFormProps) {
+  const [section,select] = useState(start ?? "Local");
+  const [zoneOpen,setZoneOpen]=useState(false);
   const [resetCount,reset]=useState(0);
   const [changed,setChanged] = useState(false);
   const [config, setConfig] = useState(initial);
@@ -52,9 +55,14 @@ export function ConfigForm({ initial, actorUserId, checkout, program }: ConfigFo
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || preparing.current || !journalReady) return;
+    if (zoneOpen || pending || preparing.current || !journalReady) return;
     preparing.current = true;
-    const patch = configFormPatch(new FormData(event.currentTarget), periods, config);
+    let patch;
+    try { patch=configFormPatch(new FormData(event.currentTarget), periods, config); }
+    catch {
+      preparing.current=false; select("Pedidos");
+      saving.setError({code:"VALIDATION_ERROR",message:"Revisa el cargo de recojo. Usa soles entre 0 y 1000 con hasta dos decimales."}); return;
+    }
     const operationId = journal?.operationId ?? crypto.randomUUID();
     const expectedRevision = journal?.expectedRevision ?? config.revision;
     const parsed = configChangeSchema.safeParse({ patch, expectedRevision, operationId });
@@ -93,22 +101,23 @@ export function ConfigForm({ initial, actorUserId, checkout, program }: ConfigFo
   return <div className="max-w-3xl space-y-3">
     <nav aria-label="Secciones de configuración" className="grid grid-cols-4 gap-1 rounded-card bg-brand-subtle p-1">
       {["Local","Horarios","Pedidos","Tarjeta"].map(label=><button key={label} type="button" aria-pressed={label===section}
-        className="min-h-12 rounded-button text-xs min-[370px]:text-sm sm:text-base font-bold aria-pressed:bg-brand-action aria-pressed:text-brand-surface" disabled={pending}
+        className="min-h-12 rounded-button text-xs min-[370px]:text-sm sm:text-base font-bold aria-pressed:bg-brand-action aria-pressed:text-brand-surface" disabled={pending || zoneOpen}
         onClick={()=>{select(label);setMessage(null);}}>{label}</button>)}
     </nav>
-    {changed && <p className="text-sm font-bold text-brand-action">Cambios sin guardar. Guardar aplica todas las secciones editadas.</p>}
+    {changed && <p className="text-sm font-bold text-brand-action">Cambios sin guardar. {section==="Pedidos"?"Guarda la configuración antes de editar zonas.":"Guardar aplica los cambios de todas las secciones."}</p>}
     <FormFeedback error={saving.error ?? checking.error ?? loading.error} message={message} />
     {journal && <div className="space-y-4 rounded-card border border-brand-control-border bg-brand-surface p-4">
       <p>Hay un guardado pendiente de comprobación. Referencia <span className="break-all">{journal.operationId}</span>.</p>
       <Button disabled={pending} aria-busy={checking.pending} onClick={check}>{checking.pending ? "Comprobando resultado…" : "Comprobar resultado"}</Button>
     </div>}
-    <form method="post" onSubmit={submit} noValidate onChange={e=>{if(e.target instanceof Element && e.target.closest('dialog')) return;setChanged(true);setMessage(null);}} className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-3 md:p-5">
+    <form hidden={zoneOpen} method="post" onSubmit={submit} noValidate onChange={e=>{if(e.target instanceof Element && e.target.closest('dialog')) return;setChanged(true);setMessage(null);}} className="space-y-3 rounded-card border border-brand-border bg-brand-surface p-3 md:p-5">
       <div hidden={section!=="Horarios"}><ScheduleEditor periods={periods} disabled={pending} onChange={next=>{setPeriods(next);setChanged(true);setMessage(null);}} /></div>
       <ConfigFields section={section} key={config.revision+"-"+resetCount} config={config} disabled={pending} errors={saving.error?.fieldErrors} />
       <SubmitButton pending={saving.pending || preparingSave} label={journal ? "Reintentar el mismo guardado" : "Guardar configuración"} pendingLabel="Guardando configuración…" disabled={pending || !journalReady} />
     </form>
-    <div hidden={section!=="Pedidos"}>{checkout}</div>
-    <div hidden={section!=="Tarjeta"}>{program}</div>
-    <Button variant="secondary" onClick={reload} disabled={pending || journal !== null} aria-busy={loading.pending}>{loading.pending ? "Cargando versión actual…" : "Descartar cambios y cargar versión actual"}</Button>
+    <div hidden={section!=="Pedidos"}><CheckoutConfigPanel config={config} actorUserId={actorUserId} locked={changed || !!journal || pending}
+      onOpen={setZoneOpen} onReload={async()=>{if(!await reload()) throw Error("No se pudieron actualizar las zonas.");setMessage("Zonas actualizadas.");}} /></div>
+    <div hidden={section!=="Tarjeta"}>{program?<ProgramPanel {...program} enabled={config.loyaltyEnabled}/>:<p role="alert">No se pudo cargar el programa. Vuelve a intentar.</p>}</div>
+    <Button variant="secondary" onClick={reload} disabled={pending || zoneOpen || journal !== null} aria-busy={loading.pending}>{loading.pending ? "Cargando versión actual…" : "Descartar cambios y cargar versión actual"}</Button>
   </div>;
 }

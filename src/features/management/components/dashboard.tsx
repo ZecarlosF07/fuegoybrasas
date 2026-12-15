@@ -58,7 +58,7 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
     { label: "Premios restituidos", value: dashboard.reinstatedRewards },
   ];
   return <div className="space-y-8">
-    <div id="fidelizacion" className="scroll-mt-6"><h2 className="font-brand text-3xl">Resumen de fidelización</h2><p className="mt-3 text-brand-muted">Consulta el estado de las tarjetas y los movimientos que registró el personal.</p></div>
+    <div id="fidelizacion" className="scroll-mt-20"><h2 className="font-brand text-3xl">Resumen de fidelización</h2><p className="mt-3 text-brand-muted">Consulta el estado de las tarjetas y los movimientos que registró el personal.</p></div>
     <section aria-labelledby="current-loyalty" className="space-y-4">
       <h2 id="current-loyalty" className="text-xl font-bold">Estado actual</h2>
       {dashboard ? <DashboardMetrics metrics={currentMetrics} /> : <p role="alert">Resumen no disponible. Usa «Consultar actividad» para reintentar.</p>}
@@ -67,8 +67,8 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
         <Link href="/administracion/incidencias" className="inline-flex min-h-12 items-center font-semibold text-brand-action underline">Revisar incidencias</Link>
       </div>
     </section>
-    <section aria-labelledby="loyalty-period" className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
-      <h2 id="loyalty-period" className="text-xl font-bold">Actividad por periodo</h2>
+    <details aria-labelledby="loyalty-period" className="space-y-4 rounded-card border border-brand-border bg-brand-surface p-4 md:p-6">
+      <summary id="loyalty-period" className="min-h-12 cursor-pointer py-3 text-xl font-bold">Actividad por periodo</summary>
       <form method="post" noValidate onSubmit={consult} className="space-y-4">
       <FormFeedback error={statsWork.error} />
       <div className="grid gap-4 md:grid-cols-2"><TextField id="from" name="from" type="date" label="Desde" defaultValue={period.from} disabled={statsWork.pending} error={statsWork.error?.fieldErrors?.from?.[0]} /><TextField id="until" name="until" type="date" label="Hasta (inclusive)" defaultValue={period.until} disabled={statsWork.pending} error={statsWork.error?.fieldErrors?.until?.[0]} /></div>
@@ -76,15 +76,16 @@ export function LoyaltyDashboard({ initial, customers: initialCustomers }: Dashb
       </form>
       {dashboard && <><p role="status" className="text-sm text-brand-muted">Periodo mostrado: {dashboard.from} al {dashboard.until}, hora de Perú.</p>
       <DashboardMetrics metrics={periodMetrics} /></>}
-    </section>
+    </details>
     <section className="space-y-4" aria-labelledby="clientes-y-tarjetas">
-      <h2 id="clientes-y-tarjetas" tabIndex={-1} className="scroll-mt-6 text-2xl font-bold">Clientes y tarjetas</h2>
+      <h2 id="clientes-y-tarjetas" tabIndex={-1} className="scroll-mt-20 text-2xl font-bold">Clientes y tarjetas</h2>
       <form method="post" onSubmit={(event) => { event.preventDefault(); void consultCustomers(selectedFilter); }} className="flex flex-wrap items-end gap-4">
         <SelectField id="filter" name="filter" label="Mostrar clientes" value={selectedFilter} onChange={(event) => {
           const parsed = customersQuerySchema.shape.filter.safeParse(event.currentTarget.value);
-          if (parsed.success) setSelectedFilter(parsed.data);
+          if (parsed.success) void consultCustomers(parsed.data);
         }} disabled={customersWork.pending}><option value="all">Todos los clientes activos</option><option value="near_reward">Con 8 o 9 sellos</option><option value="available_reward">Con premios pendientes</option></SelectField>
-        <SubmitButton label="Consultar clientes" pendingLabel="Consultando clientes…" pending={customersWork.pending && !metricFilter} disabled={customersWork.pending} />
+        {(!dashboard || !customers || customersWork.error) && <SubmitButton label="Consultar clientes" pendingLabel="Consultando clientes…" pending={customersWork.pending && !metricFilter} disabled={customersWork.pending} />}
+        {customersWork.pending && <p role="status">Actualizando clientes…</p>}
       </form>
       <FormFeedback error={customersWork.error} />
       {!customers ? <p role="alert">Lista no disponible. Vuelve a consultar los clientes.</p> : <>
